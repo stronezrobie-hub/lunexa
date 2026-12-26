@@ -9,7 +9,7 @@ import SignOutButton from "./sign-out-button";
 type Post = {
   id: string; user_id: string; username: string; display_name: string;
   avatar_url: string | null; created_at: string; caption: string | null;
-  media_url: string | null; media_type: string | null;
+  media_url: string | null; media_path: string | null; media_type: string | null;
   likes_count: number; comments_count: number; liked: boolean; saved: boolean;
 };
 type ThemeData = { mode?: "dark" | "light" | "system"; background_color?: string; surface_color?: string; text_color?: string; accent_color?: string; secondary_color?: string; preferences?: Record<string, unknown> };
@@ -78,7 +78,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     setBusy(false);
     if(error){notify("Nie udało się opublikować: "+error.message);return;}
     const mediaUrl=mediaPath?supabase.storage.from("post-media").getPublicUrl(mediaPath).data.publicUrl:null;
-    setPosts(current=>[{id:data.id,user_id:user.id,username,display_name:profile.display_name||username,avatar_url:profile.avatar_url,created_at:data.created_at,caption:data.caption,media_url:mediaUrl,media_type:mediaType,likes_count:0,comments_count:0,liked:false,saved:false},...current]);
+    setPosts(current=>[{id:data.id,user_id:user.id,username,display_name:profile.display_name||username,avatar_url:profile.avatar_url,created_at:data.created_at,caption:data.caption,media_url:mediaUrl,media_path:mediaPath,media_type:mediaType,likes_count:0,comments_count:0,liked:false,saved:false},...current]);
     setDraft("");setMedia(null);notify("Post został opublikowany.");
   }
   async function toggleLike(post:Post){
@@ -103,7 +103,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     if(!window.confirm("Usunąć ten post na stałe? Tej operacji nie można cofnąć."))return;
     const {error}=await supabase.from("posts").delete().eq("id",post.id).eq("user_id",(await supabase.auth.getUser()).data.user?.id);
     if(error){notify("Nie udało się usunąć posta: "+error.message);return;}
-    setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
+    if(post.media_path) await supabase.storage.from("post-media").remove([post.media_path]);\n    setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
   }
 
   return <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
