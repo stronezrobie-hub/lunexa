@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { ArrowRight, AtSign, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
 
 export default function Home() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
@@ -53,7 +54,7 @@ export default function Home() {
 
     try {
       if (mode === "signup") {
-        const { error: authError } = await supabase.auth.signUp({
+        const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
@@ -62,6 +63,11 @@ export default function Home() {
           },
         });
         if (authError) throw authError;
+        if (data.session) {
+          router.replace("/home");
+          router.refresh();
+          return;
+        }
         setMessage("Konto zostało utworzone. Sprawdź skrzynkę e-mail i potwierdź adres, aby się zalogować.");
         setMode("login");
         setPassword("");
@@ -71,7 +77,9 @@ export default function Home() {
           password,
         });
         if (authError) throw authError;
-        setMessage("Zalogowano pomyślnie. Twoja sesja jest aktywna.");
+        router.replace("/home");
+        router.refresh();
+        return;
       } else if (mode === "forgot") {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/`,
@@ -123,7 +131,6 @@ export default function Home() {
               <label className="block">
                 <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">Nazwa użytkownika</span>
                 <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <AtSign size={17} className="shrink-0 text-[#86868B]" />
                   <input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="twojanazwa" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
                 </span>
                 <span className="mt-1.5 block text-xs text-[#86868B]">3–24 znaki: litery, cyfry, kropka lub podkreślenie.</span>
@@ -134,7 +141,6 @@ export default function Home() {
               <label className="block">
                 <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">Adres e-mail</span>
                 <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <Mail size={17} className="shrink-0 text-[#86868B]" />
                   <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="twoj@email.com" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
                 </span>
               </label>
@@ -144,7 +150,6 @@ export default function Home() {
               <label className="block">
                 <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">{isReset ? "Nowe hasło" : "Hasło"}</span>
                 <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <LockKeyhole size={17} className="shrink-0 text-[#86868B]" />
                   <input required type={showPassword ? "text" : "password"} minLength={8} autoComplete={isSignup || isReset ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 znaków" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="shrink-0 text-xs text-[#86868B] transition hover:text-[#F5F5F7]">{showPassword ? "Ukryj" : "Pokaż"}</button>
                 </span>
@@ -163,7 +168,6 @@ export default function Home() {
 
             <button type="submit" disabled={busy || (isSignup && !accepted)} className="group mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F7] text-[14px] font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_8px_30px_rgba(255,255,255,0.12)] disabled:cursor-not-allowed disabled:opacity-50">
               {busy ? "Chwila..." : isSignup ? "Utwórz konto" : isForgot ? "Wyślij link" : isReset ? "Zapisz nowe hasło" : "Zaloguj się"}
-              {!busy && <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />}
             </button>
           </form>
 
