@@ -6,11 +6,23 @@ export default async function HomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
-  const username = typeof user.user_metadata?.username === "string"
-    ? user.user_metadata.username
-    : user.email?.split("@")[0] ?? "użytkowniku";
-  const { data: theme } = await supabase.from("user_themes")
-    .select("theme_name, mode, background_color, surface_color, text_color, accent_color, secondary_color, tertiary_color, preferences")
-    .eq("user_id", user.id).maybeSingle();
-  return <HomeFeed username={username} theme={theme} />;
+  const [{ data: profile }, { data: theme }, { data: rows }, { data: likedRows }, { data: savedRows }] = await Promise.all([
+    supabase.from("profiles").select("username,display_name,avatar_url").eq("id",user.id).single(),
+    supabase.from("user_themes").select("theme_name,mode,background_color,surface_color,text_color,accent_color,secondary_color,tertiary_color,preferences").eq("user_id",user.id).maybeSingle(),
+    supabase.from("posts").select("id,user_id,caption,media_path,media_type,created_at,profiles(username,display_name,avatar_url),likes(count),comments(count)").order("created_at",{ascending:false}).limit(40),
+    supabase.from("likes").select("post_id").eq("user_id",user.id),
+    supabase.from("saved_posts").select("post_id").eq("user_id",user.id),
+  ]);
+  if (!profile) redirect("/");
+  const liked = new Set((likedRows??[]).map(row=>row.post_id));
+  const saved = new Set((savedRows??[]).map(row=>row.post_id));
+  const posts = (rows??[]).map((post:any)=>({
+    id:post.id,user_id:post.user_id,username:post.profiles?.username??"użytkownik",
+    display_name:post.profiles?.display_name??post.profiles?.username??"Użytkownik",
+    avatar_url:post.profiles?.avatar_url??null,created_at:post.created_at,caption:post.caption,
+    media_url:post.media_path?supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl:null,
+    media_type:post.media_type,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
+    liked:liked.has(post.id),saved:saved.has(post.id),
+  }));
+  return <HomeFeed username={profile.username} profile={profile} theme={theme} initialPosts={posts}/>;
 }
