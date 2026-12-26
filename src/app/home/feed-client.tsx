@@ -103,7 +103,8 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     if(!window.confirm("Usunąć ten post na stałe? Tej operacji nie można cofnąć."))return;
     const {error}=await supabase.from("posts").delete().eq("id",post.id).eq("user_id",(await supabase.auth.getUser()).data.user?.id);
     if(error){notify("Nie udało się usunąć posta: "+error.message);return;}
-    if(post.media_path) await supabase.storage.from("post-media").remove([post.media_path]);\n    setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
+    if(post.media_path) await supabase.storage.from("post-media").remove([post.media_path]);
+    setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
   }
 
   return <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
