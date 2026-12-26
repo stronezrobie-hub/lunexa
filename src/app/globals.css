@@ -31,3 +31,22 @@ button { cursor: pointer; }
 .lunexa-theme [class~="text-[#6ea9ff]"] { color: var(--lx-secondary) !important; }
 .lunexa-theme [class~="bg-[#292929]"] { background-color: color-mix(in srgb, var(--lx-text) 16%, var(--lx-bg)) !important; }
 .lunexa-theme [class~="rounded-[3px]"] { border-radius: var(--lx-radius) !important; }
+
+.lunexa-theme article {
+  border-radius: var(--lx-post-radius, 0);
+  background: var(--lx-post-bg, transparent);
+  padding-block: var(--lx-density, 20px) !important;
+}
+.lunexa-theme[data-sidebar="right"] > aside:first-child {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid color-mix(in srgb, var(--lx-text) 14%, transparent);
+}
+.lunexa-theme[data-sidebar="right"] > div.min-w-0 {
+  margin-left: 0;
+  margin-right: 240px;
+}
+@media (max-width: 767px) {
+  .lunexa-theme[data-sidebar="right"] > div.min-w-0 { margin-right: 0; }
+}
