@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Camera, Check, Edit3, Grid3X3, Link2, MapPin, MoreHorizontal, Settings, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, Camera, Edit3, Grid3X3, Link2, MapPin, Settings, Trash2, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = {
@@ -23,7 +23,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const [profile, setProfile] = useState(initialProfile);
   const [posts, setPosts] = useState(initialPosts);
   const [followers, setFollowers] = useState(initialFollowers);
-  const [following, setFollowing] = useState(initialFollowing);
+  const [following] = useState(initialFollowing);
   const [followed, setFollowed] = useState(initialFollowed);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -32,7 +32,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const [form, setForm] = useState({
     username: profile.username, display_name: profile.display_name ?? "",
     bio: profile.bio ?? "", website: profile.website ?? "",
-    location: profile.location ?? "", pronouns: profile.pronouns ?? "",
+    location: profile.location ?? "", pronouns: profile.pronouns ?? "", is_private: profile.is_private,
   });
   const supabase = createClient();
 
@@ -47,12 +47,12 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     const { error } = await supabase.from("profiles").update({
       username, display_name: form.display_name.trim().slice(0,60) || null,
       bio: form.bio.trim().slice(0,160) || null, website: form.website.trim().slice(0,200) || null,
-      location: form.location.trim().slice(0,80) || null, pronouns: form.pronouns.trim().slice(0,40) || null,
+      location: form.location.trim().slice(0,80) || null, pronouns: form.pronouns.trim().slice(0,40) || null, is_private: form.is_private,
       updated_at: new Date().toISOString(),
     }).eq("id", profile.id);
     setSaving(false);
     if (error) { setMessage(error.code === "23505" ? "Ta nazwa użytkownika jest już zajęta." : error.message); return; }
-    setProfile({ ...profile, username, display_name: form.display_name.trim() || null, bio: form.bio.trim() || null, website: form.website.trim() || null, location: form.location.trim() || null, pronouns: form.pronouns.trim() || null });
+    setProfile({ ...profile, username, display_name: form.display_name.trim() || null, bio: form.bio.trim() || null, website: form.website.trim() || null, location: form.location.trim() || null, pronouns: form.pronouns.trim() || null, is_private: form.is_private });
     setEditing(false); setMessage("Profil został zaktualizowany."); router.refresh();
   }
 
@@ -130,6 +130,6 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     {editing && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4"><section role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" className="my-auto w-full max-w-xl rounded-2xl border border-white/10 bg-[#151515] p-5 shadow-2xl sm:p-7"><div className="mb-6 flex items-center justify-between"><h2 id="edit-profile-title" className="text-xl font-semibold">Edytuj profil</h2><button onClick={()=>setEditing(false)} aria-label="Zamknij" className="rounded-lg p-2 text-zinc-400 hover:bg-white/10"><X size={18}/></button></div><div className="space-y-4">
       {[["username","Nazwa użytkownika"],["display_name","Nazwa wyświetlana"],["pronouns","Zaimki"],["location","Lokalizacja"],["website","Strona internetowa"]].map(([key,label])=><label key={key} className="block text-sm"><span className="mb-2 block text-zinc-400">{label}</span><input value={form[key as keyof typeof form]} onChange={(e)=>setForm({...form,[key]:e.target.value})} maxLength={key==="username"?24:200} className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-violet-500"/></label>)}
       <label className="block text-sm"><span className="mb-2 block text-zinc-400">Bio (maks. 160 znaków)</span><textarea value={form.bio} onChange={(e)=>setForm({...form,bio:e.target.value})} maxLength={160} rows={4} className="w-full resize-y rounded-xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-violet-500"/></label>
-    </div><div className="mt-6 flex justify-end gap-2"><button onClick={()=>setEditing(false)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Anuluj</button><button disabled={saving} onClick={saveProfile} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{saving?"Zapisywanie...":"Zapisz profil"}</button></div></section></div>}
+      <label className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black px-4 py-3 text-sm"><span><b className="block">Konto prywatne</b><span className="mt-1 block text-xs text-zinc-500">Tylko zaakceptowani obserwujący zobaczą profil i posty.</span></span><input type="checkbox" checked={form.is_private} onChange={(e)=>setForm({...form,is_private:e.target.checked})} className="h-4 w-4 accent-violet-500"/></label>\n    </div><div className="mt-6 flex justify-end gap-2"><button onClick={()=>setEditing(false)} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm">Anuluj</button><button disabled={saving} onClick={saveProfile} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{saving?"Zapisywanie...":"Zapisz profil"}</button></div></section></div>}
   </main>;
 }
