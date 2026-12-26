@@ -116,12 +116,12 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.conversation_members cm
     where cm.conversation_id = p_conversation_id and cm.user_id = auth.uid()
   );
-$;
+$$;
 
 
 -- Profiles are readable by authenticated users; each user controls their own profile.
@@ -219,3 +219,32 @@ for update to authenticated using (bucket_id = 'post-media' and (storage.foldern
 with check (bucket_id = 'post-media' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Users delete their own post media" on storage.objects
 for delete to authenticated using (bucket_id = 'post-media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- Internal signup trigger: create a profile and default theme for every new Auth user.
+create schema if not exists private;
+create or replace function private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  requested_username text;
+begin
+  requested_username := lower(coalesce(new.raw_user_meta_data ->> 'username', split_part(new.email, '@', 1)));
+  requested_username := regexp_replace(requested_username, '[^a-z0-9_.]', '', 'g');
+  if char_length(requested_username) < 3 then
+    requested_username := 'user_' || substr(replace(new.id::text, '-', ''), 1, 12);
+  end if;
+  requested_username := left(requested_username, 24);
+  insert into public.profiles (id, username, display_name)
+  values (new.id, requested_username, requested_username);
+  insert into public.user_themes (user_id) values (new.id);
+  return new;
+end;
+$$;
+revoke all on function private.handle_new_user() from public, anon, authenticated;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute function private.handle_new_user();
