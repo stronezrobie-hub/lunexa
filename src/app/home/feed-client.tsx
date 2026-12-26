@@ -149,6 +149,9 @@ export default function HomeFeed({ username, theme }: { username: string; theme:
     "--lx-text": theme?.text_color ?? "#f5f5f5",
     "--lx-accent": theme?.accent_color ?? "#8b5cf6",
     "--lx-secondary": theme?.secondary_color ?? "#38bdf8",
+    "--lx-post-radius": preferences.cornerRadius === "small" ? "8px" : preferences.cornerRadius === "large" ? "22px" : "14px",
+    "--lx-post-bg": preferences.postStyle === "soft" ? (theme?.surface_color ?? "#171717") : "transparent",
+    "--lx-density": preferences.density === "compact" ? "12px" : preferences.density === "spacious" ? "28px" : "20px",
     "--lx-radius": preferences.cornerRadius === "small" ? "6px" : preferences.cornerRadius === "large" ? "22px" : "12px",
     "--lx-font": preferences.fontFamily === "serif" ? "Georgia, serif" : preferences.fontFamily === "rounded" ? "ui-rounded, system-ui, sans-serif" : "Arial, Helvetica, sans-serif",
   } as React.CSSProperties;
@@ -193,7 +196,7 @@ export default function HomeFeed({ username, theme }: { username: string; theme:
   }
 
   return (
-    <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode ?? "dark"}>
+    <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode ?? "dark"} data-sidebar={preferences.sidebarPosition ?? "left"}>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-[#262626] bg-black px-5 py-8 md:flex">
         <a href="/home" className="mb-10 px-3 text-[29px] font-semibold tracking-[-0.08em] text-white">lunexa.</a>
         <nav aria-label="Nawigacja główna" className="space-y-2">
@@ -215,14 +218,14 @@ export default function HomeFeed({ username, theme }: { username: string; theme:
       </aside>
 
       <div className="min-w-0 md:ml-[240px]">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 xl:grid-cols-[minmax(0,630px)_300px] xl:gap-16">
+        <div className={"mx-auto grid grid-cols-1 xl:gap-16 " + (preferences.contentWidth === "wide" ? "max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]" : preferences.contentWidth === "narrow" ? "max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]" : "max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
           <section className="min-w-0 border-x border-[#262626]">
             <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden">
               <a href="/home" className="text-2xl font-semibold tracking-[-0.08em]">lunexa.</a>
               <div className="flex items-center gap-3"><span className="text-xs text-[#a8a8a8]">@{username}</span><SignOutButton /></div>
             </div>
 
-            <div className="flex gap-5 overflow-x-auto border-b border-[#262626] px-5 py-5 [scrollbar-width:none]">
+            <div className={"flex gap-5 overflow-x-auto border-b border-[#262626] px-5 py-5 [scrollbar-width:none] " + (preferences.showStories === false ? "hidden" : "")}>
               {stories.map((story) => (
                 <button key={story.username} type="button" onClick={() => notify(story.own ? "Dodawanie relacji pojawi się wkrótce." : "Relacje pojawią się wkrótce.")} className="flex w-[66px] shrink-0 flex-col items-center gap-2">
                   <span className={"flex h-[66px] w-[66px] items-center justify-center rounded-full p-[2px] " + (story.own ? "border border-dashed border-[#777]" : "bg-gradient-to-tr from-[#777] via-[#e5e5e5] to-[#555]")}>
@@ -298,7 +301,7 @@ export default function HomeFeed({ username, theme }: { username: string; theme:
               <button type="button" onClick={() => notify("Profil pojawi się wkrótce.")} className="text-xs font-semibold text-[#d5d5d5] transition hover:text-white">Profil</button>
             </div>
             <div className="mb-4 flex items-center justify-between"><h2 className="text-[13px] font-semibold text-[#a8a8a8]">Proponowani dla Ciebie</h2><button type="button" onClick={() => notify("Więcej propozycji pojawi się wkrótce.")} className="text-xs font-semibold text-white transition hover:text-[#aaa]">Zobacz wszystkich</button></div>
-            <div className="space-y-4">
+            <div className={"space-y-4 " + (preferences.showSuggestions === false ? "hidden" : "")}>
               {suggestions.map((person) => {
                 const isFollowed = followed.includes(person.username);
                 return (
