@@ -21,7 +21,7 @@ export default async function HomePage() {
     display_name:post.profiles?.display_name??post.profiles?.username??"Użytkownik",
     avatar_url:post.profiles?.avatar_url??null,created_at:post.created_at,caption:post.caption,
     media_url:post.media_path?supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl:null,
-    media_type:post.media_type,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
+    media_path:post.media_path,media_type:post.media_type,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
     liked:liked.has(post.id),saved:saved.has(post.id),
   }));
   return <HomeFeed username={profile.username} currentUserId={user.id} profile={profile} theme={theme} initialPosts={posts}/>;
