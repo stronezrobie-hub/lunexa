@@ -67,7 +67,7 @@ export default function HomeFeed({ username }: { username: string }) {
       <div className="min-w-0 md:ml-[240px]">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 xl:grid-cols-[minmax(0,630px)_300px] xl:gap-16">
           <section className="min-w-0 border-x border-[#262626]">
-            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden"><a href="/home" className="text-2xl font-semibold tracking-[-0.08em]">lunexa.</a><span className="text-xs text-[#a8a8a8]">@{username}</span></div>
+            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden"><a href="/home" className="text-2xl font-semibold tracking-[-0.08em]">lunexa.</a><div className="flex items-center gap-3"><span className="text-xs text-[#a8a8a8]">@{username}</span><SignOutButton /></div></div>
 
             <div className="flex gap-5 overflow-x-auto border-b border-[#262626] px-5 py-5 [scrollbar-width:none]">
               {stories.map((story) => <button key={story.username} type="button" onClick={() => notify(story.own ? "Dodawanie relacji pojawi się wkrótce." : "Relacje pojawią się wkrótce.")} className="flex w-[62px] shrink-0 flex-col items-center gap-2">
