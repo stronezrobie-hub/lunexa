@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, Check, Compass, Heart, Home, ImagePlus, MessageCircle, MoreHorizontal, Plus, PlusSquare, Search, Send, SlidersHorizontal, Trash2, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -51,7 +51,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     "--lx-density": preferences.density === "compact" ? "12px" : preferences.density === "spacious" ? "28px" : "20px",
     "--lx-radius": preferences.cornerRadius === "small" ? "6px" : preferences.cornerRadius === "large" ? "22px" : "12px",
     "--lx-font": preferences.fontFamily === "serif" ? "Georgia, serif" : preferences.fontFamily === "rounded" ? "ui-rounded, system-ui, sans-serif" : "Arial, Helvetica, sans-serif",
-  } as React.CSSProperties;
+  } as CSSProperties;
   const [posts,setPosts]=useState(initialPosts);
   const [draft,setDraft]=useState("");
   const [media,setMedia]=useState<File|null>(null);
