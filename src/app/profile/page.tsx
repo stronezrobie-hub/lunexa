@@ -14,7 +14,7 @@ export default async function ProfilePage() {
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",user.id),
   ]);
   const posts = (rows ?? []).map((post: any) => ({
-    id: post.id, caption: post.caption, media_type: post.media_type,
+    id: post.id, caption: post.caption, media_path: post.media_path, media_type: post.media_type,
     media_url: post.media_path ? supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl : null,
     created_at: post.created_at, likes_count: post.likes?.[0]?.count ?? 0, comments_count: post.comments?.[0]?.count ?? 0,
   }));
