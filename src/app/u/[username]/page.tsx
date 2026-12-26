@@ -20,5 +20,5 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     media_url: post.media_path ? supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl : null,
     created_at: post.created_at, likes_count: post.likes?.[0]?.count ?? 0, comments_count: post.comments?.[0]?.count ?? 0,
   }));
-  return <ProfileClient profile={profile} posts={posts} isOwner={profile.id===user.id} initialFollowers={followers??0} initialFollowing={following??0} initialFollowed={Boolean(relation)}/>;
+  return <ProfileClient profile={profile} posts={posts} savedPosts={[]} isOwner={profile.id===user.id} initialFollowers={followers??0} initialFollowing={following??0} initialFollowed={Boolean(relation)}/>;
 }
