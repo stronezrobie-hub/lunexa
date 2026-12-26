@@ -23,6 +23,33 @@ type Post = {
 
 const initialPosts: Post[] = [
   {
+    id: 3,
+    username: "mateuszek11",
+    name: "Mateusz",
+    time: "teraz",
+    text: `Siema! Przepraszam, że tak długo mnie nie było, ale nie oznacza to, że nic się nie dzieje!
+
+Pracuję nad zupełnie nowym projektem, który będzie inspirowany platformami społecznościowymi, takimi jak Instagram, ale będzie miał swój własny, wyjątkowy charakter.
+
+Na razie nie chcę zdradzać zbyt wielu szczegółów. Mogę jednak powiedzieć, że będzie to coś naprawdę wyjątkowego! Pierwsze szkice i wizualizacje powinny pojawić się już za kilka dni, więc możecie powoli zacząć wyczekiwać!
+
+Chcę stworzyć miejsce, które będzie przede wszystkim WASZYM światem, a nie tylko moim projektem. Nie chcę, żebyście byli jedynie użytkownikami strony. Chcę, żebyście mieli realny wpływ na jej rozwój!
+
+Będziecie mogli tworzyć własne motywy kolorystyczne, personalizować wygląd strony i dostosowywać ją do własnych upodobań. Wasze pomysły i sugestie również będą mile widziane!
+
+I co najważniejsze – WSZYSTKO BĘDZIE CAŁKOWICIE DARMOWE!
+
+Nie chcę budować tego projektu wyłącznie samodzielnie. Chcę, żebyście Wy również byli jego częścią. Żebyśmy wspólnie tworzyli miejsce, w którym każdy będzie mógł poczuć się dobrze.
+
+Dlatego zostawiajcie komentarze, dzielcie się pomysłami i piszcie, co chcielibyście zobaczyć na takiej platformie!
+
+To dopiero początek, ale mam nadzieję, że wspólnie stworzymy coś naprawdę wyjątkowego.
+
+DO ZOBACZENIA JUŻ NIEDŁUGO!`,
+    likes: 0,
+    comments: 0,
+  },
+  {
     id: 1,
     username: "lunexa",
     name: "Lunexa",
