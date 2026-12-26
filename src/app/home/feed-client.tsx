@@ -56,12 +56,12 @@ const people = {
 };
 
 const stories = [
-  { username: "Twoja relacja", own: true },
-  { username: "lunexa", avatar: people.lunexa },
-  { username: "ola.nowak", avatar: people.ola },
-  { username: "kuba.jpg", avatar: people.kuba },
-  { username: "marta.w", avatar: people.marta },
-  { username: "daily.frames", avatar: people.daily },
+  { username: "Twoja relacja", own: true, avatar: undefined },
+  { username: "lunexa", own: false, avatar: people.lunexa },
+  { username: "ola.nowak", own: false, avatar: people.ola },
+  { username: "kuba.jpg", own: false, avatar: people.kuba },
+  { username: "marta.w", own: false, avatar: people.marta },
+  { username: "daily.frames", own: false, avatar: people.daily },
 ];
 
 const suggestions = [
