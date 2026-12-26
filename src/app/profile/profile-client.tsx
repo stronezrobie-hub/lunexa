@@ -11,7 +11,7 @@ type Profile = {
   avatar_url: string | null; cover_url: string | null; website: string | null;
   location: string | null; pronouns: string | null; is_private: boolean;
 };
-type ProfilePost = { id: string; caption: string | null; media_url: string | null; media_type: string | null; created_at: string; likes_count: number; comments_count: number };
+type ProfilePost = { id: string; caption: string | null; media_url: string | null; media_path: string | null; media_type: string | null; created_at: string; likes_count: number; comments_count: number };
 
 function Avatar({ src, label }: { src: string | null; label: string }) {
   return <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-black bg-[#262626] text-3xl font-semibold text-white sm:h-36 sm:w-36">{src ? <img src={src} alt={label} className="h-full w-full object-cover"/> : label.slice(0,2).toUpperCase()}</div>;
