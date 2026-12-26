@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import {
-  Bookmark, Check, Compass, Heart, Home, ImagePlus, LogOut,
-  MessageCircle, MoreHorizontal, Plus, PlusSquare, Search, Send,
-  UserRound, X
+  Bookmark, Check, Compass, Heart, Home, ImagePlus, MessageCircle, MoreHorizontal, Plus, PlusSquare, Search, Send, SlidersHorizontal, UserRound, X
 } from "lucide-react";
 import SignOutButton from "./sign-out-button";
 
@@ -100,6 +98,7 @@ const suggestions = [
 
 const navItems = [
   { label: "Strona główna", icon: Home, active: true },
+  { label: "Personalizacja", icon: SlidersHorizontal },
   { label: "Szukaj", icon: Search },
   { label: "Odkrywaj", icon: Compass },
   { label: "Wiadomości", icon: Send },
@@ -140,7 +139,19 @@ function postAvatar(username: string) {
   return undefined;
 }
 
-export default function HomeFeed({ username }: { username: string }) {
+type ThemeData = { mode?: "dark" | "light" | "system"; background_color?: string; surface_color?: string; text_color?: string; accent_color?: string; secondary_color?: string; preferences?: Record<string, unknown> };
+
+export default function HomeFeed({ username, theme }: { username: string; theme: ThemeData | null }) {
+  const preferences = theme?.preferences ?? {};
+  const rootStyle = {
+    "--lx-bg": theme?.background_color ?? "#000000",
+    "--lx-surface": theme?.surface_color ?? "#171717",
+    "--lx-text": theme?.text_color ?? "#f5f5f5",
+    "--lx-accent": theme?.accent_color ?? "#8b5cf6",
+    "--lx-secondary": theme?.secondary_color ?? "#38bdf8",
+    "--lx-radius": preferences.cornerRadius === "small" ? "6px" : preferences.cornerRadius === "large" ? "22px" : "12px",
+    "--lx-font": preferences.fontFamily === "serif" ? "Georgia, serif" : preferences.fontFamily === "rounded" ? "ui-rounded, system-ui, sans-serif" : "Arial, Helvetica, sans-serif",
+  } as React.CSSProperties;
   const [posts, setPosts] = useState(initialPosts);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
@@ -156,6 +167,7 @@ export default function HomeFeed({ username }: { username: string }) {
   }
 
   function navigate(label: string) {
+    if (label === "Personalizacja") { window.location.href = "/settings/appearance"; return; }
     if (label !== "Strona główna") notify("Ta funkcja pojawi się wkrótce.");
   }
 
@@ -181,7 +193,7 @@ export default function HomeFeed({ username }: { username: string }) {
   }
 
   return (
-    <main className="min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0">
+    <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode ?? "dark"}>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-[#262626] bg-black px-5 py-8 md:flex">
         <a href="/home" className="mb-10 px-3 text-[29px] font-semibold tracking-[-0.08em] text-white">lunexa.</a>
         <nav aria-label="Nawigacja główna" className="space-y-2">
@@ -279,7 +291,7 @@ export default function HomeFeed({ username }: { username: string }) {
             </div>
           </section>
 
-          <aside className="hidden pt-8 xl:block">
+          <aside className={"hidden pt-8 xl:block " + (preferences.showRightPanel === false ? "xl:!hidden" : "")}>
             <div className="mb-8 flex items-center gap-3">
               <Avatar initials={username.slice(0, 2).toUpperCase()} />
               <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold">@{username}</p><p className="text-xs text-[#8e8e8e]">Twoje konto</p></div>
