@@ -94,7 +94,8 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     if (!window.confirm("Usunąć ten post na stałe? Tej operacji nie można cofnąć.")) return;
     const { error } = await supabase.from("posts").delete().eq("id", post.id).eq("user_id", profile.id);
     if (error) { setMessage(error.message); return; }
-    if (post.media_path) await supabase.storage.from("post-media").remove([post.media_path]);\n    setPosts((current) => current.filter((item) => item.id !== post.id));
+    if (post.media_path) await supabase.storage.from("post-media").remove([post.media_path]);
+    setPosts((current) => current.filter((item) => item.id !== post.id));
     setMessage("Post został usunięty.");
   }
 
