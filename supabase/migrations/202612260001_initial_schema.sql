@@ -109,6 +109,21 @@ alter table public.conversations enable row level security;
 alter table public.conversation_members enable row level security;
 alter table public.messages enable row level security;
 
+-- SECURITY DEFINER avoids recursive RLS evaluation when checking membership.
+create or replace function public.is_conversation_member(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id and cm.user_id = auth.uid()
+  );
+$;
+
+
 -- Profiles are readable by authenticated users; each user controls their own profile.
 create policy "Profiles are visible to authenticated users" on public.profiles
 for select to authenticated using (true);
@@ -160,27 +175,20 @@ create policy "Users mark their notifications read" on public.notifications
 for update to authenticated using (auth.uid() = recipient_id) with check (auth.uid() = recipient_id);
 
 create policy "Conversation members can read conversations" on public.conversations
-for select to authenticated using (
-  exists (select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id = auth.uid())
-);
+for select to authenticated using (public.is_conversation_member(id));
 create policy "Authenticated users can create conversations" on public.conversations
 for insert to authenticated with check (true);
 
 create policy "Members can read conversation membership" on public.conversation_members
-for select to authenticated using (
-  exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = auth.uid())
-);
+for select to authenticated using (public.is_conversation_member(conversation_id));
 create policy "Users can add themselves to conversations" on public.conversation_members
 for insert to authenticated with check (auth.uid() = user_id);
 
 create policy "Members can read messages" on public.messages
-for select to authenticated using (
-  exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = auth.uid())
-);
+for select to authenticated using (public.is_conversation_member(conversation_id));
 create policy "Members can send messages as themselves" on public.messages
 for insert to authenticated with check (
-  auth.uid() = sender_id and
-  exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = auth.uid())
+  auth.uid() = sender_id and public.is_conversation_member(conversation_id)
 );
 create policy "Senders can delete their own messages" on public.messages
 for delete to authenticated using (auth.uid() = sender_id);
