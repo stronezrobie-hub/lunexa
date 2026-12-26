@@ -8,15 +8,18 @@ export default async function ProfilePage() {
   if (!user) redirect("/");
   const { data: profile } = await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
   if (!profile) notFound();
-  const [{ data: rows }, { count: followers }, { count: following }] = await Promise.all([
+  const [{ data: rows }, { count: followers }, { count: following }, { data: savedRows }] = await Promise.all([
     supabase.from("posts").select("id,caption,media_path,media_type,created_at,likes(count),comments(count)").eq("user_id",user.id).order("created_at",{ascending:false}),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("following_id",user.id),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",user.id),
+    supabase.from("saved_posts").select("posts(id,caption,media_path,media_type,created_at,likes(count),comments(count))").eq("user_id",user.id),
   ]);
-  const posts = (rows ?? []).map((post: any) => ({
-    id: post.id, caption: post.caption, media_path: post.media_path, media_type: post.media_type,
-    media_url: post.media_path ? supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl : null,
-    created_at: post.created_at, likes_count: post.likes?.[0]?.count ?? 0, comments_count: post.comments?.[0]?.count ?? 0,
-  }));
-  return <ProfileClient profile={profile} posts={posts} isOwner initialFollowers={followers ?? 0} initialFollowing={following ?? 0} initialFollowed={false}/>;
+  const mapPost = (post: any) => ({
+    id:post.id,caption:post.caption,media_path:post.media_path,media_type:post.media_type,
+    media_url:post.media_path?supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl:null,
+    created_at:post.created_at,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
+  });
+  const posts=(rows??[]).map(mapPost);
+  const savedPosts=(savedRows??[]).map((row:any)=>row.posts).filter(Boolean).map(mapPost);
+  return <ProfileClient profile={profile} posts={posts} savedPosts={savedPosts} isOwner initialFollowers={followers??0} initialFollowing={following??0} initialFollowed={false}/>;
 }
