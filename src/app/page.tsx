@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowRight, AtSign, LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -144,7 +145,7 @@ export default function Home() {
                 <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">{isReset ? "Nowe hasło" : "Hasło"}</span>
                 <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
                   <LockKeyhole size={17} className="shrink-0 text-[#86868B]" />
-                  <input required type={showPassword ? "text" : "password"} minLength={8} autoComplete={isSignup || isReset ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 znaków" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#8686868B]" />
+                  <input required type={showPassword ? "text" : "password"} minLength={8} autoComplete={isSignup || isReset ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 znaków" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="shrink-0 text-xs text-[#86868B] transition hover:text-[#F5F5F7]">{showPassword ? "Ukryj" : "Pokaż"}</button>
                 </span>
               </label>
