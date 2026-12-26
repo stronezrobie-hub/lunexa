@@ -5,12 +5,29 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
-body {
-  margin: 0;
-  background: #000000;
-  color: #f5f5f5;
-  font-family: Arial, Helvetica, sans-serif;
-}
+body { margin: 0; background: #000000; color: #f5f5f5; font-family: Arial, Helvetica, sans-serif; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 ::selection { background: #3a3a3a; color: #ffffff; }
+
+.lunexa-theme {
+  background-color: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  font-family: var(--lx-font) !important;
+}
+.lunexa-theme .bg-black { background-color: var(--lx-bg) !important; }
+.lunexa-theme [class~="bg-[#121212]"],
+.lunexa-theme [class~="bg-[#171717]"],
+.lunexa-theme [class~="bg-[#202020]"],
+.lunexa-theme [class~="bg-[#242424]"] { background-color: var(--lx-surface) !important; }
+.lunexa-theme [class~="border-[#262626]"] { border-color: color-mix(in srgb, var(--lx-text) 14%, transparent) !important; }
+.lunexa-theme [class~="text-[#f5f5f5]"],
+.lunexa-theme [class~="text-white"] { color: var(--lx-text) !important; }
+.lunexa-theme [class~="bg-white"] { background-color: var(--lx-accent) !important; }
+.lunexa-theme [class~="bg-white"][class~="text-black"] { color: #ffffff !important; }
+.lunexa-theme [class~="text-[#e8e8e8]"],
+.lunexa-theme [class~="text-[#e7e7e7]"],
+.lunexa-theme [class~="text-[#dedede]"] { color: var(--lx-text) !important; }
+.lunexa-theme [class~="text-[#6ea9ff]"] { color: var(--lx-secondary) !important; }
+.lunexa-theme [class~="bg-[#292929]"] { background-color: color-mix(in srgb, var(--lx-text) 16%, var(--lx-bg)) !important; }
+.lunexa-theme [class~="rounded-[3px]"] { border-radius: var(--lx-radius) !important; }
