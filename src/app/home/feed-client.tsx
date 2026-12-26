@@ -1,147 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Bookmark, Check, Compass, Heart, Home, ImagePlus, MessageCircle, MoreHorizontal, Plus, PlusSquare, Search, Send, SlidersHorizontal, UserRound, X
-} from "lucide-react";
+import Link from "next/link";
+import { Bookmark, Check, Compass, Heart, Home, ImagePlus, MessageCircle, MoreHorizontal, Plus, PlusSquare, Search, Send, SlidersHorizontal, Trash2, UserRound, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import SignOutButton from "./sign-out-button";
 
 type Post = {
-  id: number;
-  username: string;
-  name: string;
-  verified?: boolean;
-  time: string;
-  text: string;
-  likes: number;
-  comments: number;
-  image?: string;
-  imageAlt?: string;
+  id: string; user_id: string; username: string; display_name: string;
+  avatar_url: string | null; created_at: string; caption: string | null;
+  media_url: string | null; media_type: string | null;
+  likes_count: number; comments_count: number; liked: boolean; saved: boolean;
 };
-
-const initialPosts: Post[] = [
-  {
-    id: 3,
-    username: "mateuszek11",
-    name: "Mateusz",
-    time: "teraz",
-    text: `Siema! Przepraszam, że tak długo mnie nie było, ale nie oznacza to, że nic się nie dzieje!
-
-Pracuję nad zupełnie nowym projektem, który będzie inspirowany platformami społecznościowymi, takimi jak Instagram, ale będzie miał swój własny, wyjątkowy charakter.
-
-Na razie nie chcę zdradzać zbyt wielu szczegółów. Mogę jednak powiedzieć, że będzie to coś naprawdę wyjątkowego! Pierwsze szkice i wizualizacje powinny pojawić się już za kilka dni, więc możecie powoli zacząć wyczekiwać!
-
-Chcę stworzyć miejsce, które będzie przede wszystkim WASZYM światem, a nie tylko moim projektem. Nie chcę, żebyście byli jedynie użytkownikami strony. Chcę, żebyście mieli realny wpływ na jej rozwój!
-
-Będziecie mogli tworzyć własne motywy kolorystyczne, personalizować wygląd strony i dostosowywać ją do własnych upodobań. Wasze pomysły i sugestie również będą mile widziane!
-
-I co najważniejsze – WSZYSTKO BĘDZIE CAŁKOWICIE DARMOWE!
-
-Nie chcę budować tego projektu wyłącznie samodzielnie. Chcę, żebyście Wy również byli jego częścią. Żebyśmy wspólnie tworzyli miejsce, w którym każdy będzie mógł poczuć się dobrze.
-
-Dlatego zostawiajcie komentarze, dzielcie się pomysłami i piszcie, co chcielibyście zobaczyć na takiej platformie!
-
-To dopiero początek, ale mam nadzieję, że wspólnie stworzymy coś naprawdę wyjątkowego.
-
-DO ZOBACZENIA JUŻ NIEDŁUGO!`,
-    likes: 0,
-    comments: 0,
-  },
-  {
-    id: 1,
-    username: "lunexa",
-    name: "Lunexa",
-    verified: true,
-    time: "2 godz.",
-    text: "Witaj w Lunexie. To miejsce na Twoje pomysły, codzienne chwile i rozmowy z ludźmi, którzy nadają im znaczenie. Dobrze, że jesteś.",
-    likes: 128,
-    comments: 18,
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "Spokojny górski krajobraz nad jeziorem o zachodzie słońca",
-  },
-  {
-    id: 2,
-    username: "kuba.jpg",
-    name: "Kuba",
-    time: "5 godz.",
-    text: "Mała ucieczka od codzienności. Czasem wystarczy znaleźć spokojną drogę i po prostu iść przed siebie.",
-    likes: 46,
-    comments: 7,
-    image: "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "Leśny krajobraz i dzika przyroda",
-  },
-];
-
-const people = {
-  lunexa: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=85",
-  ola: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=160&h=160&q=85",
-  kuba: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=85",
-  marta: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&h=160&q=85",
-  daily: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&h=160&q=85",
-};
-
-const stories = [
-  { username: "Twoja relacja", own: true, avatar: undefined },
-  { username: "lunexa", own: false, avatar: people.lunexa },
-  { username: "ola.nowak", own: false, avatar: people.ola },
-  { username: "kuba.jpg", own: false, avatar: people.kuba },
-  { username: "marta.w", own: false, avatar: people.marta },
-  { username: "daily.frames", own: false, avatar: people.daily },
-];
-
-const suggestions = [
-  { username: "ola.nowak", detail: "Twórca", avatar: people.ola },
-  { username: "kuba.jpg", detail: "Fotografia i podróże", avatar: people.kuba },
-  { username: "marta.w", detail: "Oficjalny profil", avatar: people.marta },
-  { username: "daily.frames", detail: "Magazyn kreatywny", avatar: people.daily },
-];
-
-const navItems = [
-  { label: "Strona główna", icon: Home, active: true },
-  { label: "Personalizacja", icon: SlidersHorizontal },
-  { label: "Szukaj", icon: Search },
-  { label: "Odkrywaj", icon: Compass },
-  { label: "Wiadomości", icon: Send },
-  { label: "Powiadomienia", icon: Heart },
-  { label: "Utwórz", icon: PlusSquare },
-  { label: "Profil", icon: UserRound },
-];
-
-function Avatar({
-  src,
-  initials,
-  small = false,
-  alt = "",
-}: {
-  src?: string;
-  initials: string;
-  small?: boolean;
-  alt?: string;
-}) {
-  const size = small ? "h-8 w-8" : "h-10 w-10";
-  return (
-    <div className={"flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#242424] font-medium text-[#e7e7e7] ring-1 ring-white/10 " + size}>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} className="h-full w-full object-cover" />
-      ) : (
-        <span className={small ? "text-[10px]" : "text-xs"}>{initials}</span>
-      )}
-    </div>
-  );
-}
-
-function postAvatar(username: string) {
-  if (username === "lunexa") return people.lunexa;
-  if (username === "kuba.jpg") return people.kuba;
-  if (username === "ola.nowak") return people.ola;
-  if (username === "marta.w") return people.marta;
-  return undefined;
-}
-
 type ThemeData = { mode?: "dark" | "light" | "system"; background_color?: string; surface_color?: string; text_color?: string; accent_color?: string; secondary_color?: string; preferences?: Record<string, unknown> };
 
-export default function HomeFeed({ username, theme }: { username: string; theme: ThemeData | null }) {
+const navItems = [
+  { label: "Strona główna", icon: Home, href: "/home" },
+  { label: "Personalizacja", icon: SlidersHorizontal, href: "/settings/appearance" },
+  { label: "Szukaj", icon: Search, href: "/search" },
+  { label: "Odkrywaj", icon: Compass, href: "/explore" },
+  { label: "Wiadomości", icon: Send, href: "/messages" },
+  { label: "Powiadomienia", icon: Heart, href: "/notifications" },
+  { label: "Utwórz", icon: PlusSquare, href: "#create" },
+  { label: "Profil", icon: UserRound, href: "/profile" },
+];
+
+function Avatar({ src, name, small = false }: { src: string | null; name: string; small?: boolean }) {
+  return <div className={"flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#242424] font-semibold text-white ring-1 ring-white/10 " + (small ? "h-9 w-9 text-[10px]" : "h-11 w-11 text-xs")}>{src ? <img src={src} alt={name} className="h-full w-full object-cover"/> : name.slice(0,2).toUpperCase()}</div>;
+}
+function relativeTime(value: string) {
+  const diff = Math.max(0,Date.now()-new Date(value).getTime());
+  const minutes = Math.floor(diff/60000);
+  if(minutes<1) return "teraz";
+  if(minutes<60) return minutes+" min";
+  const hours=Math.floor(minutes/60);
+  if(hours<24) return hours+" godz.";
+  const days=Math.floor(hours/24);
+  return days+" dni";
+}
+export default function HomeFeed({ username, profile, theme, initialPosts }: { username: string; profile: { display_name: string | null; avatar_url: string | null }; theme: ThemeData | null; initialPosts: Post[] }) {
   const preferences = theme?.preferences ?? {};
   const rootStyle = {
     "--lx-bg": theme?.background_color ?? "#000000",
@@ -155,177 +52,82 @@ export default function HomeFeed({ username, theme }: { username: string; theme:
     "--lx-radius": preferences.cornerRadius === "small" ? "6px" : preferences.cornerRadius === "large" ? "22px" : "12px",
     "--lx-font": preferences.fontFamily === "serif" ? "Georgia, serif" : preferences.fontFamily === "rounded" ? "ui-rounded, system-ui, sans-serif" : "Arial, Helvetica, sans-serif",
   } as React.CSSProperties;
-  const [posts, setPosts] = useState(initialPosts);
-  const [liked, setLiked] = useState<number[]>([]);
-  const [saved, setSaved] = useState<number[]>([]);
-  const [followed, setFollowed] = useState<string[]>([]);
-  const [draft, setDraft] = useState("");
-  const [toast, setToast] = useState("");
-  const [toastOpen, setToastOpen] = useState(false);
-
-  function notify(message: string) {
-    setToast(message);
-    setToastOpen(true);
-    window.setTimeout(() => setToastOpen(false), 2600);
+  const [posts,setPosts]=useState(initialPosts);
+  const [draft,setDraft]=useState("");
+  const [media,setMedia]=useState<File|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [toast,setToast]=useState("");
+  const [toastOpen,setToastOpen]=useState(false);
+  const supabase=createClient();
+  function notify(value:string){setToast(value);setToastOpen(true);window.setTimeout(()=>setToastOpen(false),3000);}
+  async function publish(){
+    if(!supabase || (!draft.trim()&&!media)) return;
+    setBusy(true);
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user){setBusy(false);notify("Zaloguj się ponownie.");return;}
+    let mediaPath:string|null=null;
+    let mediaType:string|null=null;
+    if(media){
+      const ext=media.name.split(".").pop()?.toLowerCase()||"jpg";
+      mediaPath=user.id+"/post-"+Date.now()+"."+ext;
+      mediaType=media.type.startsWith("video/")?"video":"image";
+      const {error}=await supabase.storage.from("post-media").upload(mediaPath,media,{contentType:media.type,upsert:false});
+      if(error){setBusy(false);notify("Nie udało się dodać pliku: "+error.message);return;}
+    }
+    const {data,error}=await supabase.from("posts").insert({user_id:user.id,caption:draft.trim()||null,media_path:mediaPath,media_type:mediaType}).select("id,user_id,caption,media_path,media_type,created_at").single();
+    setBusy(false);
+    if(error){notify("Nie udało się opublikować: "+error.message);return;}
+    const mediaUrl=mediaPath?supabase.storage.from("post-media").getPublicUrl(mediaPath).data.publicUrl:null;
+    setPosts(current=>[{id:data.id,user_id:user.id,username,display_name:profile.display_name||username,avatar_url:profile.avatar_url,created_at:data.created_at,caption:data.caption,media_url:mediaUrl,media_type:mediaType,likes_count:0,comments_count:0,liked:false,saved:false},...current]);
+    setDraft("");setMedia(null);notify("Post został opublikowany.");
+  }
+  async function toggleLike(post:Post){
+    if(!supabase)return;
+    const next=!post.liked;
+    setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:next,likes_count:Math.max(0,p.likes_count+(next?1:-1))}:p));
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user)return;
+    const result=next?await supabase.from("likes").insert({user_id:user.id,post_id:post.id}):await supabase.from("likes").delete().eq("user_id",user.id).eq("post_id",post.id);
+    if(result.error){setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:post.liked,likes_count:post.likes_count}:p));notify("Nie udało się zmienić polubienia.");}
+  }
+  async function toggleSave(post:Post){
+    if(!supabase)return;
+    const next=!post.saved;
+    const {data:{user}}=await supabase.auth.getUser();if(!user)return;
+    const result=next?await supabase.from("saved_posts").insert({user_id:user.id,post_id:post.id}):await supabase.from("saved_posts").delete().eq("user_id",user.id).eq("post_id",post.id);
+    if(result.error){notify("Nie udało się zapisać posta.");return;}
+    setPosts(current=>current.map(p=>p.id===post.id?{...p,saved:next}:p));notify(next?"Post zapisany.":"Usunięto z zapisanych.");
+  }
+  async function deletePost(post:Post){
+    if(!supabase||post.user_id===undefined)return;
+    if(!window.confirm("Usunąć ten post na stałe? Tej operacji nie można cofnąć."))return;
+    const {error}=await supabase.from("posts").delete().eq("id",post.id).eq("user_id",(await supabase.auth.getUser()).data.user?.id);
+    if(error){notify("Nie udało się usunąć posta: "+error.message);return;}
+    setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
   }
 
-  function navigate(label: string) {
-    if (label === "Personalizacja") { window.location.href = "/settings/appearance"; return; }
-    if (label !== "Strona główna") notify("Ta funkcja pojawi się wkrótce.");
-  }
-
-  function publish() {
-    const text = draft.trim();
-    if (!text) return;
-    setPosts((current) => [
-      { id: Date.now(), username, name: username, time: "teraz", text, likes: 0, comments: 0 },
-      ...current,
-    ]);
-    setDraft("");
-    notify("Post dodano do podglądu. Publikowanie w bazie danych nie jest jeszcze podłączone.");
-  }
-
-  function toggleLike(id: number) {
-    setLiked((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-  }
-
-  function toggleSave(id: number) {
-    const wasSaved = saved.includes(id);
-    setSaved((current) => wasSaved ? current.filter((item) => item !== id) : [...current, id]);
-    notify(wasSaved ? "Usunięto z zapisanych." : "Zapisano post w tym podglądzie.");
-  }
-
-  return (
-    <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode ?? "dark"} data-sidebar={preferences.sidebarPosition ?? "left"}>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-[#262626] bg-black px-5 py-8 md:flex">
-        <a href="/home" className="mb-10 px-3 text-[29px] font-semibold tracking-[-0.08em] text-white">lunexa.</a>
-        <nav aria-label="Nawigacja główna" className="space-y-2">
-          {navItems.map(({ label, icon: Icon, active }) => (
-            <button key={label} type="button" onClick={() => navigate(label)} aria-current={active ? "page" : undefined} className={"flex w-full items-center gap-4 rounded-lg px-3 py-3.5 text-left text-[15px] transition-colors hover:bg-[#121212] " + (active ? "font-semibold text-white" : "text-[#e7e7e7]")}>
-              <Icon size={23} strokeWidth={active ? 2.2 : 1.7} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="mt-auto px-3 pt-8 xl:hidden">
-          <div className="mb-4 flex items-center gap-3">
-            <Avatar initials={username.slice(0, 2).toUpperCase()} small />
-            <div className="min-w-0"><p className="truncate text-sm font-medium">@{username}</p><p className="text-xs text-[#8e8e8e]">Twoje konto</p></div>
-          </div>
-          <SignOutButton />
-        </div>
-        <div className="mt-auto hidden pt-8 xl:block"><SignOutButton /></div>
-      </aside>
-
-      <div className="min-w-0 md:ml-[240px]">
-        <div className={"mx-auto grid grid-cols-1 xl:gap-16 " + (preferences.contentWidth === "wide" ? "max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]" : preferences.contentWidth === "narrow" ? "max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]" : "max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
-          <section className="min-w-0 border-x border-[#262626]">
-            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden">
-              <a href="/home" className="text-2xl font-semibold tracking-[-0.08em]">lunexa.</a>
-              <div className="flex items-center gap-3"><span className="text-xs text-[#a8a8a8]">@{username}</span><SignOutButton /></div>
-            </div>
-
-            <div className={"flex gap-5 overflow-x-auto border-b border-[#262626] px-5 py-5 [scrollbar-width:none] " + (preferences.showStories === false ? "hidden" : "")}>
-              {stories.map((story) => (
-                <button key={story.username} type="button" onClick={() => notify(story.own ? "Dodawanie relacji pojawi się wkrótce." : "Relacje pojawią się wkrótce.")} className="flex w-[66px] shrink-0 flex-col items-center gap-2">
-                  <span className={"flex h-[66px] w-[66px] items-center justify-center rounded-full p-[2px] " + (story.own ? "border border-dashed border-[#777]" : "bg-gradient-to-tr from-[#777] via-[#e5e5e5] to-[#555]")}>
-                    <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[2px] border-black bg-[#202020]">
-                      {story.own ? <Plus size={22} /> : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={story.avatar} alt={"Relacja " + story.username} className="h-full w-full object-cover" />
-                      )}
-                    </span>
-                  </span>
-                  <span className="w-full truncate text-center text-[11px] text-[#c5c5c5]">{story.username}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="border-b border-[#262626] px-5 py-5">
-              <div className="flex gap-3">
-                <Avatar initials={username.slice(0, 2).toUpperCase()} />
-                <div className="min-w-0 flex-1">
-                  <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Co słychać?" rows={2} className="w-full resize-none bg-transparent pt-1 text-[15px] text-white outline-none placeholder:text-[#777]" />
-                  <div className="mt-3 flex items-center justify-between pt-2">
-                    <button type="button" onClick={() => notify("Dodawanie zdjęć pojawi się wkrótce.")} aria-label="Dodaj zdjęcie" className="rounded-full p-2 text-[#a8a8a8] transition hover:bg-[#171717] hover:text-white"><ImagePlus size={19} strokeWidth={1.7} /></button>
-                    <button type="button" onClick={publish} disabled={!draft.trim()} className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d9d9d9] disabled:cursor-not-allowed disabled:bg-[#292929] disabled:text-[#777]">Opublikuj</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              {posts.map((post) => {
-                const isLiked = liked.includes(post.id);
-                const isSaved = saved.includes(post.id);
-                return (
-                  <article key={post.id} className="border-b border-[#262626] px-5 py-5">
-                    <div className="flex items-center gap-3">
-                      <Avatar src={postAvatar(post.username)} initials={post.name.slice(0, 2).toUpperCase()} small alt={"Awatar " + post.username} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5"><span className="text-[13px] font-semibold">{post.username}</span>{post.verified && <Check size={13} className="rounded-full bg-white p-[2px] text-black" />}<span className="text-xs text-[#777]">· {post.time}</span></div>
-                      </div>
-                      <button type="button" onClick={() => notify("Więcej opcji pojawi się wkrótce.")} aria-label="Więcej opcji" className="rounded-full p-2 text-[#a8a8a8] transition hover:bg-[#171717] hover:text-white"><MoreHorizontal size={20} /></button>
-                    </div>
-                    <p className="whitespace-pre-wrap py-3 text-[14px] leading-[1.65] text-[#e8e8e8]">{post.text}</p>
-                    {post.image && (
-                      <div className="mt-1 overflow-hidden rounded-[3px] border border-[#262626] bg-[#121212]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={post.image} alt={post.imageAlt || ""} className="aspect-[4/5] max-h-[520px] w-full object-cover" />
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between pt-3">
-                      <div className="flex items-center gap-4">
-                        <button type="button" onClick={() => toggleLike(post.id)} aria-label={isLiked ? "Usuń polubienie" : "Polub"} className={"flex items-center gap-1.5 transition hover:text-[#aaa] " + (isLiked ? "text-[#ff5b78]" : "text-[#e8e8e8]")}>
-                          <Heart size={23} strokeWidth={1.7} fill={isLiked ? "currentColor" : "none"} />
-                          <span className="text-xs">{post.likes + (isLiked ? 1 : 0)}</span>
-                        </button>
-                        <button type="button" onClick={() => notify("Komentarze pojawią się wkrótce.")} aria-label="Komentarze" className="flex items-center gap-1.5 text-[#e8e8e8] transition hover:text-[#aaa]"><MessageCircle size={22} strokeWidth={1.7} /><span className="text-xs">{post.comments}</span></button>
-                        <button type="button" onClick={() => notify("Udostępnianie pojawi się wkrótce.")} aria-label="Udostępnij" className="rounded-full text-[#e8e8e8] transition hover:text-[#aaa]"><Send size={21} strokeWidth={1.7} /></button>
-                      </div>
-                      <button type="button" onClick={() => toggleSave(post.id)} aria-label={isSaved ? "Usuń zapisany post" : "Zapisz post"} className="text-[#e8e8e8] transition hover:text-[#aaa]"><Bookmark size={22} strokeWidth={1.7} fill={isSaved ? "currentColor" : "none"} /></button>
-                    </div>
-                    <p className="mt-3 text-xs font-semibold">{post.likes + (isLiked ? 1 : 0)} polubień</p>
-                    <p className="mt-1 text-[13px] leading-5 text-[#dedede]"><span className="mr-1 font-semibold text-white">{post.username}</span>{post.text}</p>
-                    {post.comments > 0 && <button type="button" onClick={() => notify("Komentarze pojawią się wkrótce.")} className="mt-1.5 text-xs text-[#8e8e8e] transition hover:text-[#cfcfcf]">Zobacz wszystkie komentarze</button>}
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <aside className={"hidden pt-8 xl:block " + (preferences.showRightPanel === false ? "xl:!hidden" : "")}>
-            <div className="mb-8 flex items-center gap-3">
-              <Avatar initials={username.slice(0, 2).toUpperCase()} />
-              <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold">@{username}</p><p className="text-xs text-[#8e8e8e]">Twoje konto</p></div>
-              <button type="button" onClick={() => notify("Profil pojawi się wkrótce.")} className="text-xs font-semibold text-[#d5d5d5] transition hover:text-white">Profil</button>
-            </div>
-            <div className="mb-4 flex items-center justify-between"><h2 className="text-[13px] font-semibold text-[#a8a8a8]">Proponowani dla Ciebie</h2><button type="button" onClick={() => notify("Więcej propozycji pojawi się wkrótce.")} className="text-xs font-semibold text-white transition hover:text-[#aaa]">Zobacz wszystkich</button></div>
-            <div className={"space-y-4 " + (preferences.showSuggestions === false ? "hidden" : "")}>
-              {suggestions.map((person) => {
-                const isFollowed = followed.includes(person.username);
-                return (
-                  <div key={person.username} className="flex items-center gap-3">
-                    <Avatar src={person.avatar} initials={person.username.slice(0, 2).toUpperCase()} small alt={"Awatar " + person.username} />
-                    <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{person.username}</p><p className="truncate pt-0.5 text-[11px] text-[#8e8e8e]">{person.detail}</p></div>
-                    <button type="button" onClick={() => setFollowed((current) => isFollowed ? current.filter((name) => name !== person.username) : [...current, person.username])} className={"text-xs font-semibold transition-colors " + (isFollowed ? "text-[#a8a8a8]" : "text-[#6ea9ff] hover:text-[#a7caff]")}>{isFollowed ? "Obserwujesz" : "Obserwuj"}</button>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="mt-10 text-[10px] leading-5 text-[#555]">Informacje · Pomoc · Prywatność · Regulamin</p>
-          </aside>
-        </div>
-      </div>
-
-      <nav aria-label="Nawigacja dolna" className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#262626] bg-black/95 px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-        {navItems.filter((item) => ["Strona główna", "Szukaj", "Utwórz", "Wiadomości", "Profil"].includes(item.label)).map(({ label, icon: Icon, active }) => (
-          <button key={label} type="button" onClick={() => navigate(label)} aria-label={label} className={"rounded-lg p-2.5 transition hover:bg-[#171717] " + (active ? "text-white" : "text-[#a8a8a8]")}><Icon size={23} strokeWidth={active ? 2.2 : 1.7} /></button>
-        ))}
-        <button type="button" onClick={() => notify("Powiadomienia pojawią się wkrótce.")} aria-label="Powiadomienia" className="rounded-lg p-2.5 text-[#a8a8a8] transition hover:bg-[#171717]"><Heart size={23} strokeWidth={1.7} /></button>
-      </nav>
-
-      {toastOpen && <div role="status" className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-[#333] bg-[#171717] px-4 py-3 text-sm text-white shadow-2xl md:bottom-8"><span>{toast}</span><button type="button" onClick={() => setToastOpen(false)} aria-label="Zamknij komunikat" className="text-[#999] transition hover:text-white"><X size={15} /></button></div>}
-    </main>
-  );
+  return <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-[#262626] bg-black px-5 py-8 md:flex">
+      <Link href="/home" className="mb-10 px-3 text-[29px] font-semibold tracking-[-0.08em] text-white">lunexa.</Link>
+      <nav aria-label="Nawigacja główna" className="space-y-2">{navItems.map(({label,icon:Icon,href})=><Link key={label} href={href} className="flex w-full items-center gap-4 rounded-lg px-3 py-3.5 text-left text-[15px] text-[#e7e7e7] transition-colors hover:bg-[#121212]"><Icon size={23} strokeWidth={1.7}/><span>{label}</span></Link>)}</nav>
+      <div className="mt-auto flex items-center gap-3 px-3 pt-8"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">@{username}</p><p className="text-xs text-[#8e8e8e]">Twoje konto</p></div><SignOutButton/></div>
+    </aside>
+    <div className="min-w-0 md:ml-[240px]"><div className={"mx-auto grid grid-cols-1 xl:gap-16 "+(preferences.contentWidth==="wide"?"max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]":preferences.contentWidth==="narrow"?"max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]":"max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
+      <section className="min-w-0 border-x border-[#262626]">
+        <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden"><Link href="/home" className="text-2xl font-semibold tracking-[-0.08em]">lunexa.</Link><Link href="/profile" className="text-xs text-zinc-300">@{username}</Link></div>
+        <div className={"flex gap-5 overflow-x-auto border-b border-[#262626] px-5 py-5 "+(preferences.showStories===false?"hidden":"")}>{[username,"lunexa","ola.nowak","kuba.jpg","marta.w"].map((name,i)=><Link key={name} href={i===0?"/profile":"/u/"+name} className="flex w-[66px] shrink-0 flex-col items-center gap-2"><span className="flex h-[66px] w-[66px] items-center justify-center rounded-full bg-gradient-to-tr from-violet-500 via-pink-400 to-amber-300 p-[2px]"><span className="flex h-full w-full items-center justify-center rounded-full border-2 border-black bg-[#202020] text-xs">{name.slice(0,2).toUpperCase()}</span></span><span className="w-full truncate text-center text-[11px] text-[#c5c5c5]">{name}</span></Link>)}</div>
+        <div id="create" className="border-b border-[#262626] px-5 py-5"><div className="flex gap-3"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0 flex-1"><textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Co słychać?" rows={3} maxLength={2200} className="w-full resize-y bg-transparent pt-1 text-[15px] text-white outline-none placeholder:text-[#777]"/><div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-3"><label className="inline-flex cursor-pointer items-center gap-2 rounded-full p-2 text-sm text-zinc-400 hover:bg-white/5"><ImagePlus size={19}/> Dodaj zdjęcie lub film<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" className="hidden" onChange={e=>setMedia(e.target.files?.[0]??null)}/></label><div className="flex items-center gap-3">{media&&<span className="max-w-40 truncate text-xs text-zinc-400">{media.name}</span>}<button disabled={busy||(!draft.trim()&&!media)} onClick={publish} className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500">{busy?"Publikowanie...":"Opublikuj"}</button></div></div></div></div></div>
+        <div>{posts.map(post=><article key={post.id} className="border-b border-[#262626] px-5 py-5"><div className="flex items-center gap-3"><Link href={"/u/"+post.username}><Avatar src={post.avatar_url} name={post.username} small/></Link><div className="min-w-0 flex-1"><Link href={"/u/"+post.username} className="text-[13px] font-semibold hover:underline">{post.username}</Link><p className="text-xs text-[#777]">{relativeTime(post.created_at)}</p></div>{post.user_id===posts.find(p=>p.id===post.id)?.user_id&&<button type="button" onClick={()=>deletePost(post)} aria-label="Usuń post" title="Usuń post" className="rounded-full p-2 text-zinc-400 hover:bg-white/10 hover:text-red-400"><Trash2 size={17}/></button>}</div>
+          {post.caption&&<p className="whitespace-pre-wrap py-3 text-[14px] leading-[1.65] text-[#e8e8e8]">{post.caption}</p>}
+          {post.media_url&&(post.media_type==="video"?<video src={post.media_url} controls className="mt-1 max-h-[560px] w-full rounded-md bg-black"/>:<img src={post.media_url} alt={post.caption||"Zdjęcie w poście"} className="mt-1 max-h-[560px] w-full rounded-md border border-[#262626] object-cover"/> )}
+          <div className="flex items-center justify-between pt-3"><div className="flex items-center gap-4"><button onClick={()=>toggleLike(post)} aria-label="Polub" className={"flex items-center gap-1.5 "+(post.liked?"text-pink-500":"text-zinc-200")}><Heart size={22} fill={post.liked?"currentColor":"none"}/><span className="text-xs">{post.likes_count}</span></button><button onClick={()=>notify("Komentarze będą dostępne w kolejnym etapie.")} className="flex items-center gap-1.5 text-zinc-200"><MessageCircle size={21}/><span className="text-xs">{post.comments_count}</span></button><button onClick={()=>notify("Udostępnianie pojawi się w kolejnym etapie.")} className="text-zinc-200"><Send size={20}/></button></div><button onClick={()=>toggleSave(post)} aria-label="Zapisz post" className={post.saved?"text-violet-400":"text-zinc-200"}><Bookmark size={21} fill={post.saved?"currentColor":"none"}/></button></div>
+          <p className="mt-3 text-xs font-semibold">{post.likes_count} polubień</p><p className="mt-1 text-xs text-zinc-500">Zobacz komentarze ({post.comments_count})</p>
+        </article>)}
+        {!posts.length&&<div className="px-6 py-24 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-white/15"><Plus size={25}/></div><h2 className="text-lg font-semibold">Twój feed dopiero się zaczyna</h2><p className="mt-2 text-sm text-zinc-500">Opublikuj pierwszy post albo znajdź osoby, które chcesz obserwować.</p><Link href="/profile" className="mt-5 inline-block rounded-full bg-violet-600 px-5 py-2.5 text-sm font-semibold">Otwórz profil</Link></div>}</div>
+      </section>
+      <aside className={"hidden pt-8 xl:block "+(preferences.showRightPanel===false?"xl:!hidden":"")}><Link href="/profile" className="mb-8 flex items-center gap-3"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0"><p className="text-[13px] font-semibold">@{username}</p><p className="text-xs text-zinc-500">Twój profil</p></div></Link><h2 className="mb-4 text-[13px] font-semibold text-zinc-400">Odkrywaj Lunexę</h2><div className="space-y-3">{["ola.nowak","kuba.jpg","marta.w","daily.frames"].map(name=><Link key={name} href={"/u/"+name} className="flex items-center justify-between rounded-xl border border-white/5 p-3 text-xs text-zinc-300 hover:bg-white/5"><span>@{name}</span><span className="text-sky-400">Zobacz</span></Link>)}</div><p className="mt-10 text-[10px] leading-5 text-zinc-600">Lunexa · Twoja przestrzeń społecznościowa</p></aside>
+    </div></div>
+    <nav aria-label="Nawigacja dolna" className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#262626] bg-black/95 px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur md:hidden">{navItems.filter(item=>["Strona główna","Szukaj","Utwórz","Wiadomości","Profil"].includes(item.label)).map(({label,icon:Icon,href})=><Link key={label} href={href} aria-label={label} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5"><Icon size={22}/></Link>)}</nav>
+    {toastOpen&&<div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-[#333] bg-[#171717] px-4 py-3 text-sm text-white shadow-2xl md:bottom-8">{toast}<button onClick={()=>setToastOpen(false)} aria-label="Zamknij" className="ml-3 text-zinc-400"><X size={14}/></button></div>}
+  </main>;
 }
