@@ -24,5 +24,5 @@ export default async function HomePage() {
     media_type:post.media_type,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
     liked:liked.has(post.id),saved:saved.has(post.id),
   }));
-  return <HomeFeed username={profile.username} profile={profile} theme={theme} initialPosts={posts}/>;
+  return <HomeFeed username={profile.username} currentUserId={user.id} profile={profile} theme={theme} initialPosts={posts}/>;
 }
