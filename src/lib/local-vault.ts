@@ -88,7 +88,7 @@ export async function readEncryptedDraft(userId: string): Promise<string> {
 export type QueuedPost = {
   clientId: string;
   caption: string;
-  visibility: "public" | "followers" | "private";
+  visibility: "public" | "followers" | "close_friends" | "private";
   queuedAt: number;
 };
 
@@ -100,7 +100,7 @@ export async function readOfflinePostQueue(userId: string): Promise<QueuedPost[]
     return Array.isArray(value) ? value.filter(item =>
       typeof item.clientId === "string" &&
       typeof item.caption === "string" &&
-      ["public", "followers", "private"].includes(item.visibility)
+      ["public", "followers", "close_friends", "private"].includes(item.visibility)
     ) : [];
   } catch {
     return [];
