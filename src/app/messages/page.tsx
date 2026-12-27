@@ -49,7 +49,9 @@ export default function MessagesPage(){
   setBusy(true);setNotice("");
   const {data:conv,error}=await supabase.from("conversations").insert({created_by:userId}).select("id,created_at").single();
   if(error||!conv){setBusy(false);setNotice(error?.message??"Nie udało się utworzyć rozmowy.");return;}
-  const {error:memberError}=await supabase.from("conversation_members").insert([{conversation_id:conv.id,user_id:userId},{conversation_id:conv.id,user_id:person.id}]);
+  const {error:selfError}=await supabase.from("conversation_members").insert({conversation_id:conv.id,user_id:userId});
+  if(selfError){setBusy(false);setNotice(selfError.message);return;}
+  const {error:memberError}=await supabase.from("conversation_members").insert({conversation_id:conv.id,user_id:person.id});
   setBusy(false);
   if(memberError){setNotice(memberError.message);return;}
   const thread:Thread={id:conv.id,person,last:"Nowa rozmowa",created_at:conv.created_at};
