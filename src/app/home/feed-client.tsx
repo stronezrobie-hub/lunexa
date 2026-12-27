@@ -74,7 +74,16 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   } as CSSProperties;
   const [posts,setPosts]=useState(initialPosts.length ? initialPosts : demoPosts);
   const [stories,setStories]=useState(initialStories);
-  const [activeStory,setActiveStory]=useState<StoryItem|null>(null);\n  const [viewedStories,setViewedStories]=useState<string[]>([]);\n  const [feedMode,setFeedMode]=useState<"for-you"|"following"|"latest">("for-you");\n  const [followingIds,setFollowingIds]=useState<string[]>([]);\n  const [moreOpen,setMoreOpen]=useState(false);\n  const [postTags,setPostTags]=useState("");\n  const [postLocation,setPostLocation]=useState("");\n  const [mediaPreview,setMediaPreview]=useState<string|null>(null);\n  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);\n  const [suggestionOffset,setSuggestionOffset]=useState(0);
+  const [activeStory,setActiveStory]=useState<StoryItem|null>(null);
+  const [viewedStories,setViewedStories]=useState<string[]>([]);
+  const [feedMode,setFeedMode]=useState<"for-you"|"following"|"latest">("for-you");
+  const [followingIds,setFollowingIds]=useState<string[]>([]);
+  const [moreOpen,setMoreOpen]=useState(false);
+  const [postTags,setPostTags]=useState("");
+  const [postLocation,setPostLocation]=useState("");
+  const [mediaPreview,setMediaPreview]=useState<string|null>(null);
+  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);
+  const [suggestionOffset,setSuggestionOffset]=useState(0);
   const [storyBusy,setStoryBusy]=useState(false);
   const [draft,setDraft]=useState("");
   const [draftRestored,setDraftRestored]=useState(false);
@@ -130,7 +139,9 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   const [openComments,setOpenComments]=useState<Record<string,boolean>>({});
   const [commentDrafts,setCommentDrafts]=useState<Record<string,string>>({});
   const [commentBusy,setCommentBusy]=useState<Record<string,boolean>>({});
-  const [media,setMedia]=useState<File|null>(null);\n  useEffect(()=>{ if(!media){setMediaPreview(null);return;} const url=URL.createObjectURL(media);setMediaPreview(url);return ()=>URL.revokeObjectURL(url); },[media]);\n  useEffect(()=>{ if(!supabase)return; void supabase.from("follows").select("following_id").eq("follower_id",currentUserId).then(({data})=>setFollowingIds((data??[]).map((row:any)=>row.following_id))); },[currentUserId]);
+  const [media,setMedia]=useState<File|null>(null);
+  useEffect(()=>{ if(!media){setMediaPreview(null);return;} const url=URL.createObjectURL(media);setMediaPreview(url);return ()=>URL.revokeObjectURL(url); },[media]);
+  useEffect(()=>{ if(!supabase)return; void supabase.from("follows").select("following_id").eq("follower_id",currentUserId).then(({data})=>setFollowingIds((data??[]).map((row:any)=>row.following_id))); },[currentUserId]);
   const [busy,setBusy]=useState(false);
   const [toast,setToast]=useState("");
   const [toastOpen,setToastOpen]=useState(false);
@@ -181,8 +192,18 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     const story:StoryItem={id:data.id,user_id:user.id,username,avatar_url:profile.avatar_url,media_url:(await supabase.storage.from("post-media").createSignedUrl(path,3600)).data?.signedUrl??"",media_type:mediaType,caption:null,created_at:data.created_at};
     setStories(current=>[story,...current]);notify("Relacja została dodana. Będzie widoczna przez 24 godziny.");
   }
-  async function followSuggestion(person: typeof people[number]) {\n    if(!supabase)return;\n    if(followedSuggestions.includes(person.username))return;\n    const {data:target,error:lookupError}=await supabase.from("profiles").select("id,is_private").eq("username",person.username).maybeSingle();\n    if(lookupError||!target){notify("To konto demonstracyjne lub profil jest niedostępny.");return;}\n    const isPrivate=Boolean(target.is_private);\n    const result=isPrivate?await supabase.from("follow_requests").insert({requester_id:currentUserId,target_id:target.id}):await supabase.from("follows").insert({follower_id:currentUserId,following_id:target.id});\n    if(result.error){if(result.error.code==="23505"){setFollowedSuggestions(v=>[...v,person.username]);notify(isPrivate?"Prośba już oczekuje.":"Już obserwujesz to konto.");}else notify("Nie udało się rozpocząć obserwowania: "+result.error.message);return;}\n    setFollowedSuggestions(v=>[...v,person.username]);if(!isPrivate)setFollowingIds(v=>[...v,target.id]);notify(isPrivate?"Wysłano prośbę o obserwowanie.":"Zaczynasz obserwować @"+person.username+".");\n  }\n  async function publish(){
-    const composedCaption=[draft.trim(),postTags.trim()?postTags.trim().split(/[ ,]+/).filter(Boolean).map(tag=>tag.startsWith("#")?tag:"#"+tag).join(" "):"",postLocation.trim()?"📍 "+postLocation.trim():""].filter(Boolean).join("\n\n");
+  async function followSuggestion(person: typeof people[number]) {
+    if(!supabase)return;
+    if(followedSuggestions.includes(person.username))return;
+    const {data:target,error:lookupError}=await supabase.from("profiles").select("id,is_private").eq("username",person.username).maybeSingle();
+    if(lookupError||!target){notify("To konto demonstracyjne lub profil jest niedostępny.");return;}
+    const isPrivate=Boolean(target.is_private);
+    const result=isPrivate?await supabase.from("follow_requests").insert({requester_id:currentUserId,target_id:target.id}):await supabase.from("follows").insert({follower_id:currentUserId,following_id:target.id});
+    if(result.error){if(result.error.code==="23505"){setFollowedSuggestions(v=>[...v,person.username]);notify(isPrivate?"Prośba już oczekuje.":"Już obserwujesz to konto.");}else notify("Nie udało się rozpocząć obserwowania: "+result.error.message);return;}
+    setFollowedSuggestions(v=>[...v,person.username]);if(!isPrivate)setFollowingIds(v=>[...v,target.id]);notify(isPrivate?"Wysłano prośbę o obserwowanie.":"Zaczynasz obserwować @"+person.username+".");
+  }
+  async function publish(){
+    const composedCaption=[draft.trim(),postTags.trim()?postTags.trim().split(/[ ,]+/).filter(Boolean).map(tag=>tag.startsWith("#")?tag:"#"+tag).join(" "):"",postLocation.trim()?"Lokalizacja: "+postLocation.trim():""].filter(Boolean).join("\n\n");
     if(!supabase || (!composedCaption&&!media)) return;
     setBusy(true);
     const {data:{user}}=await supabase.auth.getUser();
@@ -244,7 +265,9 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
   }
 
-  const visiblePosts=(feedMode==="following"?posts.filter(post=>post.user_id===currentUserId||followingIds.includes(post.user_id)):posts).slice().sort((a,b)=>feedMode==="latest"?new Date(b.created_at).getTime()-new Date(a.created_at).getTime():feedMode==="for-you"?b.likes_count-a.likes_count:0);\n  const orderedPeople=people.slice(suggestionOffset).concat(people.slice(0,suggestionOffset));\n  return <main className="lunexa-theme min-h-screen bg-black text-[#f5f5f5]" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
+  const visiblePosts=(feedMode==="following"?posts.filter(post=>post.user_id===currentUserId||followingIds.includes(post.user_id)):posts).slice().sort((a,b)=>feedMode==="latest"?new Date(b.created_at).getTime()-new Date(a.created_at).getTime():feedMode==="for-you"?b.likes_count-a.likes_count:0);
+  const orderedPeople=people.slice(suggestionOffset).concat(people.slice(0,suggestionOffset));
+  return <main className="lunexa-theme min-h-screen bg-black text-[#f5f5f5]" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
 
     <div className="min-w-0 md:ml-[276px] xl:ml-[292px]"><div className={"mx-auto grid grid-cols-1 xl:gap-16 "+(preferences.contentWidth==="wide"?"max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]":preferences.contentWidth==="narrow"?"max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]":"max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
       <section className="min-w-0 border-x border-[#262626]">
@@ -261,7 +284,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
             {media&&mediaPreview&&<div className="relative mt-3 overflow-hidden rounded-xl border border-white/10 bg-black/30">{media.type.startsWith("video/")?<video src={mediaPreview} controls className="max-h-[360px] w-full object-contain"/>:<img src={mediaPreview} alt="Podgląd załączonego zdjęcia" className="max-h-[360px] w-full object-contain"/>}<button type="button" onClick={()=>setMedia(null)} className="absolute right-2 top-2 rounded-full bg-black/75 px-3 py-1.5 text-xs text-white">Usuń</button></div>}
             <button type="button" onClick={()=>setMoreOpen(v=>!v)} aria-expanded={moreOpen} className="mt-2 inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"><MoreHorizontal size={16}/> Więcej</button>
             {moreOpen&&<div className="mt-2 space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
-              <div className="flex flex-wrap items-center gap-1"><span className="px-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">Formatowanie</span><button type="button" title="Pogrubienie" onClick={()=>insertFormat("**")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Bold size={16}/></button><button type="button" title="Kursywa" onClick={()=>insertFormat("*")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Italic size={16}/></button><button type="button" title="Podkreślenie" onClick={()=>insertFormat("__")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Underline size={16}/></button><button type="button" title="Przekreślenie" onClick={()=>insertFormat("~~")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Strikethrough size={16}/></button><button type="button" title="Kod" onClick={()=>insertFormat("`")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Code2 size={16}/></button><button type="button" title="Cytat" onClick={()=>setDraft(v=>v+(v?"\\n":"")+"> ")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Quote size={16}/></button><span className="ml-auto pr-2 text-[10px] tabular-nums text-zinc-500">{draft.length}/2200</span></div>
+              <div className="flex flex-wrap items-center gap-1"><span className="px-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">Formatowanie</span><button type="button" title="Pogrubienie" onClick={()=>insertFormat("**")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Bold size={16}/></button><button type="button" title="Kursywa" onClick={()=>insertFormat("*")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Italic size={16}/></button><button type="button" title="Podkreślenie" onClick={()=>insertFormat("__")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Underline size={16}/></button><button type="button" title="Przekreślenie" onClick={()=>insertFormat("~~")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Strikethrough size={16}/></button><button type="button" title="Kod" onClick={()=>insertFormat("`")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Code2 size={16}/></button><button type="button" title="Cytat" onClick={()=>setDraft(v=>v+(v?"\n":"")+"> ")} className="rounded-lg p-2 text-zinc-300 hover:bg-white/10"><Quote size={16}/></button><span className="ml-auto pr-2 text-[10px] tabular-nums text-zinc-500">{draft.length}/2200</span></div>
               <div className="grid gap-2 sm:grid-cols-2"><label className="flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-zinc-400"><Hash size={14}/><input value={postTags} onChange={e=>setPostTags(e.target.value)} placeholder="Tagi, np. fotografia, lato" className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-zinc-600"/></label><label className="flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-zinc-400"><MapPin size={14}/><input value={postLocation} onChange={e=>setPostLocation(e.target.value)} placeholder="Dodaj lokalizację" className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-zinc-600"/></label></div>
             </div>}
             {draft.trim()&&<div className="mt-3 rounded-xl border border-white/[0.07] bg-black/20 px-4 py-3"><p className="mb-2 text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-600">Podgląd publikacji</p><div className="space-y-1 text-sm leading-6 text-zinc-200">{renderCaption(draft)}</div></div>}
