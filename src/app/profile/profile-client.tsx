@@ -115,12 +115,19 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   return <main className="min-h-screen bg-black text-white selection:bg-white/20">
     <header className="sticky top-0 z-30 grid h-14 grid-cols-3 items-center border-b border-[#262626] bg-black px-4">
       <Link href="/home" className="inline-flex w-fit items-center gap-2 text-sm text-white hover:text-zinc-300"><ArrowLeft size={17}/> Wróć</Link>
-      <Link href="/home" className="justify-self-center text-[22px] font-black tracking-[-0.09em] text-white">lunexa.</Link>
+      <Link href="/home" aria-label="Lunexa" className="justify-self-center"><img src="/lunexa-mark.svg" alt="" className="h-9 w-9"/></Link>
       {isOwner ? <Link href="/settings/appearance" aria-label="Ustawienia" className="justify-self-end p-2 text-white hover:text-zinc-400"><Settings size={19}/></Link> : <span/>}
     </header>
 
     <div className="mx-auto max-w-4xl px-4 pb-20">
       <section className="border-b border-[#262626] py-7 sm:py-9">
+        <div className="relative mb-7 h-36 overflow-hidden border border-[#262626] bg-[#101014] sm:h-48">
+          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="h-full w-full bg-[radial-gradient(ellipse_at_20%_20%,rgba(226,65,154,.25),transparent_42%),radial-gradient(ellipse_at_80%_80%,rgba(0,185,232,.22),transparent_45%),#101014]"/>}
+          {isOwner && <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-2 bg-gradient-to-t from-black/80 to-transparent p-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85"><Camera size={14}/>{profile.cover_url ? "Zmień tło" : "Dodaj zdjęcie w tle"}<input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"cover")}/></label>
+            {profile.cover_url && <button type="button" onClick={async()=>{if(!supabase)return;setSaving(true);const {error}=await supabase.from("profiles").update({cover_url:null,updated_at:new Date().toISOString()}).eq("id",profile.id);setSaving(false);if(error){setMessage(error.message);return;}setProfile(current=>({...current,cover_url:null}));setMessage("Zdjęcie w tle usunięte.");}} className="rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85">Usuń tło</button>}
+          </div>}
+        </div>
         <div className="flex items-start gap-5 sm:gap-10">
           <div className="relative shrink-0">
             <Avatar src={profile.avatar_url} label={profile.display_name || profile.username}/>
