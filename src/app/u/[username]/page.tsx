@@ -22,6 +22,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     media_url: post.media_path ? ((await supabase.storage.from("post-media").createSignedUrl(post.media_path,3600)).data?.signedUrl ?? null) : null,
     created_at: post.created_at, likes_count: post.likes?.[0]?.count ?? 0, comments_count: post.comments?.[0]?.count ?? 0,
   })));
-  const stories = await Promise.all((storyRows ?? []).map(async (story:any) => ({ ...story, media_url:(await supabase.storage.from("post-media").createSignedUrl(story.media_path,3600)).data?.signedUrl ?? "" })).filter((story:any)=>Boolean(story.media_url)));
+  const storyItems = await Promise.all((storyRows ?? []).map(async (story:any) => ({ ...story, media_url:(await supabase.storage.from("post-media").createSignedUrl(story.media_path,3600)).data?.signedUrl ?? "" })));
+  const stories = storyItems.filter((story:any)=>Boolean(story.media_url));
   return <ProfileClient profile={profile} posts={posts} savedPosts={[]} stories={stories} isOwner={profile.id===user.id} initialFollowers={followers??0} initialFollowing={following??0} initialFollowed={Boolean(relation)} initialFollowRequestPending={Boolean(pendingRequest)}/>;
 }
