@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X, Flag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import ProfileStories, { type ProfileStoryItem } from "@/components/profile-stories";
 
@@ -168,7 +168,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
               <h1 className="max-w-full truncate text-xl font-normal tracking-tight sm:text-2xl">{profile.username}</h1>
               {profile.is_private && <span className="text-xs text-zinc-400">Prywatne</span>}
               {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-[#262626] text-white hover:bg-[#363636]" : "bg-[#0095f6] text-white hover:bg-[#1877f2]")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
-              <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>
+              <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>{!isOwner&&<Link href={"/report?user_id="+profile.id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-[#363636]" title="Zgłoś profil"><Flag size={14}/> Zgłoś</Link>}
             </div>
 
 
