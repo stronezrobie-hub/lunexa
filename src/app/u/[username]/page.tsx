@@ -17,7 +17,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     supabase.from("follow_requests").select("id").eq("requester_id",user.id).eq("target_id",profile.id).eq("status","pending").maybeSingle(),
   ]);
   const posts = await Promise.all((rows ?? []).map(async (post: any) => ({
-    id: post.id, caption: post.caption, media_path: post.media_path, media_type: post.media_type,
+    id: post.id, caption: post.caption, media_path: post.media_path, media_type: post.media_type, visibility: post.visibility ?? "public",
     media_url: post.media_path ? ((await supabase.storage.from("post-media").createSignedUrl(post.media_path,86400)).data?.signedUrl ?? null) : null,
     created_at: post.created_at, likes_count: post.likes?.[0]?.count ?? 0, comments_count: post.comments?.[0]?.count ?? 0,
   })));
