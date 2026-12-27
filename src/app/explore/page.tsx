@@ -8,6 +8,7 @@ type ExplorePost = {
   caption: string | null;
   media_path: string | null;
   media_type: string | null;
+  media_url: string | null;
   created_at: string;
   profiles: { username: string; display_name: string | null; avatar_url: string | null } | null;
 };
@@ -42,7 +43,7 @@ export default async function ExplorePage({
   if (type === "text") request = request.is("media_path", null);
 
   const { data, error } = await request;
-  const posts = (data ?? []) as unknown as ExplorePost[];
+  const posts = await Promise.all((data ?? []).map(async (post: any) => ({ ...post, media_url: post.media_path ? ((await supabase.storage.from("post-media").createSignedUrl(post.media_path,86400)).data?.signedUrl ?? null) : null }))) as ExplorePost[];
   const creators = Array.from(
     new Map(
       posts
@@ -110,7 +111,7 @@ export default async function ExplorePage({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
               {posts.map((post) => {
                 const username = post.profiles?.username;
-                const mediaUrl = post.media_path ? supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl : null;
+                const mediaUrl = post.media_url;
                 return (
                   <Link key={post.id} href={username ? "/u/" + username : "/home"} className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-white/5 bg-[#111]">
                     {mediaUrl && post.media_type === "video" ? <video src={mediaUrl} muted playsInline preload="metadata" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"/> : mediaUrl ? <img src={mediaUrl} alt={post.caption || "Publikacja na Lunexie"} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"/> : <div className="flex h-full flex-col justify-between bg-[radial-gradient(ellipse_at_80%_0%,rgba(139,92,246,.2),transparent_55%),#111] p-4 sm:p-5"><ImageIcon size={18} className="text-violet-300"/><p className="line-clamp-6 whitespace-pre-wrap text-sm leading-6 text-zinc-200">{post.caption || "Publikacja tekstowa"}</p></div>}
