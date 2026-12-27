@@ -38,7 +38,7 @@ export default function MessagesPage(){
   if(error){setNotice(error.message);return;}
   setMessages(data??[]);
  }
- useEffect(()=>{let alive=true;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;setUserId(user.id);await loadThreads(user.id);})();return()=>{alive=false;};},[]);
+ useEffect(()=>{(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;setUserId(user.id);await loadThreads(user.id);})();},[]);
  async function findPeople(value:string){
   setQuery(value);
   if(value.trim().length<2){setMatches([]);return;}
