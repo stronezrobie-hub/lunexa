@@ -34,7 +34,7 @@ export default async function ExplorePage({
 
   let request = supabase
     .from("posts")
-    .select("id,caption,media_path,media_type,created_at,profiles(username,display_name,avatar_url)")
+    .select("id,caption,media_path,media_type,created_at,profiles!posts_user_id_fkey(username,display_name,avatar_url)")
     .order("created_at", { ascending: false })
     .limit(48);
 
