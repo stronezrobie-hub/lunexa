@@ -43,7 +43,7 @@ export default async function ExplorePage({
   if (type === "text") request = request.is("media_path", null);
 
   const { data, error } = await request;
-  const posts = await Promise.all((data ?? []).map(async (post: any) => ({ ...post, media_url: post.media_path ? ((await supabase.storage.from("post-media").createSignedUrl(post.media_path,86400)).data?.signedUrl ?? null) : null }))) as ExplorePost[];
+  const posts = await Promise.all((data ?? []).map(async (post: any) => ({ ...post, media_url: post.media_path ? ((await supabase.storage.from("post-media").createSignedUrl(post.media_path,3600)).data?.signedUrl ?? null) : null }))) as ExplorePost[];
   const creators = Array.from(
     new Map(
       posts
