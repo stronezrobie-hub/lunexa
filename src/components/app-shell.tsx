@@ -15,7 +15,7 @@ const items = [
   { label: "Szukaj", href: "/search", icon: Search },
   { label: "Wiadomości", href: "/messages", icon: MessageCircle },
   { label: "Powiadomienia", href: "/notifications", icon: Bell },
-  { label: "Personalizacja", href: "/settings/appearance", icon: Settings },
+  { label: "Ustawienia", href: "/settings", icon: Settings },
   { label: "Profil", href: "/profile", icon: UserRound },
 ];
 
@@ -89,7 +89,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="space-y-1 py-2">
         <Link href="/profile" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><UserRound size={17}/> Zobacz profil</Link>
         <Link href="/settings/account" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Settings size={17}/> Informacje o koncie</Link>
-        <Link href="/settings/appearance" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><ShieldCheck size={17}/> Ustawienia i prywatność</Link>
+        <Link href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><ShieldCheck size={17}/> Ustawienia i prywatność</Link>
       </div>
       <div className="border-t border-white/[0.08] pt-2">
         <button type="button" disabled={signingOut} onClick={async () => {
