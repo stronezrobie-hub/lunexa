@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   display_name text check (display_name is null or char_length(display_name) <= 60),
   bio text check (bio is null or char_length(bio) <= 160),
   avatar_url text,
-  is_private boolean not null default false,
+  is_private boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
