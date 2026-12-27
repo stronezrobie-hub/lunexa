@@ -25,7 +25,7 @@ export default async function ProfilePage() {
   const ownPosts=await Promise.all((rows??[]).map(mapPost));
   const demoRepostItems=(demoReposts??[]).map((item:any)=>({
     id:"demo-repost-"+item.id,caption:item.source_caption,media_path:null,media_type:item.source_media_type,
-    media_url:item.source_media_url,visibility:"public",created_at:item.created_at,likes_count:0,comments_count:0,
+    media_url:item.source_media_url,visibility:"public" as const,created_at:item.created_at,likes_count:0,comments_count:0,
     is_demo_repost:true,source_username:item.source_username,source_display_name:item.source_display_name,
     source_avatar_url:item.source_avatar_url,repost_id:item.id,
   }));
