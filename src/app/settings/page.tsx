@@ -7,6 +7,7 @@ const sections = [
   { title: "Konto", description: "Dane profilu, adres e-mail i podstawowe informacje.", href: "/settings/account", icon: UserRound },
   { title: "Wygląd i personalizacja", description: "Motywy, kolory, układ feedu i wygląd profilu.", href: "/settings/appearance", icon: Palette },
   { title: "Prywatność", description: "Widoczność profilu i kontrola nad odkrywaniem konta.", href: "/settings/privacy", icon: Shield },
+  { title: "Prośby o obserwowanie", description: "Akceptuj lub odrzucaj osoby proszące o dostęp do prywatnego profilu.", href: "/settings/follow-requests", icon: ShieldCheck },
   { title: "Powiadomienia", description: "Wybierz, o czym chcesz otrzymywać informacje.", href: "/settings/notifications", icon: Bell },
   { title: "Bezpieczeństwo", description: "Zmień hasło, adres e-mail i zarządzaj sesjami.", href: "/settings/security", icon: ShieldCheck },
   { title: "Preferencje", description: "Dostosuj sposób korzystania z Lunexy.", href: "/settings/appearance#preferences", icon: SlidersHorizontal },
