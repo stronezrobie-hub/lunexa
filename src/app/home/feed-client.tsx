@@ -288,7 +288,6 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
         const {error}=await supabase.from("reposts").insert({user_id:user.id,post_id:post.id});
         if(error){notify("Nie udało się repostować: "+error.message);return;}
       }
-      if(error){notify("Nie udało się repostować: "+error.message);return;}
       notify("Post udostępniony na Twoim profilu.");
     }
   }
