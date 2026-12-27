@@ -26,12 +26,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [unread, setUnread] = useState(0);
+  const [newMessages, setNewMessages] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
     let channel: any = null;
+    let messagesChannel: any = null;
     let alive = true;
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -52,6 +54,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             if (alive) setUnread(nextCount ?? 0);
           }).subscribe();
       }
+      if (!messagesChannel) {
+        messagesChannel = supabase.channel("global-message-indicator-" + user.id)
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "sender_id=neq." + user.id }, () => { if (alive && pathname !== "/messages") setNewMessages(value => value + 1); })
+          .subscribe();
+      }
     };
     void load();
     const { data: authListener } = supabase.auth.onAuthStateChange(() => { void load(); });
@@ -59,10 +66,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       alive = false;
       authListener.subscription.unsubscribe();
       if (channel) void supabase.removeChannel(channel);
+      if (messagesChannel) void supabase.removeChannel(messagesChannel);
     };
   }, [supabase]);
 
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); if (pathname === "/messages") setNewMessages(0); }, [pathname]);
 
   const active = (href: string) => pathname === href || (href !== "/home" && pathname.startsWith(href + "/"));
   const navLink = (item: typeof items[number], mobile = false) => {
@@ -73,9 +81,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         className={mobile
           ? "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-medium transition " + (selected ? "bg-white/[0.09] text-white" : "text-zinc-500 hover:text-white")
           : "relative flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition " + (selected ? "bg-white/[0.09] text-white ring-1 ring-white/[0.08]" : "text-zinc-400 hover:bg-white/[0.05] hover:text-white")}>
-        <span className="relative"><Icon size={mobile ? 20 : 19} strokeWidth={selected ? 2.2 : 1.8}/>{item.href === "/notifications" && unread > 0 && <span className="absolute -right-2 -top-2 min-w-4 rounded-full bg-violet-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}</span>
+        <span className="relative"><Icon size={mobile ? 20 : 19} strokeWidth={selected ? 2.2 : 1.8}/>{item.href === "/notifications" && unread > 0 && <span className="absolute -right-2 -top-2 min-w-4 rounded-full bg-violet-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}{item.href === "/messages" && newMessages > 0 && <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-violet-400 ring-2 ring-[#080808]"/>}</span>
         <span className={mobile ? "max-w-full truncate" : "flex-1"}>{mobile && item.href === "/home" ? "Start" : item.label}</span>
-        {!mobile && item.href === "/notifications" && unread > 0 && <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200">{unread > 99 ? "99+" : unread}</span>}
+        {!mobile && item.href === "/notifications" && unread > 0 && <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200">{unread > 99 ? "99+" : unread}</span>}{!mobile && item.href === "/messages" && newMessages > 0 && <span className="h-2 w-2 rounded-full bg-violet-400"/>}
       </Link>
     );
   };
