@@ -17,14 +17,14 @@ export default async function HomePage() {
   if (!profile) redirect("/");
   const liked = new Set((likedRows??[]).map(row=>row.post_id));
   const saved = new Set((savedRows??[]).map(row=>row.post_id));
-  const posts = (rows??[]).map((post:any)=>({
+  const posts = await Promise.all((rows??[]).map(async (post:any)=>({
     id:post.id,user_id:post.user_id,username:post.profiles?.username??"użytkownik",
     display_name:post.profiles?.display_name??post.profiles?.username??"Użytkownik",
     avatar_url:post.profiles?.avatar_url??null,created_at:post.created_at,caption:post.caption,
-    media_url:post.media_path?supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl:null,
+    media_url:post.media_path?(await supabase.storage.from("post-media").createSignedUrl(post.media_path,86400)).data?.signedUrl??null:null,
     media_path:post.media_path,media_type:post.media_type,visibility:post.visibility??"public",likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
     liked:liked.has(post.id),saved:saved.has(post.id),
-  }));
-  const stories=(storyRows??[]).map((story:any)=>({id:story.id,user_id:story.user_id,username:story.profiles?.username??"użytkownik",avatar_url:story.profiles?.avatar_url??null,media_url:supabase.storage.from("post-media").getPublicUrl(story.media_path).data.publicUrl,media_type:story.media_type,caption:story.caption,created_at:story.created_at}));
+  })));
+  const stories=await Promise.all((storyRows??[]).map(async (story:any)=>({id:story.id,user_id:story.user_id,username:story.profiles?.username??"użytkownik",avatar_url:story.profiles?.avatar_url??null,media_url:(await supabase.storage.from("post-media").createSignedUrl(story.media_path,86400)).data?.signedUrl??"",media_type:story.media_type,caption:story.caption,created_at:story.created_at})));
   return <HomeFeed username={profile.username} currentUserId={user.id} profile={profile} theme={theme} initialPosts={posts} initialStories={stories}/>;
 }
