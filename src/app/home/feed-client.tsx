@@ -271,10 +271,23 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
       if(error){notify("Nie udało się cofnąć repostu: "+error.message);return;}
       notify("Repost usunięty.");
     } else {
-      const payload=isDemo
-        ? {user_id:user.id,post_id:null,source_demo_id:post.id,source_username:post.username,source_display_name:post.display_name,source_avatar_url:post.avatar_url,source_caption:post.caption,source_media_url:post.media_url,source_media_type:post.media_type}
-        : {user_id:user.id,post_id:post.id};
-      const {error}=await supabase.from("reposts").insert(payload);
+      if (isDemo) {
+        const {error}=await supabase.from("reposts").insert({
+          user_id:user.id,
+          post_id:null,
+          source_demo_id:post.id,
+          source_username:post.username,
+          source_display_name:post.display_name,
+          source_avatar_url:post.avatar_url,
+          source_caption:post.caption,
+          source_media_url:post.media_url,
+          source_media_type:post.media_type,
+        });
+        if(error){notify("Nie udało się repostować: "+error.message);return;}
+      } else {
+        const {error}=await supabase.from("reposts").insert({user_id:user.id,post_id:post.id});
+        if(error){notify("Nie udało się repostować: "+error.message);return;}
+      }
       if(error){notify("Nie udało się repostować: "+error.message);return;}
       notify("Post udostępniony na Twoim profilu.");
     }
