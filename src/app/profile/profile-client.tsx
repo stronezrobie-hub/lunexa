@@ -15,9 +15,6 @@ type Profile = {
 type ProfilePost = { id: string; caption: string | null; media_url: string | null; media_path: string | null; media_type: string | null; visibility: "public" | "followers" | "private"; created_at: string; likes_count: number; comments_count: number };
 type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?: "cover" | "minimal"; profileShowBio?: boolean; profileShowLinks?: boolean };
 
-function Avatar({ src, label }: { src: string | null; label: string }) {
-  return <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#262626] text-3xl font-semibold text-white sm:h-28 sm:w-28">{src ? <img src={src} alt={label} className="h-full w-full object-cover"/> : label.slice(0,2).toUpperCase()}</div>;
-}
 export default function ProfileClient({ profile: initialProfile, posts: initialPosts, savedPosts: initialSavedPosts, stories = [], preferences, isOwner, initialFollowers, initialFollowing, initialFollowed, initialFollowRequestPending = false }: {
   profile: Profile; posts: ProfilePost[]; savedPosts: ProfilePost[]; stories?: ProfileStoryItem[]; preferences?: ProfilePreferences | null; isOwner: boolean; initialFollowers: number; initialFollowing: number; initialFollowed: boolean; initialFollowRequestPending?: boolean;
 }) {
@@ -156,7 +153,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
         <div className="flex items-start gap-5 sm:gap-10">
           <div className="relative shrink-0">
             <ProfileStories profileId={profile.id} username={profile.username} avatarUrl={profile.avatar_url} isOwner={isOwner} initialStories={stories}/>
-            {isOwner && <label aria-label="Zmień zdjęcie profilowe" className="absolute bottom-7 right-0 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[#262626] text-white hover:bg-[#363636]"><Camera size={15}/><input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"avatar")}/></label>}
+            {isOwner && <label aria-label="Zmień zdjęcie profilowe" className="absolute right-0 top-0 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[#262626] text-white hover:bg-[#363636]"><Camera size={15}/><input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"avatar")}/></label>}
           </div>
 
           <div className="min-w-0 flex-1 pt-1">
