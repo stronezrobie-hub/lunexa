@@ -9,10 +9,10 @@ export default async function HomePage() {
   const [{ data: profile }, { data: theme }, { data: rows }, { data: likedRows }, { data: savedRows }, { data: storyRows }] = await Promise.all([
     supabase.from("profiles").select("username,display_name,avatar_url,is_private").eq("id",user.id).single(),
     supabase.from("user_themes").select("theme_name,mode,background_color,surface_color,text_color,accent_color,secondary_color,tertiary_color,preferences").eq("user_id",user.id).maybeSingle(),
-    supabase.from("posts").select("id,user_id,caption,media_path,media_type,visibility,created_at,profiles(username,display_name,avatar_url),likes(count),comments(count)").order("created_at",{ascending:false}).limit(40),
+    supabase.from("posts").select("id,user_id,caption,media_path,media_type,visibility,created_at,profiles!posts_user_id_fkey(username,display_name,avatar_url),likes(count),comments(count)").order("created_at",{ascending:false}).limit(40),
     supabase.from("likes").select("post_id").eq("user_id",user.id),
     supabase.from("saved_posts").select("post_id").eq("user_id",user.id),
-    supabase.from("stories").select("id,user_id,media_path,media_type,caption,created_at,profiles(username,avatar_url)").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(40),
+    supabase.from("stories").select("id,user_id,media_path,media_type,caption,created_at,profiles!stories_user_id_fkey(username,avatar_url)").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(40),
   ]);
   if (!profile) redirect("/");
   const liked = new Set((likedRows??[]).map(row=>row.post_id));
