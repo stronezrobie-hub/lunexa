@@ -68,7 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       if (channel) void supabase.removeChannel(channel);
       if (messagesChannel) void supabase.removeChannel(messagesChannel);
     };
-  }, [supabase]);
+  }, [supabase, pathname]);
 
   useEffect(() => { setMenuOpen(false); if (pathname === "/messages") setNewMessages(0); }, [pathname]);
 
