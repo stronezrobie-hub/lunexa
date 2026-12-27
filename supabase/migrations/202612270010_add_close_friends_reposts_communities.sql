@@ -89,3 +89,17 @@ for insert to authenticated with check (
    or exists(select 1 from public.communities c where c.id=community_id and c.owner_id=(select auth.uid()))
  )
 );
+
+-- Prevent users from assigning themselves moderator/owner roles in public groups.
+drop policy if exists "Users join public communities" on public.community_members;
+drop policy if exists "Users join public communities or own new community" on public.community_members;
+create policy "Users join public communities or own new community" on public.community_members
+for insert to authenticated with check (
+ (select auth.uid())=user_id and status='active' and (
+   (role='member' and exists(select 1 from public.communities c where c.id=community_id and not c.is_private))
+   or (role='owner' and exists(select 1 from public.communities c where c.id=community_id and c.owner_id=(select auth.uid())))
+ )
+);
+drop policy if exists "Users leave communities" on public.community_members;
+create policy "Members leave communities" on public.community_members for delete to authenticated
+using ((select auth.uid())=user_id and role <> 'owner');
