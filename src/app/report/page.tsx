@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Flag, ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -18,11 +19,12 @@ const reasons = [
 ] as const;
 
 export default function ReportPage() {
-  const params = useSearchParams();
   const router = useRouter();
-  const postId = params.get("post_id");
-  const userId = params.get("user_id");
-  const commentId = params.get("comment_id");
+  const [target,setTarget] = useState<{postId:string|null;userId:string|null;commentId:string|null}>({postId:null,userId:null,commentId:null});
+  useEffect(() => { const params = new URLSearchParams(window.location.search); setTarget({postId:params.get("post_id"),userId:params.get("user_id"),commentId:params.get("comment_id")}); }, []);
+  const postId = target.postId;
+  const userId = target.userId;
+  const commentId = target.commentId;
   const [reason,setReason] = useState<(typeof reasons)[number][0]>("other");
   const [details,setDetails] = useState("");
   const [busy,setBusy] = useState(false);
