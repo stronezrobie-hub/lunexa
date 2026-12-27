@@ -19,6 +19,7 @@ export default function MessagesPage(){
  const [busy,setBusy]=useState(false);
  const [notice,setNotice]=useState("");
  async function loadThreads(uid:string){
+  if(!supabase)return;
   const {data}=await supabase.from("conversation_members").select("conversation_id,conversations(id,created_at,conversation_members(user_id,profiles(id,username,display_name,avatar_url)))").eq("user_id",uid);
   const items:Thread[]=[];
   for(const row of data??[]){
@@ -33,19 +34,22 @@ export default function MessagesPage(){
   setThreads(items);
  }
  async function loadMessages(thread:Thread){
+  if(!supabase)return;
   setActive(thread);
   const {data,error}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true}).limit(200);
   if(error){setNotice(error.message);return;}
   setMessages(data??[]);
  }
- useEffect(()=>{(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;setUserId(user.id);await loadThreads(user.id);})();},[]);
+ useEffect(()=>{if(!supabase)return;(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;setUserId(user.id);await loadThreads(user.id);})();},[]);
  async function findPeople(value:string){
   setQuery(value);
+  if(!supabase)return;
   if(value.trim().length<2){setMatches([]);return;}
   const {data}=await supabase.from("profiles").select("id,username,display_name,avatar_url").ilike("username","%"+value.trim()+"%").neq("id",userId).limit(8);
   setMatches(data??[]);
  }
  async function startChat(person:Person){
+  if(!supabase)return;
   setBusy(true);setNotice("");
   const {data:conv,error}=await supabase.from("conversations").insert({created_by:userId}).select("id,created_at").single();
   if(error||!conv){setBusy(false);setNotice(error?.message??"Nie udało się utworzyć rozmowy.");return;}
@@ -58,6 +62,7 @@ export default function MessagesPage(){
   setThreads(current=>[thread,...current]);setMatches([]);setQuery("");setActive(thread);setMessages([]);
  }
  async function sendMessage(){
+  if(!supabase)return;
   const body=draft.trim();if(!body||!active||busy)return;
   setBusy(true);
   const {data,error}=await supabase.from("messages").insert({conversation_id:active.id,sender_id:userId,body}).select("id,conversation_id,sender_id,body,created_at").single();
