@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Bell, Bookmark, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X } from "lucide-react";
+import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null };
@@ -81,7 +81,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const accountMenu = (
-    <div className="absolute bottom-full left-0 z-[70] mb-3 w-[min(290px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-white/10 bg-[#151515] p-2 shadow-2xl shadow-black/60">
+    <div className="w-[min(290px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-white/10 bg-[#151515] p-2 shadow-2xl shadow-black/60">
       <div className="flex items-center gap-3 border-b border-white/[0.08] px-3 py-3">
         <img src={profile?.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full bg-[#242424] object-cover"/>
         <div className="min-w-0"><p className="truncate text-sm font-semibold">@{profile?.username}</p><p className="truncate text-xs text-zinc-500">{account?.email}</p></div>
@@ -90,8 +90,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/profile" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><UserRound size={17}/> Zobacz profil</Link>
         <Link href="/settings/account" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Settings size={17}/> Informacje o koncie</Link>
         <Link href="/settings/appearance" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><ShieldCheck size={17}/> Ustawienia i prywatność</Link>
-        <Link href="/profile?tab=saved" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Bookmark size={17}/> Zapisane</Link>
-        <Link href="/profile?tab=activity" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Activity size={17}/> Twoja aktywność</Link>
       </div>
       <div className="border-t border-white/[0.08] pt-2">
         <button type="button" disabled={signingOut} onClick={async () => {
@@ -118,7 +116,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav aria-label="Nawigacja główna" className="space-y-1">{items.map(item => navLink(item))}</nav>
         <div className="relative mt-auto">
-          {menuOpen && accountMenu}
+          {menuOpen && <div className="absolute bottom-full left-0 mb-3">{accountMenu}</div>}
           <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-label="Menu konta" className="flex w-full items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 text-left transition hover:bg-white/[0.06]">
             <img src={profile.avatar_url || "/lunexa-mark.svg"} alt="" className="h-9 w-9 rounded-full bg-[#181818] object-cover"/>
             <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">@{profile.username}</span><span className="mt-0.5 block text-[10px] text-zinc-500">Twoje konto</span></span>
