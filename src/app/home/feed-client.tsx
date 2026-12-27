@@ -4,7 +4,6 @@ import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, Compass, Heart, Home, ImagePlus, MessageCircle, PlusSquare, Search, Send, Share2, SlidersHorizontal, Trash2, UserRound, X, Bold, Italic, Code2, Quote, Underline, Strikethrough } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import SignOutButton from "./sign-out-button";
 
 type Post = {
   id: string; user_id: string; username: string; display_name: string;
@@ -16,16 +15,7 @@ type CommentItem = { id: string; post_id: string; user_id: string; body: string;
 type StoryItem = { id:string; user_id:string; username:string; avatar_url:string|null; media_url:string; media_type:string; caption:string|null; created_at:string; };
 type ThemeData = { mode?: "dark" | "light" | "system"; background_color?: string; surface_color?: string; text_color?: string; accent_color?: string; secondary_color?: string; preferences?: Record<string, unknown> };
 
-const navItems = [
-  { label: "Strona główna", icon: Home, href: "/home" },
-  { label: "Personalizacja", icon: SlidersHorizontal, href: "/settings/appearance" },
-  { label: "Szukaj", icon: Search, href: "/search" },
-  { label: "Odkrywaj", icon: Compass, href: "/explore" },
-  { label: "Wiadomości", icon: Send, href: "/messages" },
-  { label: "Powiadomienia", icon: Heart, href: "/notifications" },
-  { label: "Utwórz", icon: PlusSquare, href: "#create" },
-  { label: "Profil", icon: UserRound, href: "/profile" },
-];
+
 
 function Avatar({ src, name, small = false }: { src: string | null; name: string; small?: boolean }) {
   const fallback = people.find(person => person.username === name)?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces";
@@ -190,13 +180,8 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     setPosts(current=>current.filter(p=>p.id!==post.id));notify("Post usunięty.");
   }
 
-  return <main className="lunexa-theme min-h-screen bg-black pb-16 text-[#f5f5f5] md:pb-0" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[276px] flex-col border-r border-white/[0.08] bg-[#080808] px-5 py-7 shadow-[18px_0_70px_rgba(0,0,0,.28)] md:flex xl:w-[292px]">
-      <Link href="/home" aria-label="Lunexa" className="group mb-9 flex items-center gap-3 px-3"><img src="/lunexa-mark.svg" alt="" className="h-11 w-11"/><span className="text-[30px] font-black tracking-[-0.09em] text-white">lunexa.</span></Link>
-      
-      <nav aria-label="Nawigacja główna" className="space-y-1.5">{navItems.map(({label,icon:Icon,href})=><Link key={label} href={href} className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-[15px] border border-transparent px-4 py-[13px] text-left text-[13px] font-medium text-zinc-400 transition-all duration-200 hover:border-white/[0.08] hover:bg-white/[0.055] hover:text-white"><span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white/[0.035] text-zinc-500 transition-colors group-hover:bg-white/10 group-hover:text-white"><Icon size={18} strokeWidth={1.8}/></span><span className="flex-1">{label}</span></Link>)}</nav>
-      <div className="mt-auto rounded-[20px] border border-white/[0.09] bg-[linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018))] p-3.5 shadow-[0_16px_45px_rgba(0,0,0,.25),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-2xl"><div className="flex items-center gap-3"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold text-white">@{username}</p><p className="mt-0.5 text-[10px] tracking-wide text-zinc-500">Twoje konto</p></div><div className="shrink-0"><SignOutButton/></div></div></div>
-    </aside>
+  return <main className="lunexa-theme min-h-screen bg-black text-[#f5f5f5]" style={rootStyle} data-mode={theme?.mode??"dark"} data-sidebar={preferences.sidebarPosition??"left"}>
+
     <div className="min-w-0 md:ml-[276px] xl:ml-[292px]"><div className={"mx-auto grid grid-cols-1 xl:gap-16 "+(preferences.contentWidth==="wide"?"max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]":preferences.contentWidth==="narrow"?"max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]":"max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
       <section className="min-w-0 border-x border-[#262626]">
         <div className="flex items-center justify-between border-b border-[#262626] px-5 py-4 md:hidden"><Link href="/home" aria-label="Lunexa" className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.08em]"><img src="/lunexa-mark.svg" alt="" className="h-8 w-8"/>lunexa.</Link><Link href="/profile" className="text-xs text-zinc-300">@{username}</Link></div>
@@ -212,7 +197,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
       </section>
       <aside className={"hidden pt-8 xl:block "+(preferences.showRightPanel===false?"xl:!hidden":"")}><Link href="/profile" className="mb-8 flex items-center gap-3"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0"><p className="text-[13px] font-semibold">@{username}</p><p className="text-xs text-zinc-500">Twój profil</p></div></Link><div className="mb-4 flex items-center justify-between"><h2 className="text-[13px] font-semibold text-zinc-400">Proponowani dla Ciebie</h2><Link href="/explore" className="text-xs font-semibold text-zinc-200 hover:text-white">Zobacz wszystko</Link></div><div className="space-y-4">{people.map(person=><div key={person.username} className="flex items-center gap-3"><Link href={"/u/"+person.username}><Avatar src={person.avatar} name={person.username} small/></Link><Link href={"/u/"+person.username} className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-zinc-200">@{person.username}</p><p className="truncate text-[11px] text-zinc-500">{person.note}</p></Link><button type="button" onClick={()=>notify("Otwórz profil, aby zacząć obserwować.")} className="shrink-0 text-xs font-semibold text-white hover:text-zinc-400">Obserwuj</button></div>)}</div><p className="mt-10 text-[10px] leading-5 text-zinc-600">Informacje · Prywatność · Regulamin</p></aside>
     </div></div>
-    <nav aria-label="Nawigacja dolna" className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#262626] bg-black/95 px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur md:hidden">{navItems.filter(item=>["Strona główna","Szukaj","Utwórz","Wiadomości","Profil"].includes(item.label)).map(({label,icon:Icon,href})=><Link key={label} href={href} aria-label={label} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5"><Icon size={22}/></Link>)}</nav>
+
     {activeStory&&<div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-4" onClick={()=>setActiveStory(null)}><button type="button" onClick={()=>setActiveStory(null)} className="absolute right-5 top-5 rounded-full bg-white/10 p-2 text-white"><X size={22}/></button><div className="relative flex max-h-[88vh] max-w-full items-center justify-center" onClick={e=>e.stopPropagation()}>{activeStory.media_type==="video"?<video src={activeStory.media_url} controls autoPlay playsInline className="max-h-[88vh] max-w-full rounded-xl"/>:<img src={activeStory.media_url} alt="Relacja" className="max-h-[88vh] max-w-full rounded-xl object-contain"/>}</div><p className="absolute bottom-5 left-5 text-sm text-white">@{activeStory.username}</p></div>}
     {toastOpen&&<div role="status" className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-[#333] bg-[#171717] px-4 py-3 text-sm text-white shadow-2xl md:bottom-8">{toast}<button onClick={()=>setToastOpen(false)} aria-label="Zamknij" className="ml-3 text-zinc-400"><X size={14}/></button></div>}
   </main>;
