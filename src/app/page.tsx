@@ -105,85 +105,102 @@ export default function Home() {
   const isSignup = mode === "signup";
   const isForgot = mode === "forgot";
   const isReset = mode === "reset";
+  const isRecovery = isForgot || isReset;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#000] px-5 py-12 text-[#F5F5F7]">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.025] blur-[120px]" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#08090c] px-4 py-10 text-[#f5f5f7]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(83,111,255,0.12),transparent_48%)]" />
 
-      <div className="relative z-10 w-full max-w-[420px]">
-        <a href="/" className="mb-10 flex items-center justify-center gap-2.5" aria-label="Lunexa — strona główna">
-          <img src="/lunexa-mark.svg" alt="" className="h-10 w-10"/>
-          <span className="text-[21px] font-semibold tracking-[-0.07em]">lunexa<span className="text-[#86868B]">.</span></span>
-        </a>
+      <div className="relative z-10 flex w-full max-w-[390px] flex-col items-center">
+        <section className="w-full border border-white/[0.12] bg-[#0d0e12] px-7 pb-7 pt-9 shadow-[0_24px_80px_rgba(0,0,0,0.42)] sm:px-10">
+          <a href="/" className="mb-7 flex items-center justify-center gap-2.5" aria-label="Lunexa — strona główna">
+            <img src="/lunexa-mark.svg" alt="" className="h-10 w-10" />
+            <span className="text-[27px] font-semibold tracking-[-0.075em]">lunexa<span className="text-[#8290ff]">.</span></span>
+          </a>
 
-        <section className="rounded-[28px] border border-white/[0.08] bg-[rgba(255,255,255,0.04)] p-6 shadow-[0_24px_100px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:p-9">
-          <div className="mb-8 text-center">
-            <h1 className="text-[28px] font-semibold tracking-[-0.055em]">
-              {isSignup ? "Utwórz konto" : isForgot ? "Odzyskaj hasło" : isReset ? "Nowe hasło" : "Zaloguj się"}
+          <div className="mb-6 text-center">
+            <h1 className="text-[17px] font-semibold tracking-[-0.02em] text-[#f5f5f7]">
+              {isSignup ? "Utwórz konto" : isForgot ? "Nie pamiętasz hasła?" : isReset ? "Ustaw nowe hasło" : "Zaloguj się"}
             </h1>
-            <p className="mt-2 text-sm text-[#86868B]">
-              {isSignup ? "Dołącz do Lunexy i utwórz swoją przestrzeń." : isForgot ? "Wyślemy Ci link do zmiany hasła." : isReset ? "Wybierz nowe, bezpieczne hasło." : "Wróć do swojej przestrzeni."}
+            <p className="mt-1.5 text-[13px] leading-5 text-[#858894]">
+              {isSignup ? "Dołącz do swojej społeczności na Lunexie." : isForgot ? "Podaj adres e-mail powiązany z kontem." : isReset ? "Wybierz nowe hasło do swojego konta." : "Wróć do ludzi i treści, które są dla Ciebie ważne."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             {isSignup && (
               <label className="block">
-                <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">Nazwa użytkownika</span>
-                <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="twojanazwa" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
-                </span>
-                <span className="mt-1.5 block text-xs text-[#86868B]">3–24 znaki: litery, cyfry, kropka lub podkreślenie.</span>
+                <span className="sr-only">Nazwa użytkownika</span>
+                <input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_.]+" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Nazwa użytkownika" className="h-11 w-full rounded-[4px] border border-white/[0.13] bg-[#17181e] px-3 text-[13px] text-white outline-none transition placeholder:text-[#777b88] focus:border-[#6578ff]" />
+                <span className="mt-1.5 block px-1 text-[11px] text-[#777b88]">3–24 znaki: litery, cyfry, kropka lub podkreślenie.</span>
               </label>
             )}
 
             {!isReset && (
               <label className="block">
-                <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">Adres e-mail</span>
-                <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="twoj@email.com" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
-                </span>
+                <span className="sr-only">Adres e-mail</span>
+                <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Adres e-mail" className="h-11 w-full rounded-[4px] border border-white/[0.13] bg-[#17181e] px-3 text-[13px] text-white outline-none transition placeholder:text-[#777b88] focus:border-[#6578ff]" />
               </label>
             )}
 
             {!isForgot && (
               <label className="block">
-                <span className="mb-2 block text-[13px] font-medium text-[#D1D1D6]">{isReset ? "Nowe hasło" : "Hasło"}</span>
-                <span className="flex h-[56px] items-center gap-3 rounded-[14px] border border-white/[0.1] bg-black/25 px-4 transition focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08]">
-                  <input required type={showPassword ? "text" : "password"} minLength={8} autoComplete={isSignup || isReset ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 znaków" className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#F5F5F7] outline-none placeholder:text-[#86868B]" />
-                  <button type="button" onClick={() => setShowPassword((value) => !value)} className="shrink-0 text-xs text-[#86868B] transition hover:text-[#F5F5F7]">{showPassword ? "Ukryj" : "Pokaż"}</button>
+                <span className="sr-only">{isReset ? "Nowe hasło" : "Hasło"}</span>
+                <span className="flex h-11 items-center rounded-[4px] border border-white/[0.13] bg-[#17181e] transition focus-within:border-[#6578ff]">
+                  <input required type={showPassword ? "text" : "password"} minLength={8} autoComplete={isSignup || isReset ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={isReset ? "Nowe hasło" : "Hasło"} className="h-full min-w-0 flex-1 bg-transparent px-3 text-[13px] text-white outline-none placeholder:text-[#777b88]" />
+                  <button type="button" onClick={() => setShowPassword((value) => !value)} className="h-full px-3 text-[11px] font-semibold text-[#b8bdcc] transition hover:text-white">{showPassword ? "Ukryj" : "Pokaż"}</button>
                 </span>
               </label>
             )}
 
             {isSignup && (
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl py-1 text-[13px] leading-6 text-[#A1A1A6]">
-                <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer accent-white" />
-                <span>Akceptuję <a href="/terms" className="text-[#F5F5F7] underline decoration-white/30 underline-offset-4">Regulamin</a> i <a href="/privacy" className="text-[#F5F5F7] underline decoration-white/30 underline-offset-4">Politykę prywatności</a>.</span>
+              <label className="flex cursor-pointer items-start gap-2.5 px-1 py-1 text-[11px] leading-[1.65] text-[#9a9daa]">
+                <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#7182ff]" />
+                <span>Akceptuję <a href="/terms" className="font-medium text-[#d9ddff] hover:underline">Regulamin</a> i <a href="/privacy" className="font-medium text-[#d9ddff] hover:underline">Politykę prywatności</a>.</span>
               </label>
             )}
 
-            {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">{error}</p>}
-            {message && <p role="status" className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm leading-6 text-[#D1D1D6]">{message}</p>}
+            {error && <p role="alert" className="rounded-[4px] border border-red-400/20 bg-red-400/[0.08] px-3 py-2.5 text-xs leading-5 text-red-200">{error}</p>}
+            {message && <p role="status" className="rounded-[4px] border border-[#7182ff]/20 bg-[#7182ff]/[0.08] px-3 py-2.5 text-xs leading-5 text-[#dce0ff]">{message}</p>}
 
-            <button type="submit" disabled={busy || (isSignup && !accepted)} className="group mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F7] text-[14px] font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_8px_30px_rgba(255,255,255,0.12)] disabled:cursor-not-allowed disabled:opacity-50">
-              {busy ? "Chwila..." : isSignup ? "Utwórz konto" : isForgot ? "Wyślij link" : isReset ? "Zapisz nowe hasło" : "Zaloguj się"}
+            <button type="submit" disabled={busy || (isSignup && !accepted)} className="mt-2 flex h-10 w-full items-center justify-center rounded-[5px] bg-[#6478f5] px-4 text-[13px] font-semibold text-white transition hover:bg-[#7587ff] disabled:cursor-not-allowed disabled:opacity-50">
+              {busy ? "Chwila..." : isSignup ? "Utwórz konto" : isForgot ? "Wyślij link do zmiany hasła" : isReset ? "Zapisz nowe hasło" : "Zaloguj się"}
             </button>
           </form>
 
-          <div className="mt-6 flex flex-col items-center gap-3 text-[13px]">
-            {mode === "login" && (
-              <>
-                <button type="button" onClick={() => changeMode("forgot")} className="text-[#A1A1A6] transition hover:text-white">Nie pamiętasz hasła?</button>
-                <p className="text-[#86868B]">Nie masz jeszcze konta? <button type="button" onClick={() => changeMode("signup")} className="font-medium text-[#F5F5F7] underline decoration-white/30 underline-offset-4">Utwórz konto</button></p>
-              </>
-            )}
-            {mode === "signup" && <p className="text-[#86868B]">Masz już konto? <button type="button" onClick={() => changeMode("login")} className="font-medium text-[#F5F5F7] underline decoration-white/30 underline-offset-4">Zaloguj się</button></p>}
-            {(mode === "forgot" || mode === "reset") && <button type="button" onClick={() => changeMode("login")} className="font-medium text-[#F5F5F7] underline decoration-white/30 underline-offset-4">Wróć do logowania</button>}
-          </div>
+          {!isRecovery && (
+            <>
+              <div className="my-6 flex items-center gap-4" aria-label="lub">
+                <span className="h-px flex-1 bg-white/[0.13]" />
+                <span className="text-[10px] font-semibold tracking-[0.16em] text-[#777b88]">LUB</span>
+                <span className="h-px flex-1 bg-white/[0.13]" />
+              </div>
+              {mode === "login" && (
+                <button type="button" onClick={() => changeMode("forgot")} className="block w-full text-center text-[12px] font-medium text-[#b8bdcc] transition hover:text-white">Nie pamiętasz hasła?</button>
+              )}
+              {mode === "signup" && (
+                <p className="text-center text-[11px] leading-5 text-[#858894]">Tworząc konto, dołączasz do społeczności Lunexy.</p>
+              )}
+            </>
+          )}
+
+          {isRecovery && (
+            <button type="button" onClick={() => changeMode("login")} className="mt-5 block w-full text-center text-[12px] font-medium text-[#c5cbff] hover:text-white">Wróć do logowania</button>
+          )}
         </section>
 
-        <p className="mt-6 text-center text-xs text-[#86868B]">© {new Date().getFullYear()} Lunexa</p>
+        {!isRecovery && (
+          <section className="mt-3 w-full border border-white/[0.12] bg-[#0d0e12] px-5 py-4 text-center">
+            <p className="text-[12px] text-[#a2a5b1]">
+              {mode === "login" ? "Nie masz jeszcze konta?" : "Masz już konto?"}{" "}
+              <button type="button" onClick={() => changeMode(mode === "login" ? "signup" : "login")} className="font-semibold text-[#8290ff] transition hover:text-[#aab3ff]">
+                {mode === "login" ? "Zarejestruj się" : "Zaloguj się"}
+              </button>
+            </p>
+          </section>
+        )}
+
+        <p className="mt-7 text-center text-[10px] tracking-wide text-[#666a76]">© {new Date().getFullYear()} Lunexa</p>
       </div>
     </main>
   );
