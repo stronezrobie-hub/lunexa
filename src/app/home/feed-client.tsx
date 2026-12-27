@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, Compass, Heart, Home, ImagePlus, MessageCircle, PlusSquare, Search, Send, Share2, SlidersHorizontal, Trash2, UserRound, X, Bold, Italic, Code2, Quote, Underline, Strikethrough } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { readEncryptedDraft, saveEncryptedDraft } from "@/lib/local-vault";
 
 type Post = {
   id: string; user_id: string; username: string; display_name: string;
@@ -76,7 +77,25 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   const [activeStory,setActiveStory]=useState<StoryItem|null>(null);
   const [storyBusy,setStoryBusy]=useState(false);
   const [draft,setDraft]=useState("");
+  const [draftRestored,setDraftRestored]=useState(false);
   const [postVisibility,setPostVisibility]=useState<"public"|"followers"|"private">(profile.is_private?"followers":"public");
+  useEffect(() => {
+    let active = true;
+    void readEncryptedDraft(currentUserId).then(value => {
+      if (!active) return;
+      if (value) setDraft(value);
+      setDraftRestored(true);
+    }).catch(() => { if (active) setDraftRestored(true); });
+    return () => { active = false; };
+  }, [currentUserId]);
+
+  useEffect(() => {
+    if (!draftRestored) return;
+    void saveEncryptedDraft(currentUserId, draft).catch(() => {
+      // Local draft persistence is best-effort; publishing remains server-backed.
+    });
+  }, [currentUserId, draft, draftRestored]);
+
   const [comments,setComments]=useState<Record<string,CommentItem[]>>({});
   const [openComments,setOpenComments]=useState<Record<string,boolean>>({});
   const [commentDrafts,setCommentDrafts]=useState<Record<string,string>>({});
