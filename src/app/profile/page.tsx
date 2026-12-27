@@ -9,14 +9,14 @@ export default async function ProfilePage() {
   const { data: profile } = await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
   if (!profile) notFound();
   const [{ data: rows }, { count: followers }, { count: following }, { data: savedRows }, { data: theme }] = await Promise.all([
-    supabase.from("posts").select("id,caption,media_path,media_type,created_at,likes(count),comments(count)").eq("user_id",user.id).order("created_at",{ascending:false}),
+    supabase.from("posts").select("id,caption,media_path,media_type,visibility,created_at,likes(count),comments(count)").eq("user_id",user.id).order("created_at",{ascending:false}),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("following_id",user.id),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",user.id),
     supabase.from("saved_posts").select("posts(id,caption,media_path,media_type,created_at,likes(count),comments(count))").eq("user_id",user.id),
     supabase.from("user_themes").select("preferences").eq("user_id",user.id).maybeSingle(),
   ]);
   const mapPost = (post: any) => ({
-    id:post.id,caption:post.caption,media_path:post.media_path,media_type:post.media_type,
+    id:post.id,caption:post.caption,media_path:post.media_path,media_type:post.media_type,visibility:post.visibility??"public",
     media_url:post.media_path?supabase.storage.from("post-media").getPublicUrl(post.media_path).data.publicUrl:null,
     created_at:post.created_at,likes_count:post.likes?.[0]?.count??0,comments_count:post.comments?.[0]?.count??0,
   });
