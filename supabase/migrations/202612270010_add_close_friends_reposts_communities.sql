@@ -78,3 +78,14 @@ grant select,insert,delete on public.reposts to authenticated;
 grant select,insert,update,delete on public.communities to authenticated;
 grant select,insert,delete on public.community_members to authenticated;
 grant select,insert,delete on public.community_posts to authenticated;
+
+-- Community owners must be able to create their initial owner membership,
+-- including for private communities.
+drop policy if exists "Users join public communities" on public.community_members;
+create policy "Users join public communities or own new community" on public.community_members
+for insert to authenticated with check (
+ (select auth.uid())=user_id and (
+   exists(select 1 from public.communities c where c.id=community_id and not c.is_private)
+   or exists(select 1 from public.communities c where c.id=community_id and c.owner_id=(select auth.uid()))
+ )
+);
