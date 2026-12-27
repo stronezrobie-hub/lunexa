@@ -17,8 +17,8 @@ type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?
 function Avatar({ src, label }: { src: string | null; label: string }) {
   return <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#262626] text-3xl font-semibold text-white sm:h-28 sm:w-28">{src ? <img src={src} alt={label} className="h-full w-full object-cover"/> : label.slice(0,2).toUpperCase()}</div>;
 }
-export default function ProfileClient({ profile: initialProfile, posts: initialPosts, savedPosts: initialSavedPosts, preferences, isOwner, initialFollowers, initialFollowing, initialFollowed }: {
-  profile: Profile; posts: ProfilePost[]; savedPosts: ProfilePost[]; preferences?: ProfilePreferences | null; isOwner: boolean; initialFollowers: number; initialFollowing: number; initialFollowed: boolean;
+export default function ProfileClient({ profile: initialProfile, posts: initialPosts, savedPosts: initialSavedPosts, preferences, isOwner, initialFollowers, initialFollowing, initialFollowed, initialFollowRequestPending = false }: {
+  profile: Profile; posts: ProfilePost[]; savedPosts: ProfilePost[]; preferences?: ProfilePreferences | null; isOwner: boolean; initialFollowers: number; initialFollowing: number; initialFollowed: boolean; initialFollowRequestPending?: boolean;
 }) {
   const router = useRouter();
   const profileLayout = preferences?.profileLayout ?? "grid";
@@ -29,6 +29,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const [followers, setFollowers] = useState(initialFollowers);
   const [following] = useState(initialFollowing);
   const [followed, setFollowed] = useState(initialFollowed);
+  const [followRequestPending, setFollowRequestPending] = useState(initialFollowRequestPending);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -86,6 +87,18 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     } else {
       const user = (await supabase.auth.getUser()).data.user;
       if (!user) return;
+      if (profile.is_private) {
+        if (followRequestPending) {
+          const { error } = await supabase.from("follow_requests").delete().eq("requester_id", user.id).eq("target_id", profile.id).eq("status", "pending");
+          if (error) { setMessage(error.message); return; }
+          setFollowRequestPending(false); setMessage("Prośba o obserwowanie została anulowana.");
+        } else {
+          const { error } = await supabase.from("follow_requests").insert({ requester_id: user.id, target_id: profile.id });
+          if (error) { setMessage(error.code === "23505" ? "Prośba już oczekuje na akceptację." : error.message); return; }
+          setFollowRequestPending(true); setMessage("Wysłano prośbę o obserwowanie.");
+        }
+        return;
+      }
       const { error } = await supabase.from("follows").insert({ follower_id: user.id, following_id: profile.id });
       if (error) { setMessage(error.message); return; }
       setFollowed(true); setFollowers((n) => n+1);
@@ -141,7 +154,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <h1 className="max-w-full truncate text-xl font-normal tracking-tight sm:text-2xl">{profile.username}</h1>
               {profile.is_private && <span className="text-xs text-zinc-400">Prywatne</span>}
-              {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed ? "bg-[#262626] text-white hover:bg-[#363636]" : "bg-[#0095f6] text-white hover:bg-[#1877f2]")}>{followed ? "Obserwujesz" : "Obserwuj"}</button>}
+              {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-[#262626] text-white hover:bg-[#363636]" : "bg-[#0095f6] text-white hover:bg-[#1877f2]")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
               <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>
             </div>
 
