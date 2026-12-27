@@ -10,7 +10,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: profile } = await supabase.from("profiles").select("*").eq("username",username.toLowerCase()).maybeSingle();
   if (!profile) notFound();
   const [{ data: rows }, { count: followers }, { count: following }, { data: relation }, { data: pendingRequest }] = await Promise.all([
-    supabase.from("posts").select("id,caption,media_path,media_type,created_at,likes(count),comments(count)").eq("user_id",profile.id).order("created_at",{ascending:false}),
+    supabase.from("posts").select("id,caption,media_path,media_type,visibility,created_at,likes(count),comments(count)").eq("user_id",profile.id).order("created_at",{ascending:false}),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("following_id",profile.id),
     supabase.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",profile.id),
     supabase.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",profile.id).maybeSingle(),
