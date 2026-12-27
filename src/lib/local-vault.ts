@@ -83,3 +83,38 @@ export async function readEncryptedDraft(userId: string): Promise<string> {
     return "";
   }
 }
+
+
+export type QueuedPost = {
+  clientId: string;
+  caption: string;
+  visibility: "public" | "followers" | "private";
+  queuedAt: number;
+};
+
+export async function readOfflinePostQueue(userId: string): Promise<QueuedPost[]> {
+  const serialized = await readEncryptedDraft(userId + ":offline-post-queue");
+  if (!serialized) return [];
+  try {
+    const value = JSON.parse(serialized) as QueuedPost[];
+    return Array.isArray(value) ? value.filter(item =>
+      typeof item.clientId === "string" &&
+      typeof item.caption === "string" &&
+      ["public", "followers", "private"].includes(item.visibility)
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function enqueueOfflinePost(userId: string, post: Omit<QueuedPost, "queuedAt">): Promise<void> {
+  const queue = await readOfflinePostQueue(userId);
+  if (queue.some(item => item.clientId === post.clientId)) return;
+  queue.push({ ...post, queuedAt: Date.now() });
+  await saveEncryptedDraft(userId + ":offline-post-queue", JSON.stringify(queue));
+}
+
+export async function removeOfflinePost(userId: string, clientId: string): Promise<void> {
+  const queue = await readOfflinePostQueue(userId);
+  await saveEncryptedDraft(userId + ":offline-post-queue", JSON.stringify(queue.filter(item => item.clientId !== clientId)));
+}
