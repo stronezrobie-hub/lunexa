@@ -37,7 +37,7 @@ export default async function AccountSettingsPage() {
         <Link href="/settings/security" className="flex items-center justify-between border-t border-white/[0.06] px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Bezpieczeństwo i sesje</span><ChevronRight size={17} className="text-zinc-500"/></Link>
         <Link href="/profile" className="flex items-center justify-between border-t border-white/[0.06] px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Edytuj profil</span><ChevronRight size={17} className="text-zinc-500"/></Link>
       </section>
-      <p className="mt-5 text-xs leading-5 text-zinc-600">Zmiana adresu e-mail, hasła i usunięcie konta wymagają osobnych, bezpiecznych procesów weryfikacji. Nie udostępniamy tu niepodłączonych jeszcze przycisków, które udawałyby działające funkcje.</p>
+      <p className="mt-5 text-xs leading-5 text-zinc-600">Zmianę hasła i adresu e-mail znajdziesz w sekcji Bezpieczeństwo. Usuwanie konta nie jest jeszcze dostępne — nie pokazujemy nieaktywnego przycisku.</p>
     </main>
   );
 }
