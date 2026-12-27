@@ -178,7 +178,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     const {data,error}=await supabase.from("stories").insert({user_id:user.id,media_path:path,media_type:mediaType}).select("id,user_id,media_path,media_type,caption,created_at").single();
     setStoryBusy(false);
     if(error){await supabase.storage.from("post-media").remove([path]);notify("Nie udało się opublikować relacji: "+error.message);return;}
-    const story:StoryItem={id:data.id,user_id:user.id,username,avatar_url:profile.avatar_url,media_url:(await supabase.storage.from("post-media").createSignedUrl(path,86400)).data?.signedUrl??"",media_type:mediaType,caption:null,created_at:data.created_at};
+    const story:StoryItem={id:data.id,user_id:user.id,username,avatar_url:profile.avatar_url,media_url:(await supabase.storage.from("post-media").createSignedUrl(path,3600)).data?.signedUrl??"",media_type:mediaType,caption:null,created_at:data.created_at};
     setStories(current=>[story,...current]);notify("Relacja została dodana. Będzie widoczna przez 24 godziny.");
   }
   async function publish(){
@@ -211,7 +211,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     const {data,error}=await supabase.from("posts").insert({user_id:user.id,client_id:crypto.randomUUID(),caption:draft.trim()||null,media_path:mediaPath,media_type:mediaType,visibility:postVisibility}).select("id,user_id,caption,media_path,media_type,visibility,created_at").single();
     setBusy(false);
     if(error){notify("Nie udało się opublikować: "+error.message);return;}
-    const mediaUrl=mediaPath?((await supabase.storage.from("post-media").createSignedUrl(mediaPath,86400)).data?.signedUrl??null):null;
+    const mediaUrl=mediaPath?((await supabase.storage.from("post-media").createSignedUrl(mediaPath,3600)).data?.signedUrl??null):null;
     setPosts(current=>[{id:data.id,user_id:user.id,username,display_name:profile.display_name||username,avatar_url:profile.avatar_url,created_at:data.created_at,caption:data.caption,media_url:mediaUrl,media_path:mediaPath,media_type:mediaType,visibility:postVisibility,likes_count:0,comments_count:0,liked:false,saved:false},...current]);
     setDraft("");setMedia(null);setPostVisibility(profile.is_private?"followers":"public");notify("Post został opublikowany.");
   }
