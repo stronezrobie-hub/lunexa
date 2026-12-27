@@ -6,5 +6,5 @@ export default async function PrivacyPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
   const { data: profile } = await supabase.from("profiles").select("is_private").eq("id", user.id).maybeSingle();
-  return <PrivacySettings initialPrivate={profile?.is_private ?? false}/>;
+  return <PrivacySettings initialPrivate={profile?.is_private ?? true}/>;
 }
