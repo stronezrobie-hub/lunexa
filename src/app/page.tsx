@@ -112,7 +112,7 @@ export default function Home() {
 
       <div className="relative z-10 w-full max-w-[420px]">
         <a href="/" className="mb-10 flex items-center justify-center gap-2.5" aria-label="Lunexa — strona główna">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-[#F5F5F7] text-base font-semibold tracking-[-0.08em] text-black">L</span>
+          <img src="/lunexa-mark.svg" alt="" className="h-10 w-10"/>
           <span className="text-[21px] font-semibold tracking-[-0.07em]">lunexa<span className="text-[#86868B]">.</span></span>
         </a>
 
