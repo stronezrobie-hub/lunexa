@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, Compass, Heart, Home, ImagePlus, MessageCircle, PlusSquare, Search, Send, Share2, SlidersHorizontal, Trash2, UserRound, X, Bold, Italic, Code2, Quote, Underline, Strikethrough } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
