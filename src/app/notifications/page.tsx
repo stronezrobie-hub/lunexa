@@ -20,6 +20,7 @@ const copy: Record<string, { label: string; icon: typeof Heart }> = {
   like: { label: "polubił(a) Twój post", icon: Heart },
   comment: { label: "skomentował(a) Twój post", icon: MessageCircle },
   follow: { label: "zaczyna Cię obserwować", icon: UserPlus },
+  follow_request: { label: "wysłał(a) Ci prośbę o obserwowanie", icon: UserPlus },
   message: { label: "wysłał(a) Ci wiadomość", icon: Send },
 };
 
@@ -92,6 +93,7 @@ export default function NotificationsPage() {
 
   function destination(item: NotificationRow) {
     if (item.kind === "message") return "/messages";
+    if (item.kind === "follow_request") return "/settings/follow-requests";
     if (item.kind === "follow" && item.actor?.username) return "/u/" + item.actor.username;
     return item.post_id ? "/home" : "/notifications";
   }
@@ -111,7 +113,7 @@ export default function NotificationsPage() {
         </div>
         {notice && <p role="status" className="my-4 rounded-xl border border-red-900/50 bg-red-950/30 p-3 text-xs text-red-200">{notice}</p>}
         {loading ? <div className="py-20 text-center text-sm text-zinc-500">Ładowanie powiadomień…</div> : visible.length === 0 ? (
-          <div className="flex flex-col items-center py-24 text-center"><span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#292929] bg-[#101010]"><Bell size={25} className="text-zinc-500"/></span><h2 className="text-base font-semibold">{filter === "unread" ? "Brak nowych powiadomień" : "Na razie cisza"}</h2><p className="mt-2 max-w-xs text-sm leading-6 text-zinc-500">Gdy ktoś polubi Twój post, skomentuje go, zacznie Cię obserwować lub napisze wiadomość, zobaczysz to tutaj.</p><Link href="/home" className="mt-5 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black">Wróć do aktualności</Link></div>
+          <div className="flex flex-col items-center py-24 text-center"><span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#292929] bg-[#101010]"><Bell size={25} className="text-zinc-500"/></span><h2 className="text-base font-semibold">{filter === "unread" ? "Brak nowych powiadomień" : "Na razie cisza"}</h2><p className="mt-2 max-w-xs text-sm leading-6 text-zinc-500">Gdy ktoś polubi Twój post, skomentuje go, zacznie Cię obserwować, wyśle prośbę o obserwowanie lub napisze wiadomość, zobaczysz to tutaj.</p><Link href="/home" className="mt-5 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black">Wróć do aktualności</Link></div>
         ) : (
           <div className="divide-y divide-[#202020]">
             {visible.map(item => {
