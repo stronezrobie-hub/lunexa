@@ -127,7 +127,7 @@ export default function NotificationsPage() {
           </div>
         )}
       </section>
-      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-[#262626] bg-black/95 px-2 py-3 backdrop-blur md:hidden"><Link href="/home" className="text-xs text-zinc-400">Start</Link><Link href="/search" className="text-xs text-zinc-400">Szukaj</Link><Link href="/messages" className="text-xs text-zinc-400">Wiadomości</Link><Link href="/profile" className="text-xs text-zinc-400">Profil</Link></nav>
+
     </main>
   );
 }
