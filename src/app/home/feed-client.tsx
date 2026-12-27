@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, Compass, Heart, Home, ImagePlus, MessageCircle, PlusSquare, Search, Send, Share2, SlidersHorizontal, Trash2, UserRound, X, Bold, Italic, Code2, Quote, Underline, Strikethrough } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { readEncryptedDraft, saveEncryptedDraft } from "@/lib/local-vault";
+import { enqueueOfflinePost, readEncryptedDraft, readOfflinePostQueue, removeOfflinePost, saveEncryptedDraft } from "@/lib/local-vault";
 
 type Post = {
   id: string; user_id: string; username: string; display_name: string;
@@ -90,6 +90,36 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   }, [currentUserId]);
 
   useEffect(() => {
+    const flushQueue = async () => {
+      if (!supabase || !navigator.onLine) return;
+      const queue = await readOfflinePostQueue(currentUserId);
+      for (const queued of queue) {
+        const { data, error } = await supabase.from("posts").insert({
+          user_id: currentUserId,
+          client_id: queued.clientId,
+          caption: queued.caption,
+          visibility: queued.visibility,
+          media_path: null,
+          media_type: null,
+        }).select("id,user_id,caption,media_path,media_type,visibility,created_at").single();
+        if (error && error.code !== "23505") break;
+        await removeOfflinePost(currentUserId, queued.clientId);
+        if (data) {
+          setPosts(current => [{
+            id: data.id, user_id: currentUserId, username, display_name: profile.display_name || username,
+            avatar_url: profile.avatar_url, created_at: data.created_at, caption: data.caption,
+            media_url: null, media_path: null, media_type: null, visibility: data.visibility,
+            likes_count: 0, comments_count: 0, liked: false, saved: false,
+          }, ...current]);
+        }
+      }
+    };
+    void flushQueue();
+    window.addEventListener("online", flushQueue);
+    return () => window.removeEventListener("online", flushQueue);
+  }, [currentUserId]);
+
+  useEffect(() => {
     if (!draftRestored) return;
     void saveEncryptedDraft(currentUserId, draft).catch(() => {
       // Local draft persistence is best-effort; publishing remains server-backed.
@@ -156,6 +186,19 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     setBusy(true);
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){setBusy(false);notify("Zaloguj się ponownie.");return;}
+    if (!navigator.onLine) {
+      if (media) { setBusy(false); notify("Publikacje ze zdjęciem lub filmem wymagają połączenia. Szkic tekstowy możesz opublikować później."); return; }
+      try {
+        await enqueueOfflinePost(user.id, { clientId: crypto.randomUUID(), caption: draft.trim(), visibility: postVisibility });
+        setDraft("");
+        setBusy(false);
+        notify("Post zapisany w zaszyfrowanej kolejce. Opublikuje się po odzyskaniu połączenia.");
+      } catch {
+        setBusy(false);
+        notify("Nie udało się zapisać posta offline. Treść pozostała w edytorze.");
+      }
+      return;
+    }
     let mediaPath:string|null=null;
     let mediaType:string|null=null;
     if(media){
@@ -165,7 +208,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
       const {error}=await supabase.storage.from("post-media").upload(mediaPath,media,{contentType:media.type,upsert:false});
       if(error){setBusy(false);notify("Nie udało się dodać pliku: "+error.message);return;}
     }
-    const {data,error}=await supabase.from("posts").insert({user_id:user.id,caption:draft.trim()||null,media_path:mediaPath,media_type:mediaType,visibility:postVisibility}).select("id,user_id,caption,media_path,media_type,visibility,created_at").single();
+    const {data,error}=await supabase.from("posts").insert({user_id:user.id,client_id:crypto.randomUUID(),caption:draft.trim()||null,media_path:mediaPath,media_type:mediaType,visibility:postVisibility}).select("id,user_id,caption,media_path,media_type,visibility,created_at").single();
     setBusy(false);
     if(error){notify("Nie udało się opublikować: "+error.message);return;}
     const mediaUrl=mediaPath?supabase.storage.from("post-media").getPublicUrl(mediaPath).data.publicUrl:null;
