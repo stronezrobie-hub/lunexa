@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, MapPin, Settings, Share2, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = {
@@ -135,37 +135,21 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
               <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>
             </div>
 
-            <div className="mt-5 hidden items-center gap-6 text-sm sm:flex">
-              <span><strong className="font-semibold">{posts.length}</strong> postów</span>
-              <span><strong className="font-semibold">{followers}</strong> obserwujących</span>
-              <span><strong className="font-semibold">{following}</strong> obserwowanych</span>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:hidden">
-              <span><strong>{posts.length}</strong> postów</span><span><strong>{followers}</strong> obserwujących</span><span><strong>{following}</strong> obserwowanych</span>
-            </div>
 
-            <div className="mt-4 hidden text-sm sm:block">
-              {profile.display_name && <p className="font-semibold">{profile.display_name}</p>}
-              {profile.bio && <p className="mt-1 whitespace-pre-wrap leading-5 text-zinc-200">{profile.bio}</p>}
-              {profile.location && <p className="mt-1 text-zinc-400">{profile.location}</p>}
-              {profile.website && <a href={profile.website.startsWith("http") ? profile.website : "https://" + profile.website} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 font-semibold text-[#e0f1ff] hover:underline"><Link2 size={13}/>{profile.website}</a>}
-              {profile.pronouns && <p className="mt-1 text-xs text-zinc-500">{profile.pronouns}</p>}
-            </div>
           </div>
         </div>
 
-        <div className="mt-4 text-sm sm:hidden">
+        <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span><strong className="font-semibold">{posts.length}</strong> postów</span><span className="text-zinc-600">·</span>
+          <span><strong className="font-semibold">{followers}</strong> obserwujących</span><span className="text-zinc-600">·</span>
+          <span><strong className="font-semibold">{following}</strong> obserwowanych</span>
+        </div>
+        <div className="mt-4 max-w-2xl text-sm">
           {profile.display_name && <p className="font-semibold">{profile.display_name}</p>}
           {profile.bio && <p className="mt-1 whitespace-pre-wrap leading-5 text-zinc-200">{profile.bio}</p>}
           {profile.location && <p className="mt-1 text-zinc-400">{profile.location}</p>}
           {profile.website && <a href={profile.website.startsWith("http") ? profile.website : "https://" + profile.website} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 font-semibold text-[#e0f1ff] hover:underline"><Link2 size={13}/>{profile.website}</a>}
           {profile.pronouns && <p className="mt-1 text-xs text-zinc-500">{profile.pronouns}</p>}
-        </div>
-
-        <div className="mt-6 grid grid-cols-3 border-t border-[#262626] pt-3 text-center text-xs sm:hidden">
-          <div className="flex flex-col gap-1"><strong className="text-sm">{posts.length}</strong><span className="text-zinc-400">Posty</span></div>
-          <div className="flex flex-col gap-1"><strong className="text-sm">{followers}</strong><span className="text-zinc-400">Obserwujący</span></div>
-          <div className="flex flex-col gap-1"><strong className="text-sm">{following}</strong><span className="text-zinc-400">Obserwowani</span></div>
         </div>
       </section>
 
