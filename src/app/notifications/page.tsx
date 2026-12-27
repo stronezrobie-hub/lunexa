@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles, Camera } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type NotificationRow = {
