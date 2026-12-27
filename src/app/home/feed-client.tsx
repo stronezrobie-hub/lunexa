@@ -82,7 +82,8 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   const [postTags,setPostTags]=useState("");
   const [postLocation,setPostLocation]=useState("");
   const [mediaPreview,setMediaPreview]=useState<string|null>(null);
-  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);\n  const [suggestions,setSuggestions]=useState(people);
+  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);
+  const [suggestions,setSuggestions]=useState(people);
   const [suggestionOffset,setSuggestionOffset]=useState(0);
   const [storyBusy,setStoryBusy]=useState(false);
   const [draft,setDraft]=useState("");
