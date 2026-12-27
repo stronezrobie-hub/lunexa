@@ -26,8 +26,20 @@ const navItems = [
 ];
 
 function Avatar({ src, name, small = false }: { src: string | null; name: string; small?: boolean }) {
-  return <div className={"flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#242424] font-semibold text-white ring-1 ring-white/10 " + (small ? "h-9 w-9 text-[10px]" : "h-11 w-11 text-xs")}>{src ? <img src={src} alt={name} className="h-full w-full object-cover"/> : name.slice(0,2).toUpperCase()}</div>;
+  const fallback = people.find(person => person.username === name)?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces";
+  return <div className={"flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#242424] font-semibold text-white ring-1 ring-white/10 " + (small ? "h-9 w-9 text-[10px]" : "h-11 w-11 text-xs")}><img src={src || fallback} alt={name} className="h-full w-full object-cover"/></div>;
 }
+const people = [
+  { username: "ola.nowak", note: "Fotografia i codzienność", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces" },
+  { username: "kuba.jpg", note: "Miasto · podróże", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces" },
+  { username: "marta.w", note: "Kadry, które zostają", avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=160&h=160&fit=crop&crop=faces" },
+  { username: "daily.frames", note: "Inspiracje na każdy dzień", avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&h=160&fit=crop&crop=faces" },
+];
+const demoPosts: Post[] = [
+  { id: "demo-city", user_id: "demo", username: "ola.nowak", display_name: "Ola Nowak", avatar_url: people[0].avatar, created_at: new Date(Date.now()-24*60*1000).toISOString(), caption: "Miasto o tej porze ma zupełnie inny rytm. Mogłabym tak spacerować bez końca.", media_url: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000&h=1250&fit=crop", media_path: null, media_type: "image", likes_count: 128, comments_count: 12, liked: false, saved: false },
+  { id: "demo-coffee", user_id: "demo", username: "kuba.jpg", display_name: "Kuba", avatar_url: people[1].avatar, created_at: new Date(Date.now()-3*60*60*1000).toISOString(), caption: "Mała przerwa, dobra kawa i kilka zdjęć z dzisiejszego spaceru.", media_url: "https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1000&h=1000&fit=crop", media_path: null, media_type: "image", likes_count: 86, comments_count: 7, liked: false, saved: false },
+  { id: "demo-nature", user_id: "demo", username: "marta.w", display_name: "Marta W.", avatar_url: people[2].avatar, created_at: new Date(Date.now()-8*60*60*1000).toISOString(), caption: "Czasem najlepszy plan to po prostu znaleźć chwilę dla siebie.", media_url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000&h=1250&fit=crop", media_path: null, media_type: "image", likes_count: 214, comments_count: 19, liked: false, saved: false },
+];
 function relativeTime(value: string) {
   const diff = Math.max(0,Date.now()-new Date(value).getTime());
   const minutes = Math.floor(diff/60000);
@@ -82,6 +94,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     setDraft("");setMedia(null);notify("Post został opublikowany.");
   }
   async function toggleLike(post:Post){
+    if(post.id.startsWith("demo-")){setPosts(current=>current.map(item=>item.id===post.id?{...item,liked:!item.liked,likes_count:Math.max(0,item.likes_count+(item.liked?-1:1))}:item));return;}
     if(!supabase)return;
     const next=!post.liked;
     setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:next,likes_count:Math.max(0,p.likes_count+(next?1:-1))}:p));
@@ -91,6 +104,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     if(result.error){setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:post.liked,likes_count:post.likes_count}:p));notify("Nie udało się zmienić polubienia.");}
   }
   async function toggleSave(post:Post){
+    if(post.id.startsWith("demo-")){setPosts(current=>current.map(item=>item.id===post.id?{...item,saved:!item.saved}:item));notify(post.saved?"Usunięto z zapisanych.":"Post zapisany.");return;}
     if(!supabase)return;
     const next=!post.saved;
     const {data:{user}}=await supabase.auth.getUser();if(!user)return;
@@ -111,7 +125,7 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[276px] flex-col border-r border-white/[0.08] bg-[#080808] px-5 py-7 shadow-[18px_0_70px_rgba(0,0,0,.28)] md:flex xl:w-[292px]">
       <Link href="/home" className="group mb-9 flex items-center gap-3 px-3"><span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-white/15 bg-white text-lg font-black text-black">L</span><span className="text-[30px] font-black tracking-[-0.09em] text-white">lunexa.</span></Link>
       <div className="mb-3 px-4 text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-600">Workspace</div>
-      <nav aria-label="Nawigacja główna" className="space-y-1.5">{navItems.map(({label,icon:Icon,href})=><Link key={label} href={href} className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-[15px] border border-transparent px-4 py-[13px] text-left text-[13px] font-medium text-zinc-400 transition-all duration-200 hover:border-white/[0.08] hover:bg-white/[0.055] hover:text-white"><span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white/[0.035] text-zinc-500 transition-colors group-hover:bg-white/10 group-hover:text-white"><Icon size={18} strokeWidth={1.8}/></span><span className="flex-1">{label}</span><span className="h-1 w-1 rounded-full bg-cyan-200/0 transition group-hover:bg-white"/></Link>)}</nav>
+      <nav aria-label="Nawigacja główna" className="space-y-1.5">{navItems.map(({label,icon:Icon,href})=><Link key={label} href={href} className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-[15px] border border-transparent px-4 py-[13px] text-left text-[13px] font-medium text-zinc-400 transition-all duration-200 hover:border-white/[0.08] hover:bg-white/[0.055] hover:text-white"><span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white/[0.035] text-zinc-500 transition-colors group-hover:bg-white/10 group-hover:text-white"><Icon size={18} strokeWidth={1.8}/></span><span className="flex-1">{label}</span></Link>)}</nav>
       <div className="mt-auto rounded-[20px] border border-white/[0.09] bg-[linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018))] p-3.5 shadow-[0_16px_45px_rgba(0,0,0,.25),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-2xl"><div className="flex items-center gap-3"><Avatar src={profile.avatar_url} name={username}/><div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold text-white">@{username}</p><p className="mt-0.5 text-[10px] tracking-wide text-zinc-500">Twoje konto</p></div><div className="shrink-0"><SignOutButton/></div></div></div>
     </aside>
     <div className="min-w-0 md:ml-[276px] xl:ml-[292px]"><div className={"mx-auto grid grid-cols-1 xl:gap-16 "+(preferences.contentWidth==="wide"?"max-w-[1500px] xl:grid-cols-[minmax(0,780px)_300px]":preferences.contentWidth==="narrow"?"max-w-[1050px] xl:grid-cols-[minmax(0,560px)_280px]":"max-w-[1240px] xl:grid-cols-[minmax(0,630px)_300px]")}>
