@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles, Camera } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type NotificationRow = {
@@ -22,6 +22,8 @@ const copy: Record<string, { label: string; icon: typeof Heart }> = {
   follow: { label: "zaczyna Cię obserwować", icon: UserPlus },
   follow_request: { label: "wysłał(a) Ci prośbę o obserwowanie", icon: UserPlus },
   message: { label: "wysłał(a) Ci wiadomość", icon: Send },
+  story_reply: { label: "odpowiedział(a) na Twoją relację", icon: MessageCircle },
+  story_reaction: { label: "zareagował(a) na Twoją relację", icon: Heart },
 };
 
 function timeAgo(value: string) {
@@ -93,6 +95,7 @@ export default function NotificationsPage() {
 
   function destination(item: NotificationRow) {
     if (item.kind === "message") return "/messages";
+    if (item.kind === "story_reply" || item.kind === "story_reaction") return "/home";
     if (item.kind === "follow_request") return "/settings/follow-requests";
     if (item.kind === "follow" && item.actor?.username) return "/u/" + item.actor.username;
     return item.post_id ? "/home" : "/notifications";
