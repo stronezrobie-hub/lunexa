@@ -33,7 +33,8 @@ export default async function AccountSettingsPage() {
       </section>
       <section className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0b]">
         <div className="flex items-center gap-3 border-b border-white/[0.08] px-5 py-4"><ShieldCheck size={18} className="text-violet-300"/><div><h2 className="text-sm font-semibold">Zarządzanie kontem</h2><p className="text-xs text-zinc-500">Ustawienia i bezpieczeństwo</p></div></div>
-        <Link href="/settings/appearance" className="flex items-center justify-between px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Wygląd i personalizacja</span><ChevronRight size={17} className="text-zinc-500"/></Link>
+        <Link href="/settings" className="flex items-center justify-between px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Centrum wszystkich ustawień</span><ChevronRight size={17} className="text-zinc-500"/></Link>
+        <Link href="/settings/security" className="flex items-center justify-between border-t border-white/[0.06] px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Bezpieczeństwo i sesje</span><ChevronRight size={17} className="text-zinc-500"/></Link>
         <Link href="/profile" className="flex items-center justify-between border-t border-white/[0.06] px-5 py-4 text-sm transition hover:bg-white/[0.035]"><span>Edytuj profil</span><ChevronRight size={17} className="text-zinc-500"/></Link>
       </section>
       <p className="mt-5 text-xs leading-5 text-zinc-600">Zmiana adresu e-mail, hasła i usunięcie konta wymagają osobnych, bezpiecznych procesów weryfikacji. Nie udostępniamy tu niepodłączonych jeszcze przycisków, które udawałyby działające funkcje.</p>
