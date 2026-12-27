@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export type ProfileStoryItem = {
@@ -36,8 +36,8 @@ export default function ProfileStories({
 
   async function addStory(file: File) {
     if (!supabase || busy) return;
-    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
-      setMessage("Wybierz zdjęcie lub film.");
+    if (!["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"].includes(file.type)) {
+      setMessage("Obsługiwane formaty: JPG, PNG, WebP, MP4 i WebM.");
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
@@ -119,7 +119,7 @@ export default function ProfileStories({
           {isOwner && (
             <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-[3px] border-black bg-white text-black transition hover:scale-105">
               {busy ? <span className="text-[10px]">...</span> : <Plus size={17} />}
-              <input type="file" accept="image/*,video/*" className="hidden" disabled={busy} onChange={event => {
+              <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" className="hidden" disabled={busy} onChange={event => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = "";
                 if (file) void addStory(file);
