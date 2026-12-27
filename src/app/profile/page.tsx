@@ -23,6 +23,7 @@ export default async function ProfilePage() {
   });
   const posts=await Promise.all((rows??[]).map(mapPost));
   const savedPosts=await Promise.all((savedRows??[]).map((row:any)=>row.posts).filter(Boolean).map(mapPost));
-  const stories=await Promise.all((storyRows??[]).map(async (story:any)=>({ ...story, media_url:(await supabase.storage.from("post-media").createSignedUrl(story.media_path,3600)).data?.signedUrl??"" })).filter((story:any)=>Boolean(story.media_url)));
+  const storyItems=await Promise.all((storyRows??[]).map(async (story:any)=>({ ...story, media_url:(await supabase.storage.from("post-media").createSignedUrl(story.media_path,3600)).data?.signedUrl??"" })));
+  const stories=storyItems.filter((story:any)=>Boolean(story.media_url));
   return <ProfileClient profile={profile} posts={posts} savedPosts={savedPosts} stories={stories} preferences={theme?.preferences ?? null} isOwner initialFollowers={followers??0} initialFollowing={following??0} initialFollowed={false}/>;
 }
