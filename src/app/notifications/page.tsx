@@ -95,7 +95,8 @@ export default function NotificationsPage() {
 
   function destination(item: NotificationRow) {
     if (item.kind === "message") return "/messages";
-    if (item.kind === "story_reply" || item.kind === "story_reaction") return "/home";
+    if (item.kind === "story_reply") return "/stories/replies";
+    if (item.kind === "story_reaction") return "/home";
     if (item.kind === "follow_request") return "/settings/follow-requests";
     if (item.kind === "follow" && item.actor?.username) return "/u/" + item.actor.username;
     return item.post_id ? "/home" : "/notifications";
