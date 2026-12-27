@@ -82,7 +82,8 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   const [postTags,setPostTags]=useState("");
   const [postLocation,setPostLocation]=useState("");
   const [mediaPreview,setMediaPreview]=useState<string|null>(null);
-  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);\n  const [pendingSuggestions,setPendingSuggestions]=useState<string[]>([]);
+  const [followedSuggestions,setFollowedSuggestions]=useState<string[]>([]);
+  const [pendingSuggestions,setPendingSuggestions]=useState<string[]>([]);
   const [suggestions,setSuggestions]=useState(people);
   const [suggestionOffset,setSuggestionOffset]=useState(0);
   const [storyBusy,setStoryBusy]=useState(false);
@@ -198,12 +199,20 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     if(followedSuggestions.includes(person.username))return;
     const {data:target,error:lookupError}=await supabase.from("profiles").select("id,is_private").eq("username",person.username).maybeSingle();
     if(lookupError||!target){notify("To konto demonstracyjne lub profil jest niedostępny.");return;}
-    if(followingIds.includes(target.id)){setFollowedSuggestions(v=>[...v,person.username]);return;}\n    const isPrivate=Boolean(target.is_private);
+    if(followingIds.includes(target.id)){setFollowedSuggestions(v=>[...v,person.username]);return;}
+    const isPrivate=Boolean(target.is_private);
     const result=isPrivate?await supabase.from("follow_requests").insert({requester_id:currentUserId,target_id:target.id}):await supabase.from("follows").insert({follower_id:currentUserId,following_id:target.id});
     if(result.error){if(result.error.code==="23505"){setFollowedSuggestions(v=>[...v,person.username]);notify(isPrivate?"Prośba już oczekuje.":"Już obserwujesz to konto.");}else notify("Nie udało się rozpocząć obserwowania: "+result.error.message);return;}
     if(isPrivate)setPendingSuggestions(v=>[...v,person.username]);else{setFollowedSuggestions(v=>[...v,person.username]);setFollowingIds(v=>[...v,target.id]);}notify(isPrivate?"Wysłano prośbę o obserwowanie.":"Zaczynasz obserwować @"+person.username+".");
   }
-  async function refreshSuggestions(){\n    if(!supabase)return;\n    const {data,error}=await supabase.from("profiles").select("id,username,display_name,avatar_url").neq("id",currentUserId).limit(40);\n    if(error){notify("Nie udało się odświeżyć propozycji.");return;}\n    const next=(data??[]).filter((person:any)=>!followingIds.includes(person.id)).sort(()=>Math.random()-.5).slice(0,6).map((person:any)=>({username:person.username,note:person.display_name||"Poznaj tę osobę",avatar:person.avatar_url||"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces"}));\n    if(next.length)setSuggestions(next);setSuggestionOffset(0);notify("Propozycje zostały odświeżone.");\n  }\n  async function publish(){
+  async function refreshSuggestions(){
+    if(!supabase)return;
+    const {data,error}=await supabase.from("profiles").select("id,username,display_name,avatar_url").neq("id",currentUserId).limit(40);
+    if(error){notify("Nie udało się odświeżyć propozycji.");return;}
+    const next=(data??[]).filter((person:any)=>!followingIds.includes(person.id)).sort(()=>Math.random()-.5).slice(0,6).map((person:any)=>({username:person.username,note:person.display_name||"Poznaj tę osobę",avatar:person.avatar_url||"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces"}));
+    if(next.length)setSuggestions(next);setSuggestionOffset(0);notify("Propozycje zostały odświeżone.");
+  }
+  async function publish(){
     const composedCaption=[draft.trim(),postTags.trim()?postTags.trim().split(/[ ,]+/).filter(Boolean).map(tag=>tag.startsWith("#")?tag:"#"+tag).join(" "):"",postLocation.trim()?"Lokalizacja: "+postLocation.trim():""].filter(Boolean).join("\n\n");
     if(!supabase || (!composedCaption&&!media)) return;
     setBusy(true);
