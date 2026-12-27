@@ -93,7 +93,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <div className="border-t border-white/[0.08] pt-2">
         <button type="button" disabled={signingOut} onClick={async () => {
-          if (signingOut) return;
+          if (signingOut || !supabase) return;
           setSigningOut(true);
           const { error } = await supabase.auth.signOut();
           if (error) { setSigningOut(false); return; }
