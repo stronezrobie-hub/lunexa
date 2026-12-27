@@ -99,25 +99,25 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     setMessage("Post został usunięty.");
   }
 
-  return <main className="relative min-h-screen overflow-hidden bg-[#050610] text-white selection:bg-cyan-300/30">
+  return <main className="relative min-h-screen overflow-hidden bg-[#080808] text-white selection:bg-white/20">
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
       <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[130px]"/><div className="absolute left-1/2 top-[38rem] h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/[0.08] blur-[120px]"/>
       <div className="absolute -right-32 top-72 h-[30rem] w-[30rem] rounded-full bg-cyan-500/10 blur-[140px]"/>
       <div className="absolute inset-0 opacity-[0.12]" style={{backgroundImage:"radial-gradient(rgba(255,255,255,.28) .7px, transparent .7px)",backgroundSize:"5px 5px"}}/>
     </div>
-    <header className="sticky top-0 z-30 flex h-[4.5rem] items-center justify-between border-b border-white/[0.07] bg-[#080914]/80 px-4 shadow-[0_8px_40px_rgba(0,0,0,.18)] backdrop-blur-2xl sm:px-8">
+    <header className="sticky top-0 z-30 flex h-[4.5rem] items-center justify-between border-b border-white/[0.07] bg-[#080808]/90 px-4 shadow-[0_8px_40px_rgba(0,0,0,.18)] backdrop-blur-2xl sm:px-8">
       <Link href="/home" className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-white"><ArrowLeft size={16}/> Wróć</Link>
-      <Link href="/home" className="bg-gradient-to-r from-cyan-200 via-white to-fuchsia-200 bg-clip-text text-2xl font-black tracking-[-0.09em] text-transparent">lunexa.</Link>
+      <Link href="/home" className="text-2xl font-black tracking-[-0.09em] text-white">lunexa.</Link>
       {isOwner ? <Link href="/settings/appearance" aria-label="Ustawienia" className="rounded-full border border-white/10 bg-white/[0.05] p-2.5 text-zinc-300 backdrop-blur-xl transition hover:border-cyan-200/30 hover:bg-white/10"><Settings size={18}/></Link> : <span className="w-10"/>}
     </header>
 
     <div className="relative z-10 mx-auto max-w-5xl px-3 pb-24 pt-5 sm:px-6 sm:pt-8">
-      <section className="relative isolate overflow-hidden rounded-[2.25rem] border border-white/[0.12] bg-[linear-gradient(145deg,rgba(23,26,48,.94),rgba(10,12,25,.96)_55%,rgba(17,14,34,.96))] shadow-[0_35px_120px_rgba(0,0,0,.58),inset_0_1px_0_rgba(255,255,255,.09)] backdrop-blur-2xl">
-        <div className="relative h-56 overflow-hidden sm:h-80">
-          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_35%,rgba(34,211,238,.24),transparent_35%),radial-gradient(ellipse_at_82%_20%,rgba(168,85,247,.28),transparent_38%),linear-gradient(130deg,#101827,#171329_55%,#101b2c)]"/>}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050610]/5 via-[#080914]/20 to-[#111321]"/>
+      <section className="relative isolate overflow-hidden rounded-3xl border border-white/[0.09] bg-[#111111] shadow-[0_24px_70px_rgba(0,0,0,.35)]">
+        <div className="relative h-44 overflow-hidden bg-[#171717] sm:h-64">
+          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(255,255,255,.10),transparent_42%),linear-gradient(115deg,#242424,#111111_58%,#1b1b1b)]"/>}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/10 to-[#111111]/75"/>
           <div aria-hidden="true" className="absolute inset-0 opacity-30" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)",backgroundSize:"48px 48px",maskImage:"linear-gradient(to bottom,black,transparent)"}}/>
-          <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/20 bg-[#090a18]/45 px-4 py-2 text-[10px] font-semibold tracking-[0.24em] text-white/80 shadow-[0_8px_30px_rgba(0,0,0,.22)] backdrop-blur-2xl"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.9)]"/> YOUR SPACE</div>
+          <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/20 bg-[#090a18]/45 px-4 py-2 text-[10px] font-semibold tracking-[0.24em] text-white/80 shadow-[0_8px_30px_rgba(0,0,0,.22)] backdrop-blur-2xl"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.9)]"/> LUNEXA / PROFIL</div>
           {isOwner && <label className="absolute right-4 top-4 flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-2 text-xs text-white backdrop-blur-xl transition hover:bg-black/55"><Camera size={14}/> Zmień tło<input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"cover")}/></label>}
           <div className="absolute bottom-5 left-5 right-5 hidden items-end justify-between sm:flex">
             <p className="max-w-sm text-xs tracking-wide text-white/55">Twoja przestrzeń. Twoje momenty. Twoi ludzie.</p>
@@ -128,11 +128,11 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
         <div className="relative px-5 pb-8 sm:px-10 sm:pb-10">
           <div className="-mt-16 flex flex-wrap items-end justify-between gap-5 sm:-mt-[4.5rem]">
             <div className="relative isolate">
-              <div aria-hidden="true" className="absolute -inset-3 -z-10 rounded-full bg-gradient-to-br from-cyan-300/35 via-violet-500/30 to-fuchsia-400/35 blur-xl"/>
+              <div aria-hidden="true" className="absolute -inset-3 -z-10 rounded-full bg-white/10 blur-xl"/>
               <div className="absolute -right-1 top-4 h-3 w-3 rounded-full bg-cyan-200 shadow-[0_0_18px_5px_rgba(103,232,249,.55)]"/>
               <div className="absolute -left-2 bottom-7 h-2.5 w-2.5 rounded-full bg-fuchsia-200 shadow-[0_0_15px_4px_rgba(232,121,249,.5)]"/>
-              <div className="rounded-full bg-gradient-to-br from-cyan-200 via-violet-400 to-fuchsia-300 p-[3px] shadow-[0_0_35px_rgba(139,92,246,.3)]">
-                <div className="rounded-full bg-[#111321] p-[4px]"><Avatar src={profile.avatar_url} label={profile.display_name || profile.username}/></div>
+              <div className="rounded-full border-[5px] border-[#111111] bg-[#111111] shadow-[0_8px_30px_rgba(0,0,0,.45)]">
+                <div className="rounded-full bg-[#111111] p-[0px]"><Avatar src={profile.avatar_url} label={profile.display_name || profile.username}/></div>
               </div>
               {isOwner && <label className="absolute bottom-1 right-1 cursor-pointer rounded-full border border-white/20 bg-[#17182a] p-2.5 text-cyan-100 shadow-xl transition hover:bg-violet-600"><Camera size={15}/><input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"avatar")}/></label>}
             </div>
@@ -140,24 +140,24 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
           </div>
 
           <div className="mt-7">
-            <div className="inline-flex max-w-full items-center rounded-[1.15rem] border border-white/25 bg-[linear-gradient(110deg,rgba(103,232,249,.96),rgba(196,181,253,.96)_58%,rgba(244,114,182,.92))] px-5 py-3 text-[#090b18] shadow-[0_12px_42px_rgba(103,232,249,.18),inset_0_1px_0_rgba(255,255,255,.55)] sm:px-6">
-              <h1 className="truncate text-[1.7rem] font-black tracking-[-0.045em] sm:text-4xl">{profile.display_name || profile.username}</h1>
+            <div className="inline-flex max-w-full items-center px-0 py-1 text-white">
+              <h1 className="truncate text-3xl font-bold tracking-[-0.045em] sm:text-4xl">{profile.display_name || profile.username}</h1>
               {profile.is_private && <span className="ml-3 shrink-0 rounded-full border border-black/15 bg-black/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider">Private</span>}
             </div>
-            <p className="mt-3 text-sm font-medium tracking-[0.08em] text-cyan-100/70">@{profile.username}{profile.pronouns ? " · " + profile.pronouns : ""}</p>
+            <p className="mt-3 text-sm text-zinc-500">@{profile.username}{profile.pronouns ? " · " + profile.pronouns : ""}</p>
             {profile.bio && <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-zinc-200/90">{profile.bio}</p>}
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-400">{profile.location && <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-cyan-200"/>{profile.location}</span>}{profile.website && <a href={profile.website.startsWith("http") ? profile.website : "https://" + profile.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-cyan-200 hover:underline"><Link2 size={13}/>{profile.website}</a>}</div>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4">
-            {[{value:posts.length,label:"Posty"},{value:followers,label:"Obserwujący"},{value:following,label:"Obserwowani"}].map((stat)=><div key={stat.label} className="group rounded-[1.35rem] border border-white/[0.11] bg-[linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))] px-2 py-5 text-center shadow-[0_12px_35px_rgba(0,0,0,.18),inset_0_1px_0_rgba(255,255,255,.09)] backdrop-blur-2xl transition duration-300 hover:-translate-y-1 hover:border-cyan-100/25 hover:bg-white/[0.09] sm:px-4 sm:py-6"><p className="text-xl font-bold tracking-tight text-white sm:text-2xl">{stat.value}</p><p className="mt-1 text-[10px] font-medium uppercase tracking-[0.13em] text-zinc-400 sm:text-[11px]">{stat.label}</p></div>)}
+          <div className="mt-8 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/[0.08] bg-white/[0.025] py-4 sm:py-5">
+            {[{value:posts.length,label:"Posty"},{value:followers,label:"Obserwujący"},{value:following,label:"Obserwowani"}].map((stat)=><div key={stat.label} className="group px-2 py-1 text-center transition"><p className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{stat.value}</p><p className="mt-1.5 text-[10px] font-medium text-zinc-500 sm:text-xs">{stat.label}</p></div>)}
           </div>
         </div>
       </section>
 
       {message && <p role="status" className="mt-4 rounded-2xl border border-cyan-200/20 bg-cyan-200/[0.07] px-4 py-3 text-sm text-cyan-100">{message}</p>}
-      <nav className="mt-8 flex justify-center gap-1.5 rounded-[1.4rem] border border-white/[0.1] bg-[#111321]/65 p-2 shadow-[0_15px_45px_rgba(0,0,0,.22),inset_0_1px_0_rgba(255,255,255,.06)] backdrop-blur-2xl">
-        <button onClick={()=>setTab("posts")} className={"flex items-center gap-2 rounded-xl px-5 py-3 text-[11px] font-semibold tracking-[0.12em] transition sm:px-7 " + (tab==="posts" ? "bg-white/[0.11] text-cyan-100 shadow-inner" : "text-zinc-500 hover:text-white")}><Grid3X3 size={15}/> POSTY</button>
+      <nav className="mt-8 flex justify-center gap-2 border-b border-white/[0.09] px-1">
+        <button onClick={()=>setTab("posts")} className={"flex items-center gap-2 rounded-xl px-5 py-3 text-[11px] font-semibold tracking-[0.12em] transition sm:px-7 " + (tab==="posts" ? "border-b-2 border-white text-white" : "text-zinc-500 hover:text-white")}><Grid3X3 size={15}/> POSTY</button>
         {isOwner && <button onClick={()=>setTab("saved")} className={"flex items-center gap-2 rounded-xl px-5 py-3 text-[11px] font-semibold tracking-[0.12em] transition sm:px-7 " + (tab==="saved" ? "bg-white/[0.11] text-cyan-100 shadow-inner" : "text-zinc-500 hover:text-white")}><Bookmark size={15}/> ZAPISANE</button>}
         <button onClick={()=>setTab("about")} className={"flex items-center gap-2 rounded-xl px-5 py-3 text-[11px] font-semibold tracking-[0.12em] transition sm:px-7 " + (tab==="about" ? "bg-white/[0.11] text-cyan-100 shadow-inner" : "text-zinc-500 hover:text-white")}><UserRound size={15}/> O MNIE</button>
       </nav>
