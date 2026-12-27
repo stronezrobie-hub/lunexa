@@ -27,6 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [unread, setUnread] = useState(0);
   const [newMessages, setNewMessages] = useState(0);
+  const [isModerator, setIsModerator] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -38,7 +39,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!alive) return;
-      if (!user) { setProfile(null); setAccount(null); setUnread(0); return; }
+      if (!user) { setProfile(null); setAccount(null); setUnread(0); setIsModerator(false); return; }
+      setIsModerator(user.app_metadata?.role === "moderator");
       const [{ data: accountProfile }, { count }] = await Promise.all([
         supabase.from("profiles").select("username,avatar_url").eq("id", user.id).maybeSingle(),
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
@@ -72,6 +74,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setMenuOpen(false); if (pathname === "/messages") setNewMessages(0); }, [pathname]);
 
+  const navItems = isModerator ? [...items, { label: "Moderacja", href: "/moderation", icon: ShieldCheck }] : items;
   const active = (href: string) => pathname === href || (href !== "/home" && pathname.startsWith(href + "/"));
   const navLink = (item: typeof items[number], mobile = false) => {
     const Icon = item.icon;
@@ -122,7 +125,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <img src="/lunexa-mark.svg" alt="" className="h-10 w-10"/>
           <span className="text-[27px] font-black tracking-[-0.09em]">lunexa.</span>
         </Link>
-        <nav aria-label="Nawigacja główna" className="space-y-1">{items.map(item => navLink(item))}</nav>
+        <nav aria-label="Nawigacja główna" className="space-y-1">{navItems.map(item => navLink(item))}</nav>
         <div className="relative mt-auto">
           {menuOpen && <div className="absolute bottom-full left-0 mb-3">{accountMenu}</div>}
           <button type="button" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-label="Menu konta" className="flex w-full items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 text-left transition hover:bg-white/[0.06]">
