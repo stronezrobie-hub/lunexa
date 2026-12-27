@@ -258,13 +258,26 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
     if(result.error){setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:post.liked,likes_count:post.likes_count}:p));notify("Nie udało się zmienić polubienia.");}
   }
   async function toggleRepost(post:Post){
-    if(post.id.startsWith("demo-")){notify("Nie można repostować przykładowej publikacji.");return;}
     if(!supabase)return;
-    const {data:{user}}=await supabase.auth.getUser();if(!user)return;
-    const {data:existing,error:lookupError}=await supabase.from("reposts").select("id").eq("user_id",user.id).eq("post_id",post.id).maybeSingle();
-    if(lookupError){notify("Nie udało się sprawdzić repostu.");return;}
-    if(existing){const {error}=await supabase.from("reposts").delete().eq("id",existing.id);if(error){notify("Nie udało się cofnąć repostu.");return;}notify("Repost usunięty.");}
-    else{const {error}=await supabase.from("reposts").insert({user_id:user.id,post_id:post.id});if(error){notify("Nie udało się repostować: "+error.message);return;}notify("Post udostępniony na Twoim profilu.");}
+    const {data:{user}}=await supabase.auth.getUser();if(!user){notify("Zaloguj się ponownie.");return;}
+    const isDemo=post.id.startsWith("demo-");
+    const lookup=supabase.from("reposts").select("id").eq("user_id",user.id);
+    const {data:existing,error:lookupError}=isDemo
+      ? await lookup.eq("source_demo_id",post.id).maybeSingle()
+      : await lookup.eq("post_id",post.id).maybeSingle();
+    if(lookupError){notify("Nie udało się sprawdzić repostu: "+lookupError.message);return;}
+    if(existing){
+      const {error}=await supabase.from("reposts").delete().eq("id",existing.id);
+      if(error){notify("Nie udało się cofnąć repostu: "+error.message);return;}
+      notify("Repost usunięty.");
+    } else {
+      const payload=isDemo
+        ? {user_id:user.id,post_id:null,source_demo_id:post.id,source_username:post.username,source_display_name:post.display_name,source_avatar_url:post.avatar_url,source_caption:post.caption,source_media_url:post.media_url,source_media_type:post.media_type}
+        : {user_id:user.id,post_id:post.id};
+      const {error}=await supabase.from("reposts").insert(payload);
+      if(error){notify("Nie udało się repostować: "+error.message);return;}
+      notify("Post udostępniony na Twoim profilu.");
+    }
   }
   async function toggleSave(post:Post){
     if(post.id.startsWith("demo-")){setPosts(current=>current.map(item=>item.id===post.id?{...item,saved:!item.saved}:item));notify(post.saved?"Usunięto z zapisanych.":"Post zapisany.");return;}
