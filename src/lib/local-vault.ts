@@ -51,7 +51,7 @@ export async function saveEncryptedDraft(userId: string, value: string): Promise
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(DRAFT_STORE, "readwrite");
-      tx.objectStore(DRAFT_STORE).put({ userId, iv: iv.buffer, ciphertext, updatedAt: Date.now() } satisfies EncryptedDraft);
+      tx.objectStore(DRAFT_STORE).put({ userId, iv: iv.buffer as ArrayBuffer, ciphertext, updatedAt: Date.now() } satisfies EncryptedDraft);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
