@@ -369,7 +369,62 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
           {post.caption&&<div className="space-y-1 py-3 text-[14px] leading-[1.75] text-[#e8e8e8]">{renderCaption(post.caption)}</div>}
           {post.media_url&&(post.media_type==="video"?<video src={post.media_url} controls className="mt-1 max-h-[560px] w-full rounded-md bg-black"/>:<img src={post.media_url} alt={post.caption||"Zdjęcie w poście"} className="mt-1 aspect-[4/5] max-h-[650px] w-full rounded-md border border-[#262626] object-cover"/> )}
           <div className="flex items-center justify-between pt-3"><div className="flex items-center gap-4"><button onClick={()=>toggleLike(post)} aria-label="Polub" className={"flex items-center gap-1.5 "+(post.liked?"text-[var(--lx-accent)]":"text-zinc-200")}><Heart size={22} fill={post.liked?"currentColor":"none"}/><span className="text-xs">{post.likes_count}</span></button><button onClick={()=>toggleComments(post)} aria-expanded={!!openComments[post.id]} className={"flex items-center gap-1.5 "+(openComments[post.id]?"text-white":"text-zinc-200")}><MessageCircle size={21}/><span className="text-xs">{post.comments_count}</span></button><button onClick={()=>void toggleRepost(post)} aria-label="Repostuj" title="Repostuj" className="text-zinc-200 hover:text-[var(--lx-accent)]"><RefreshCw size={19}/></button><button onClick={()=>{void navigator.clipboard?.writeText(window.location.origin+"/home#post-"+post.id).then(()=>notify("Link do posta skopiowany.")).catch(()=>notify("Nie udało się skopiować linku."));}} aria-label="Udostępnij" className="text-zinc-200 hover:text-[var(--lx-accent)]"><Share2 size={20}/></button></div><button onClick={()=>toggleSave(post)} aria-label="Zapisz post" className={post.saved?"text-white":"text-zinc-200"}><Bookmark size={21} fill={post.saved?"currentColor":"none"}/></button></div>
-          <p className="mt-3 text-xs font-semibold">{post.likes_count} polubień</p><button type="button" onClick={()=>toggleComments(post)} className="mt-1 text-left text-xs text-zinc-500 hover:text-zinc-200">{openComments[post.id]?"Ukryj komentarze":`Zobacz komentarze (${post.comments_count})`}</button>{openComments[post.id]&&<div className="mt-4 space-y-3 border-t border-white/[0.07] pt-4"><div className="space-y-3">{(comments[post.id]??[]).filter(comment=>!comment.parent_comment_id).map(comment=><div key={comment.id}><div className="flex items-start gap-2.5"><Avatar src={comment.avatar_url} name={comment.username} small/><div className="min-w-0 flex-1"><p className="text-xs leading-5"><Link href={"/u/"+comment.username} className="mr-2 font-semibold text-white hover:underline">{comment.username}</Link><span className="whitespace-pre-wrap text-zinc-300">{comment.body}</span></p><div className="mt-1 flex items-center gap-3"><span className="text-[10px] text-zinc-600">{relativeTime(comment.created_at)}</span><button type="button" onClick={()=>setReplyTargets(current=>({...current,[post.id]:comment}))} className="text-[10px] font-semibold text-zinc-400 hover:text-white">Odpowiedz</button><Link href={"/report?comment_id="+comment.id} className="text-[10px] font-semibold text-zinc-500 hover:text-amber-300">Zgłoś</Link></div></div></div><div className="ml-10 mt-2 space-y-2">{(comments[post.id]??[]).filter(reply=>reply.parent_comment_id===comment.id).map(reply=><div key={reply.id} className="flex items-start gap-2"><Avatar src={reply.avatar_url} name={reply.username} small/><p className="min-w-0 text-xs leading-5"><Link href={"/u/"+reply.username} className="mr-2 font-semibold text-white hover:underline">{reply.username}</Link><span className="whitespace-pre-wrap text-zinc-300">{reply.body}</span></p></div>)}</div></div>)}{!(comments[post.id]?.length)&&<p className="text-xs text-zinc-600">{post.id.startsWith("demo-")?"To przykładowa publikacja.":"Jeszcze nikt nie skomentował. Rozpocznij rozmowę."}</p>}</div><div className="flex items-center gap-2"><Avatar src={profile.avatar_url} name={username} small/><div className="min-w-0 flex-1">{replyTargets[post.id]&&<p className="mb-1 text-[10px] text-violet-300">Odpowiedź do @{replyTargets[post.id].username} <button type="button" onClick={()=>setReplyTargets(current=>({...current,[post.id]:undefined as never}))} className="ml-2 text-zinc-500">Anuluj</button></p>}<input value={commentDrafts[post.id]??""} onChange={e=>setCommentDrafts(current=>({...current,[post.id]:e.target.value}))} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void submitComment(post);}}} placeholder="Napisz komentarz…" maxLength={1000} className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2.5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-white/25"/><button type="button" disabled={commentBusy[post.id]||!(commentDrafts[post.id]??"").trim()||post.id.startsWith("demo-")} onClick={()=>void submitComment(post)} className="rounded-full bg-white px-3.5 py-2.5 text-[11px] font-semibold text-black disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500">{commentBusy[post.id]?"...":"Wyślij"}</button></div>{post.id.startsWith("demo-")&&<p className="text-[10px] text-zinc-600">Komentarze w przykładowych postach są wyłączone — opublikuj własny post, aby rozpocząć rozmowę.</p>}</div>}
+          <p className="mt-3 text-xs font-semibold">{post.likes_count} polubień</p>
+          <button type="button" onClick={()=>toggleComments(post)} className="mt-1 text-left text-xs text-zinc-500 hover:text-zinc-200">
+            {openComments[post.id] ? "Ukryj komentarze" : `Zobacz komentarze (${post.comments_count})`}
+          </button>
+          {openComments[post.id] && (
+            <div className="mt-4 space-y-3 border-t border-white/[0.07] pt-4">
+              <div className="space-y-3">
+                {(comments[post.id] ?? []).filter(comment => !comment.parent_comment_id).map(comment => (
+                  <div key={comment.id}>
+                    <div className="flex items-start gap-2.5">
+                      <Avatar src={comment.avatar_url} name={comment.username} small />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs leading-5">
+                          <Link href={"/u/" + comment.username} className="mr-2 font-semibold text-white hover:underline">{comment.username}</Link>
+                          <span className="whitespace-pre-wrap text-zinc-300">{comment.body}</span>
+                        </p>
+                        <div className="mt-1 flex items-center gap-3">
+                          <span className="text-[10px] text-zinc-600">{relativeTime(comment.created_at)}</span>
+                          <button type="button" onClick={() => setReplyTargets(current => ({...current, [post.id]: comment}))} className="text-[10px] font-semibold text-zinc-400 hover:text-white">Odpowiedz</button>
+                          <Link href={"/report?comment_id=" + comment.id} className="text-[10px] font-semibold text-zinc-500 hover:text-amber-300">Zgłoś</Link>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="ml-10 mt-2 space-y-2">
+                      {(comments[post.id] ?? []).filter(reply => reply.parent_comment_id === comment.id).map(reply => (
+                        <div key={reply.id} className="flex items-start gap-2">
+                          <Avatar src={reply.avatar_url} name={reply.username} small />
+                          <p className="min-w-0 text-xs leading-5">
+                            <Link href={"/u/" + reply.username} className="mr-2 font-semibold text-white hover:underline">{reply.username}</Link>
+                            <span className="whitespace-pre-wrap text-zinc-300">{reply.body}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {!(comments[post.id]?.length) && (
+                  <p className="text-xs text-zinc-600">{post.id.startsWith("demo-") ? "To przykładowa publikacja." : "Jeszcze nikt nie skomentował. Rozpocznij rozmowę."}</p>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Avatar src={profile.avatar_url} name={username} small />
+                <div className="min-w-0 flex-1">
+                  {replyTargets[post.id] && (
+                    <p className="mb-1 text-[10px] text-violet-300">
+                      Odpowiedź do @{replyTargets[post.id].username}
+                      <button type="button" onClick={() => setReplyTargets(current => ({...current, [post.id]: undefined as never}))} className="ml-2 text-zinc-500">Anuluj</button>
+                    </p>
+                  )}
+                  <input value={commentDrafts[post.id] ?? ""} onChange={e => setCommentDrafts(current => ({...current, [post.id]: e.target.value}))} onKeyDown={e => {if (e.key === "Enter" && !e.shiftKey) {e.preventDefault(); void submitComment(post);}}} placeholder="Napisz komentarz…" maxLength={1000} className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2.5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-white/25" />
+                  <button type="button" disabled={commentBusy[post.id] || !(commentDrafts[post.id] ?? "").trim() || post.id.startsWith("demo-")} onClick={() => void submitComment(post)} className="rounded-full bg-white px-3.5 py-2.5 text-[11px] font-semibold text-black disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500">{commentBusy[post.id] ? "..." : "Wyślij"}</button>
+                </div>
+                {post.id.startsWith("demo-") && <p className="text-[10px] text-zinc-600">Komentarze w przykładowych postach są wyłączone — opublikuj własny post, aby rozpocząć rozmowę.</p>}
+              </div>
+            </div>
+          )}
         </article>)}
         </div>
       </section>
