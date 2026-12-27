@@ -26,7 +26,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let channel: any = null;
     let alive = true;
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
