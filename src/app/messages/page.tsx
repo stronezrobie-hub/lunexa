@@ -37,6 +37,7 @@ export default function MessagesPage(){
  async function loadMessages(thread:Thread){
   if(!supabase)return;
   setActive(thread);
+  setShowInbox(false);
   const {data,error}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true}).limit(200);
   if(error){setNotice(error.message);return;}
   setMessages(data??[]);
