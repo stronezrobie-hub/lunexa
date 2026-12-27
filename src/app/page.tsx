@@ -123,7 +123,7 @@ export default function Home() {
               {isSignup ? "Utwórz konto" : isForgot ? "Nie pamiętasz hasła?" : isReset ? "Ustaw nowe hasło" : "Zaloguj się"}
             </h1>
             <p className="mt-1.5 text-[13px] leading-5 text-[#858894]">
-              {isSignup ? "Dołącz do swojej społeczności na Lunexie." : isForgot ? "Podaj adres e-mail powiązany z kontem." : isReset ? "Wybierz nowe hasło do swojego konta." : "Wróć do ludzi i treści, które są dla Ciebie ważne."}
+              {isSignup ? "Twoje konto będzie prywatne. Samodzielnie zdecydujesz, co i komu udostępniasz." : isForgot ? "Podaj adres e-mail powiązany z kontem." : isReset ? "Wybierz nowe hasło do swojego konta." : "Wróć do ludzi i treści, które są dla Ciebie ważne."}
             </p>
           </div>
 
