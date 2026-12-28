@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { MapPin, Search, X, LoaderCircle } from "lucide-react";
 
 type Place = {
@@ -51,7 +52,7 @@ export default function PlaceSearch({ onSelect }: { onSelect: (point: { latitude
   }
 
   return (
-    <div className="absolute left-1/2 top-4 z-30 w-[min(390px,calc(100%-112px))] -translate-x-1/2 sm:w-[min(420px,calc(100%-180px))]">
+    <div className="absolute left-4 right-4 top-[72px] z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(420px,calc(100%-180px))] sm:-translate-x-1/2">
       <form onSubmit={search} className="flex h-11 items-center gap-2 rounded-xl border border-white/80 bg-white/95 px-3 text-[#20232c] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl">
         <MapPin size={16} className="shrink-0 text-[#7167e8]" />
         <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Znajdź miejsce lub adres" placeholder="Znajdź miejsce lub adres..." className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#858995]" />
