@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, MapPin } from "lucide-react";
+import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, MapPin, Megaphone } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null };
@@ -16,6 +16,7 @@ const items = [
   { label: "Szukaj", href: "/search", icon: Search },
   { label: "Wiadomości", href: "/messages", icon: MessageCircle },
   { label: "Powiadomienia", href: "/notifications", icon: Bell },
+  { label: "Co nowego?", href: "/whats-new", icon: Megaphone },
   { label: "Ustawienia", href: "/settings", icon: Settings },
   { label: "Profil", href: "/profile", icon: UserRound },
 ];
