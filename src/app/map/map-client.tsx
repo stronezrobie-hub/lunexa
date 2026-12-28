@@ -59,6 +59,7 @@ function getCurrentPosition(): Promise<GeolocationPosition> {
 export default function MapClient({ userId }: { userId: string }) {
   const supabase = useMemo(() => createClient(), []);
   const [center, setCenter] = useState<Coordinate>(INITIAL_CENTER);
+  const [myPosition, setMyPosition] = useState<Coordinate | null>(null);
   const [zoom, setZoom] = useState(6);
   const [viewport, setViewport] = useState({ width: 900, height: 620 });
   const [friends, setFriends] = useState<Friend[]>([]);
@@ -150,6 +151,7 @@ export default function MapClient({ userId }: { userId: string }) {
       setNotice("Nie udało się odświeżyć lokalizacji. Sprawdź połączenie.");
       return;
     }
+    setMyPosition({ latitude, longitude });
     setCenter({ latitude, longitude });
     setZoom((value) => Math.max(value, 14));
     setNotice("");
@@ -213,7 +215,9 @@ export default function MapClient({ userId }: { userId: string }) {
     setBusy(true);
     try {
       const position = await getCurrentPosition();
-      setCenter({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      const positionValue = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+      setMyPosition(positionValue);
+      setCenter(positionValue);
       setZoom(15);
       setNotice("Wyśrodkowano mapę na Twojej pozycji. Nie została ona udostępniona.");
     } catch {
@@ -263,6 +267,8 @@ export default function MapClient({ userId }: { userId: string }) {
     const point = project({ latitude: friend.latitude, longitude: friend.longitude }, zoom);
     return { left: point.x - topLeft.x, top: point.y - topLeft.y };
   };
+
+  const myMarkerPosition = myPosition ? (() => { const point = project(myPosition, zoom); return { left: point.x - topLeft.x, top: point.y - topLeft.y }; })() : null;
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button")) return;
@@ -340,9 +346,9 @@ export default function MapClient({ userId }: { userId: string }) {
                     </button>
                   );
                 })}
-                {sharing && (
-                  <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: viewport.width / 2, top: viewport.height / 2 }}>
-                    <span className="absolute -inset-4 animate-ping rounded-full bg-[#8178ff]/20"/>
+                {myMarkerPosition && myMarkerPosition.left > -30 && myMarkerPosition.top > -30 && myMarkerPosition.left < viewport.width + 30 && myMarkerPosition.top < viewport.height + 30 && (
+                  <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: myMarkerPosition.left, top: myMarkerPosition.top }}>
+                    {sharing && <span className="absolute -inset-4 animate-ping rounded-full bg-[#8178ff]/20"/>}
                     <span className="relative block h-5 w-5 rounded-full border-[4px] border-white bg-[#8178ff] shadow-lg"/>
                   </div>
                 )}
