@@ -105,7 +105,10 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
     if (selectedInvitees.length) {
       const { error: inviteError } = await supabase.from("map_meetup_invites").insert(selectedInvitees.map((invitee_id) => ({ meetup_id: data.id, inviter_id: userId, invitee_id })));
       if (inviteError) setNotice("Spotkanie utworzone, ale nie udało się wysłać wszystkich zaproszeń.");
-      else setNotice("Spotkanie utworzone, a zaproszenia wysłane.");
+      else {
+        const { error: notificationError } = await supabase.from("notifications").insert(selectedInvitees.map((recipient_id) => ({ recipient_id, actor_id: userId, kind: "map_meetup", related_id: data.id })));
+        setNotice(notificationError ? "Zaproszenia wysłane. Nie udało się dodać powiadomień do centrum alertów." : "Spotkanie utworzone, zaproszenia wysłane i powiadomienia dodane.");
+      }
     } else setNotice("Spotkanie utworzone.");
     setTitle(""); setMeetupPlaceName(""); setMeetupPlaceDetail(""); setStartsAt(""); setSelectedInvitees([]);
     await refresh(); setBusy(false);
