@@ -21,7 +21,7 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   useEffect(() => {
-    try { setRecentSearches(JSON.parse(window.localStorage.getItem("lunexa-map-searches") || "[]").slice(0, 5)); } catch { setRecentSearches([]); }
+    try { const stored = JSON.parse(window.localStorage.getItem("lunexa-map-searches") || "[]"); setRecentSearches(Array.isArray(stored) ? stored.filter((item): item is string => typeof item === "string").slice(0, 5) : []); } catch { setRecentSearches([]); }
   }, []);
 
   async function search(event: FormEvent<HTMLFormElement>) {
