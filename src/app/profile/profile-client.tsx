@@ -13,7 +13,7 @@ type Profile = {
   location: string | null; pronouns: string | null; is_private: boolean;
 };
 type ProfilePost = { id: string; caption: string | null; media_url: string | null; media_path: string | null; media_type: string | null; visibility: "public" | "followers" | "close_friends" | "private"; created_at: string; likes_count: number; comments_count: number; is_demo_repost?: boolean; source_username?: string; source_display_name?: string; source_avatar_url?: string | null; repost_id?: string };
-type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?: "cover" | "minimal"; profileShowBio?: boolean; profileShowLinks?: boolean };
+type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?: "cover" | "minimal"; profileShowBio?: boolean; profileShowLinks?: boolean; profileAccent?: string };
 
 export default function ProfileClient({ profile: initialProfile, posts: initialPosts, savedPosts: initialSavedPosts, stories = [], preferences, isOwner, initialFollowers, initialFollowing, initialFollowed, initialFollowRequestPending = false }: {
   profile: Profile; posts: ProfilePost[]; savedPosts: ProfilePost[]; stories?: ProfileStoryItem[]; preferences?: ProfilePreferences | null; isOwner: boolean; initialFollowers: number; initialFollowing: number; initialFollowed: boolean; initialFollowRequestPending?: boolean;
@@ -21,6 +21,8 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const router = useRouter();
   const profileLayout = preferences?.profileLayout ?? "grid";
   const compactHeader = preferences?.profileHeaderStyle === "minimal";
+  const profileAccent = preferences?.profileAccent || "#8b5cf6";
+  const profileStyle = { "--profile-accent": profileAccent } as React.CSSProperties;
   const [profile, setProfile] = useState(initialProfile);
   const [posts, setPosts] = useState(initialPosts);
   const [savedPosts] = useState<ProfilePost[]>(initialSavedPosts);
@@ -141,7 +143,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     }
   }
 
-  return <main className="min-h-screen bg-black text-white selection:bg-white/20">
+  return <main style={profileStyle} className="min-h-screen bg-[#050507] text-white selection:bg-white/20">
     <header className="sticky top-0 z-30 grid h-14 grid-cols-3 items-center border-b border-[#262626] bg-black px-4">
       <Link href="/home" className="inline-flex w-fit items-center gap-2 text-sm text-white hover:text-zinc-300"><ArrowLeft size={17}/> Wróć</Link>
       <Link href="/home" aria-label="Lunexa" className="justify-self-center"><img src="/lunexa-mark.svg" alt="" className="h-9 w-9"/></Link>
@@ -149,9 +151,9 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     </header>
 
     <div className="mx-auto max-w-4xl px-4 pb-20">
-      <section className="border-b border-[#262626] py-7 sm:py-9">
-        <div className={"relative mb-7 overflow-hidden border border-[#262626] bg-[#101014] " + (compactHeader ? "h-20 sm:h-28" : "h-36 sm:h-48")}>
-          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="h-full w-full bg-[radial-gradient(ellipse_at_20%_20%,rgba(226,65,154,.25),transparent_42%),radial-gradient(ellipse_at_80%_80%,rgba(0,185,232,.22),transparent_45%),#101014]"/>}
+      <section className="border-b border-white/[0.08] py-7 sm:py-9">
+        <div className={"relative mb-7 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0d] " + (compactHeader ? "h-20 sm:h-28" : "h-36 sm:h-48")}>
+          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:"radial-gradient(ellipse at 18% 20%, color-mix(in srgb, var(--profile-accent) 28%, transparent), transparent 44%), radial-gradient(ellipse at 82% 78%, color-mix(in srgb, var(--profile-accent) 16%, transparent), transparent 48%), #0a0a0d"}}/>}
           {isOwner && <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-2 bg-gradient-to-t from-black/80 to-transparent p-3">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85"><Camera size={14}/>{profile.cover_url ? "Zmień tło" : "Dodaj zdjęcie w tle"}<input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"cover")}/></label>
             {profile.cover_url && <button type="button" onClick={async()=>{if(!supabase)return;setSaving(true);const {error}=await supabase.from("profiles").update({cover_url:null,updated_at:new Date().toISOString()}).eq("id",profile.id);setSaving(false);if(error){setMessage(error.message);return;}setProfile(current=>({...current,cover_url:null}));setMessage("Zdjęcie w tle usunięte.");}} className="rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85">Usuń tło</button>}
@@ -167,7 +169,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <h1 className="max-w-full truncate text-xl font-normal tracking-tight sm:text-2xl">{profile.username}</h1>
               {profile.is_private && <span className="text-xs text-zinc-400">Prywatne</span>}
-              {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-[#262626] text-white hover:bg-[#363636]" : "bg-[#0095f6] text-white hover:bg-[#1877f2]")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
+              {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-white/10 text-white hover:bg-white/15" : "bg-[var(--profile-accent)] text-white hover:brightness-110")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
               <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>{!isOwner&&<Link href={"/report?user_id="+profile.id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-[#363636]" title="Zgłoś profil"><Flag size={14}/> Zgłoś</Link>}
             </div>
 
