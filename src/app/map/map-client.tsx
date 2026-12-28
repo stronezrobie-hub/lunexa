@@ -135,9 +135,9 @@ export default function MapClient({ userId }: { userId: string }) {
   }, []);
 
   const sendPosition = useCallback(async (position: GeolocationPosition) => {
-    if (!supabase) return;
+    if (!supabase) return false;
     const now = Date.now();
-    if (now - lastSentAt.current < 12000) return;
+    if (now - lastSentAt.current < 12000) return true;
     lastSentAt.current = now;
     const latitude = position.coords.latitude;
     const longitude = position.coords.longitude;
@@ -149,13 +149,14 @@ export default function MapClient({ userId }: { userId: string }) {
     }, { onConflict: "user_id" });
     if (error) {
       setNotice("Nie udało się odświeżyć lokalizacji. Sprawdź połączenie.");
-      return;
+      return false;
     }
     setMyPosition({ latitude, longitude });
     setCenter({ latitude, longitude });
     setZoom((value) => Math.max(value, 14));
     setNotice("");
     void refreshFriends();
+    return true;
   }, [supabase, userId, refreshFriends]);
 
   const startSharing = async () => {
@@ -169,7 +170,8 @@ export default function MapClient({ userId }: { userId: string }) {
     try {
       const position = await getCurrentPosition();
       lastSentAt.current = 0;
-      await sendPosition(position);
+      const saved = await sendPosition(position);
+      if (!saved) throw new Error("Nie udało się zapisać lokalizacji.");
       watchId.current = navigator.geolocation.watchPosition(
         (nextPosition) => void sendPosition(nextPosition),
         () => setNotice("Utracono dostęp do lokalizacji. Sprawdź uprawnienia przeglądarki."),
