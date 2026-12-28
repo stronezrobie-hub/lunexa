@@ -1,0 +1,41 @@
+name: Lunexa E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      LUNEXA_E2E_EMAIL: ${{ secrets.LUNEXA_E2E_EMAIL }}
+      LUNEXA_E2E_PASSWORD: ${{ secrets.LUNEXA_E2E_PASSWORD }}
+      LUNEXA_E2E_TARGET_USERNAME: ${{ secrets.LUNEXA_E2E_TARGET_USERNAME }}
+      LUNEXA_E2E_PRIVATE_USERNAME: ${{ secrets.LUNEXA_E2E_PRIVATE_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate required test secrets
+        shell: bash
+        run: |
+          missing=0
+          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY LUNEXA_E2E_EMAIL LUNEXA_E2E_PASSWORD LUNEXA_E2E_TARGET_USERNAME LUNEXA_E2E_PRIVATE_USERNAME; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: ${name}"
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
