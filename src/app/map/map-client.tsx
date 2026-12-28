@@ -78,6 +78,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [fallbackTiles, setFallbackTiles] = useState<Set<string>>(() => new Set());
   const watchId = useRef<number | null>(null);
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
+  const expiryId = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drag = useRef<{ x: number; y: number; worldX: number; worldY: number } | null>(null);
   const mapRef = useRef<HTMLDivElement | null>(null);
   const lastSentAt = useRef(0);
@@ -170,6 +171,7 @@ export default function MapClient({ userId }: { userId: string }) {
   useEffect(() => () => {
     if (watchId.current !== null) navigator.geolocation?.clearWatch(watchId.current);
     if (heartbeatId.current) clearInterval(heartbeatId.current);
+    if (expiryId.current) clearTimeout(expiryId.current);
   }, []);
 
   const sendPosition = useCallback(async (position: GeolocationPosition, recenter = false) => {
@@ -198,6 +200,20 @@ export default function MapClient({ userId }: { userId: string }) {
     void refreshFriends();
     return true;
   }, [supabase, userId, refreshFriends]);
+
+  const scheduleShareExpiry = (duration: string) => {
+    if (expiryId.current) clearTimeout(expiryId.current);
+    expiryId.current = duration === "0" ? null : setTimeout(() => { void stopSharing(); }, Number(duration) * 60000);
+  };
+
+  const changeShareDuration = async (duration: string) => {
+    setShareDuration(duration);
+    if (!sharing || !supabase) return;
+    const activeUntil = duration === "0" ? null : new Date(Date.now() + Number(duration) * 60000).toISOString();
+    const { error } = await supabase.from("map_privacy_settings").upsert({ user_id: userId, share_enabled: true, visibility: mapVisibility, active_until: activeUntil, updated_at: new Date().toISOString() });
+    if (error) setNotice("Nie udało się zaktualizować limitu udostępniania.");
+    else scheduleShareExpiry(duration);
+  };
 
   const startSharing = async () => {
     if (!supabase || busy) return;
@@ -228,7 +244,8 @@ export default function MapClient({ userId }: { userId: string }) {
         );
       }, 60000);
       setSharing(true);
-      setNotice("Lokalizacja jest udostępniana wzajemnym znajomym.");
+      scheduleShareExpiry(shareDuration);
+      setNotice("Lokalizacja jest udostępniana zgodnie z ustawieniami prywatności.");
     } catch (error) {
       const geoError = error as GeolocationPositionError;
       setNotice(geoError.code === 1
@@ -244,6 +261,7 @@ export default function MapClient({ userId }: { userId: string }) {
     setBusy(true);
     if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
     if (heartbeatId.current) clearInterval(heartbeatId.current);
+    if (expiryId.current) clearTimeout(expiryId.current);
     watchId.current = null;
     heartbeatId.current = null;
     const { error } = await supabase.from("friend_locations").delete().eq("user_id", userId);
@@ -485,7 +503,7 @@ export default function MapClient({ userId }: { userId: string }) {
             </section>
             <section className="rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
               <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-semibold">Czas udostępniania</p><p className="mt-1 text-[11px] text-[#818797]">Automatyczne wyłączenie lokalizacji</p></div><Clock3 size={17} className="text-[#aaa4ff]"/></div>
-              <select value={shareDuration} onChange={(event) => setShareDuration(event.target.value)} className="h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none">
+              <select value={shareDuration} onChange={(event) => void changeShareDuration(event.target.value)} className="h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none">
                 <option value="0">Bez limitu (do ręcznego wyłączenia)</option><option value="60">1 godzina</option><option value="180">3 godziny</option><option value="1440">24 godziny</option>
               </select>
               <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Po upływie wybranego czasu baza przestanie udostępniać Twoją lokalizację.</p>
