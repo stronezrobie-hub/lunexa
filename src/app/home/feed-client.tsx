@@ -57,9 +57,10 @@ export default function HomeFeed({ username, currentUserId, profile, theme, init
   const preferences = theme?.preferences ?? {};
   const rootStyle = {
     "--lx-bg": "#070709",
+    "--profile-accent": theme?.accent_color ?? "#8B83FF",
     "--lx-surface": "#111115",
     "--lx-text": "#F5F5F7",
-    "--lx-accent": theme?.accent_color ?? "#8B83FF",
+    "--lx-accent": theme?.accent_color ?? "var(--profile-accent)",
     "--lx-secondary": theme?.secondary_color ?? "#8B83FF",
     "--lx-post-radius": preferences.cornerRadius === "small" ? "8px" : preferences.cornerRadius === "large" ? "22px" : "14px",
     "--lx-post-bg": preferences.postStyle === "soft" ? (theme?.surface_color ?? "#171717") : "transparent",
