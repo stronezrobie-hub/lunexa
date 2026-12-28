@@ -83,8 +83,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <Link key={item.href} href={item.href} aria-label={item.label} aria-current={selected ? "page" : undefined}
         className={mobile
-          ? "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-medium transition " + (selected ? "bg-white/[0.09] text-white" : "text-zinc-500 hover:text-white")
-          : "relative flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition " + (selected ? "bg-white/[0.09] text-white ring-1 ring-white/[0.08]" : "text-zinc-400 hover:bg-white/[0.05] hover:text-white")}>
+          ? "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-medium transition duration-200 " + (selected ? "bg-gradient-to-b from-[#8b83ff]/[0.18] to-[#8b83ff]/[0.045] text-[#d7d2ff] shadow-[inset_0_0_0_1px_rgba(170,164,255,0.12)]" : "text-zinc-500 hover:bg-white/[0.035] hover:text-white")
+          : "group/nav relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-3 text-[13px] font-medium transition duration-200 " + (selected ? "bg-gradient-to-r from-[#8b83ff]/[0.17] via-[#8b83ff]/[0.07] to-transparent text-white ring-1 ring-[#aaa4ff]/[0.17] shadow-[inset_0_0_24px_rgba(139,131,255,0.035)] before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-[#aaa4ff] before:shadow-[0_0_12px_#aaa4ff]" : "text-zinc-400 hover:bg-white/[0.045] hover:text-white")}>
         <span className="relative"><Icon size={mobile ? 20 : 19} strokeWidth={selected ? 2.2 : 1.8}/>{item.href === "/notifications" && unread > 0 && <span className="absolute -right-2 -top-2 min-w-4 rounded-full bg-violet-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}{item.href === "/messages" && newMessages > 0 && <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-violet-400 ring-2 ring-[#080808]"/>}</span>
         <span className={mobile ? "max-w-full truncate" : "flex-1"}>{mobile && item.href === "/home" ? "Start" : item.label}</span>
         {!mobile && item.href === "/notifications" && unread > 0 && <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200">{unread > 99 ? "99+" : unread}</span>}{!mobile && item.href === "/messages" && newMessages > 0 && <span className="h-2 w-2 rounded-full bg-violet-400"/>}
@@ -120,11 +120,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!profile) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.08] bg-[#080808] px-5 py-7 md:flex">
-        <Link href="/home" className="mb-10 flex items-center gap-3 px-2" aria-label="Lunexa — strona główna">
-          <img src="/lunexa-mark.svg" alt="" className="h-10 w-10"/>
-          <span className="text-[27px] font-black tracking-[-0.09em]">lunexa.</span>
+    <div className="min-h-screen bg-[#07070b] text-white">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.07] bg-[#09090f]/95 px-5 py-7 shadow-[18px_0_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl md:flex">
+        <Link href="/home" className="group mb-10 flex items-center gap-3 px-2" aria-label="Lunexa — strona główna">
+          <img src="/lunexa-mark.svg" alt="" className="h-10 w-10 drop-shadow-[0_0_18px_rgba(151,139,255,0.35)] transition duration-300 group-hover:scale-105"/>
+          <span className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#aaa1ff] bg-clip-text text-[27px] font-black tracking-[-0.09em] text-transparent">lunexa.</span>
         </Link>
         <nav aria-label="Nawigacja główna" className="space-y-1">{navItems.map(item => navLink(item))}</nav>
         <div className="relative mt-auto">
@@ -136,14 +136,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <div className="min-h-screen pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_55%_-20%,rgba(113,99,220,0.09),transparent_52%)] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
       <div className="fixed right-4 top-4 z-[60] md:hidden">
         {menuOpen && <><button aria-label="Zamknij menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[-1] bg-black/50"/><div className="absolute right-0 top-14">{accountMenu}</div></>}
         <button type="button" onClick={() => setMenuOpen(v => !v)} aria-label="Otwórz menu konta" aria-expanded={menuOpen} className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-[#151515] shadow-lg">
           {menuOpen ? <X size={18}/> : <img src={profile.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full object-cover"/>}
         </button>
       </div>
-      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.09] bg-[#080808]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#09090f]/90 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:hidden">
         {[items[0], items[1], items[2], { label: "Utwórz", href: "/home#create", icon: PlusSquare }, items[4], items[5], items[7]].map(item => navLink(item, true))}
       </nav>
     </div>
