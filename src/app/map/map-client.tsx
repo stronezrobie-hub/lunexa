@@ -477,7 +477,7 @@ export default function MapClient({ userId }: { userId: string }) {
             {selectedFriend && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full border border-white/15 object-cover"/>
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedFriend.display_name || selectedFriend.username}</p><p className="mt-0.5 text-[11px] text-[#777b88]">@{selectedFriend.username} · {timeAgo(selectedFriend.updated_at)}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedFriend.display_name || selectedFriend.username}</p><p className="mt-0.5 text-[11px] text-[#777b88]">@{selectedFriend.username} · {timeAgo(selectedFriend.updated_at)}</p><a href={`/u/${selectedFriend.username}`} className="mt-1 inline-flex text-[10px] font-semibold text-[#aaa4ff] hover:text-white">Otwórz profil</a></div>
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
