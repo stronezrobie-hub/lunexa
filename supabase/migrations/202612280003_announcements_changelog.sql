@@ -25,6 +25,9 @@ create index if not exists announcement_reads_user_idx
 alter table public.announcements enable row level security;
 alter table public.announcement_reads enable row level security;
 
+revoke all on table public.announcements from anon, authenticated;
+revoke all on table public.announcement_reads from anon, authenticated;
+
 drop policy if exists "Users can read published announcements" on public.announcements;
 create policy "Users can read published announcements"
   on public.announcements for select to authenticated
