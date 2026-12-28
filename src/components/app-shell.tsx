@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, MapPin, Megaphone } from "lucide-react";
+import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, Megaphone } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null };
@@ -11,14 +11,13 @@ type Account = { email: string | null; created_at: string | null };
 
 const items = [
   { label: "Start", href: "/home", icon: Home },
-  { label: "Mapa", href: "/map", icon: MapPin },
-  { label: "Odkrywaj", href: "/explore", icon: Compass },
   { label: "Szukaj", href: "/search", icon: Search },
+  { label: "Odkrywaj", href: "/explore", icon: Compass },
   { label: "Wiadomości", href: "/messages", icon: MessageCircle },
   { label: "Powiadomienia", href: "/notifications", icon: Bell },
-  { label: "Co nowego?", href: "/whats-new", icon: Megaphone },
-  { label: "Ustawienia", href: "/settings", icon: Settings },
+  { label: "Utwórz", href: "/home#create", icon: PlusSquare },
   { label: "Profil", href: "/profile", icon: UserRound },
+  { label: "Ustawienia", href: "/settings", icon: Settings },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -110,25 +109,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><ShieldCheck size={17}/> Ustawienia i prywatność</Link>
         <Link href="/whats-new" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Megaphone size={17}/> Co nowego?{unreadUpdates > 0 && <span className="ml-auto h-2 w-2 rounded-full bg-sky-400"/>}</Link>
       </div>
-      <div className="border-t border-white/[0.08] pt-2">
-        <button type="button" disabled={signingOut} onClick={async () => {
-          if (signingOut || !supabase) return;
-          setSigningOut(true);
-          const { error } = await supabase.auth.signOut();
-          if (error) { setSigningOut(false); return; }
-          setMenuOpen(false);
-          router.replace("/");
-          router.refresh();
-        }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"><LogOut size={17}/>{signingOut ? "Wylogowywanie..." : "Wyloguj się"}</button>
-      </div>
     </div>
   );
 
   if (!profile) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.07] bg-[#09090f]/95 px-5 py-7 shadow-[18px_0_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl md:flex">
+    <div className="min-h-screen bg-[#070709] text-[#F5F5F7]">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.08] bg-[#070709] px-5 py-7 md:flex">
         <Link href="/home" className="group mb-10 flex items-center gap-3 px-2" aria-label="Lunexa — strona główna">
           <img src="/lunexa-mark.svg" alt="" className="h-10 w-10 drop-shadow-[0_0_18px_rgba(151,139,255,0.35)] transition duration-300 group-hover:scale-105"/>
           <span className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#aaa1ff] bg-clip-text text-[27px] font-black tracking-[-0.09em] text-transparent">lunexa.</span>
@@ -141,17 +129,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">@{profile.username}</span><span className="mt-0.5 block text-[10px] text-zinc-500">Twoje konto</span></span>
             <ChevronDown size={16} className={"text-zinc-500 transition " + (menuOpen ? "rotate-180" : "")}/>
           </button>
+          <button type="button" disabled={signingOut} onClick={async () => {
+            if (signingOut || !supabase) return;
+            setSigningOut(true);
+            const { error } = await supabase.auth.signOut();
+            if (error) { setSigningOut(false); return; }
+            router.replace("/");
+            router.refresh();
+          }} className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-red-300 disabled:opacity-50"><LogOut size={15}/>{signingOut ? "Wylogowywanie..." : "Wyloguj się"}</button>
         </div>
       </aside>
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_55%_-20%,rgba(113,99,220,0.09),transparent_52%)] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
+      <div className="min-h-screen bg-[#070709] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
       <div className="fixed right-4 top-4 z-[60] md:hidden">
         {menuOpen && <><button aria-label="Zamknij menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[-1] bg-black/50"/><div className="absolute right-0 top-14">{accountMenu}</div></>}
         <button type="button" onClick={() => setMenuOpen(v => !v)} aria-label="Otwórz menu konta" aria-expanded={menuOpen} className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-[#151515] shadow-lg">
           {menuOpen ? <X size={18}/> : <img src={profile.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full object-cover"/>}
         </button>
       </div>
-      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#09090f]/90 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:hidden">
-        {[items[0], items[1], items[2], { label: "Utwórz", href: "/home#create", icon: PlusSquare }, items[4], items[5], items[7]].map(item => navLink(item, true))}
+      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#070709]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+        {[items[0], items[1], items[2], items[5], items[3], items[4]].map(item => navLink(item, true))}
       </nav>
     </div>
   );

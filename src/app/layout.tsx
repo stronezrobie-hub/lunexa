@@ -4,8 +4,8 @@ import AppShell from "@/components/app-shell";
 import ServiceWorkerRegister from "@/components/service-worker-register";
 
 export const metadata: Metadata = {
-  title: "Lunexa — Your world. Your colors. Your people.",
-  description: "Lunexa is your space to share moments, find your people, and make the experience your own.",
+  title: "Lunexa — Twoja przestrzeń, Twoi ludzie.",
+  description: "Dziel się chwilami, poznawaj ludzi i twórz własną przestrzeń na Lunexie.",
   manifest: "/manifest.json",
 };
 
