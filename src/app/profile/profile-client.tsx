@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X, Flag } from "lucide-react";
@@ -22,7 +22,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const profileLayout = preferences?.profileLayout ?? "grid";
   const compactHeader = preferences?.profileHeaderStyle === "minimal";
   const profileAccent = preferences?.profileAccent || "#8b5cf6";
-  const profileStyle = { "--profile-accent": profileAccent } as React.CSSProperties;
+  const profileStyle = { "--profile-accent": profileAccent } as CSSProperties;
   const [profile, setProfile] = useState(initialProfile);
   const [posts, setPosts] = useState(initialPosts);
   const [savedPosts] = useState<ProfilePost[]>(initialSavedPosts);
