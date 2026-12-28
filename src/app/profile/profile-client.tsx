@@ -13,7 +13,7 @@ type Profile = {
   location: string | null; pronouns: string | null; is_private: boolean;
 };
 type ProfilePost = { id: string; caption: string | null; media_url: string | null; media_path: string | null; media_type: string | null; visibility: "public" | "followers" | "close_friends" | "private"; created_at: string; likes_count: number; comments_count: number; is_demo_repost?: boolean; source_username?: string; source_display_name?: string; source_avatar_url?: string | null; repost_id?: string };
-type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?: "cover" | "minimal"; profileShowBio?: boolean; profileShowLinks?: boolean; profileAccent?: string };
+type ProfilePreferences = { profileLayout?: "grid" | "list"; profileHeaderStyle?: "cover" | "minimal"; profileShowBio?: boolean; profileShowLinks?: boolean; profileAccent?: string; bannerPositionY?: number; bannerStyle?: "natural" | "dim" | "blur" | "vignette"; profileBackground?: "aurora" | "midnight-grid" | "obsidian-flow" | "soft-mesh" | "minimal" | "photo"; nameStyle?: "clean" | "cloud" | "gradient" | "glow" | "outlined" | "retro-tag"; nameFont?: "sans" | "mono" | "serif" };
 
 export default function ProfileClient({ profile: initialProfile, posts: initialPosts, savedPosts: initialSavedPosts, stories = [], preferences, isOwner, initialFollowers, initialFollowing, initialFollowed, initialFollowRequestPending = false }: {
   profile: Profile; posts: ProfilePost[]; savedPosts: ProfilePost[]; stories?: ProfileStoryItem[]; preferences?: ProfilePreferences | null; isOwner: boolean; initialFollowers: number; initialFollowing: number; initialFollowed: boolean; initialFollowRequestPending?: boolean;
@@ -22,6 +22,13 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const profileLayout = preferences?.profileLayout ?? "grid";
   const compactHeader = preferences?.profileHeaderStyle === "minimal";
   const profileAccent = preferences?.profileAccent || "#8b5cf6";
+  const [appearance, setAppearance] = useState<ProfilePreferences>(preferences ?? {});
+  const bannerPositionY = Math.min(100, Math.max(0, Number(appearance.bannerPositionY ?? 50)));
+  const nameStyle = appearance.nameStyle ?? "clean";
+  const nameFont = appearance.nameFont ?? "sans";
+  const profileBackground = appearance.profileBackground ?? "aurora";
+  const nameClass = nameStyle === "cloud" ? "rounded-full border border-white/20 bg-black/45 px-3 py-1.5 shadow-lg backdrop-blur-md" : nameStyle === "gradient" ? "bg-gradient-to-r from-white via-white to-[var(--profile-accent)] bg-clip-text text-transparent" : nameStyle === "glow" ? "drop-shadow-[0_0_12px_var(--profile-accent)]" : nameStyle === "outlined" ? "rounded-2xl border border-[var(--profile-accent)]/70 bg-black/45 px-3 py-1.5 shadow-lg backdrop-blur-md" : nameStyle === "retro-tag" ? "rounded-md border border-white/25 bg-black/60 px-2.5 py-1 font-bold tracking-wide shadow-md" : "text-white";
+  const nameFontClass = nameFont === "mono" ? "font-mono tracking-tight" : nameFont === "serif" ? "font-serif tracking-normal" : "font-sans tracking-tight";
   const profileStyle = { "--profile-accent": profileAccent } as CSSProperties;
   const [profile, setProfile] = useState(initialProfile);
   const [posts, setPosts] = useState(initialPosts);
@@ -40,6 +47,19 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     location: profile.location ?? "", pronouns: profile.pronouns ?? "", is_private: profile.is_private,
   });
   const supabase = createClient();
+
+  async function saveAppearance() {
+    if (!supabase) return;
+    setSaving(true); setMessage("");
+    const { data: currentTheme, error: readError } = await supabase.from("user_themes").select("preferences").eq("user_id", profile.id).maybeSingle();
+    if (readError) { setSaving(false); setMessage("Nie udało się odczytać ustawień wyglądu: " + readError.message); return; }
+    const nextPreferences = { ...(currentTheme?.preferences ?? {}), ...appearance };
+    const { error } = await supabase.from("user_themes").upsert({ user_id: profile.id, preferences: nextPreferences }, { onConflict: "user_id" });
+    setSaving(false);
+    if (error) { setMessage("Nie udało się zapisać wyglądu: " + error.message); return; }
+    setMessage("Wygląd profilu został zapisany.");
+    router.refresh();
+  }
 
   async function saveProfile() {
     if (!supabase) return;
@@ -143,7 +163,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
     }
   }
 
-  return <main style={profileStyle} className="min-h-screen bg-[#050507] text-white selection:bg-white/20">
+  return <main style={profileStyle} className="min-h-screen bg-[#050507] text-white selection:bg-white/20"><style>{`@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }}`}</style>
     <header className="sticky top-0 z-30 grid h-14 grid-cols-3 items-center border-b border-[#262626] bg-black px-4">
       <Link href="/home" className="inline-flex w-fit items-center gap-2 text-sm text-white hover:text-zinc-300"><ArrowLeft size={17}/> Wróć</Link>
       <Link href="/home" aria-label="Lunexa" className="justify-self-center"><img src="/lunexa-mark.svg" alt="" className="h-9 w-9"/></Link>
@@ -152,8 +172,11 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
 
     <div className="mx-auto max-w-4xl px-4 pb-20">
       <section className="border-b border-white/[0.08] py-7 sm:py-9">
-        <div className={"relative mb-7 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0d] " + (compactHeader ? "h-20 sm:h-28" : "h-36 sm:h-48")}>
-          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:"radial-gradient(ellipse at 18% 20%, color-mix(in srgb, var(--profile-accent) 28%, transparent), transparent 44%), radial-gradient(ellipse at 82% 78%, color-mix(in srgb, var(--profile-accent) 16%, transparent), transparent 48%), #0a0a0d"}}/>}
+        <div className="relative mb-7 h-48 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0d] sm:h-64 md:h-72">
+          {profile.cover_url ? <img src={profile.cover_url} alt="Zdjęcie w tle profilu" style={{ objectPosition: "50% " + bannerPositionY + "%", filter: appearance.bannerStyle === "dim" ? "brightness(.68)" : appearance.bannerStyle === "blur" ? "blur(2px) brightness(.82)" : appearance.bannerStyle === "vignette" ? "brightness(.82) contrast(1.05)" : "none" }} className="h-full w-full scale-[1.01] object-cover"/> : <div className={"h-full w-full " + (profileBackground === "midnight-grid" ? "bg-[linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] bg-[size:34px_34px]" : profileBackground === "obsidian-flow" ? "bg-[radial-gradient(ellipse_at_20%_20%,rgba(139,92,246,.24),transparent_45%),radial-gradient(ellipse_at_80%_70%,rgba(56,189,248,.12),transparent_48%),#08080c]" : profileBackground === "soft-mesh" ? "bg-[radial-gradient(at_15%_25%,rgba(139,92,246,.28),transparent_50%),radial-gradient(at_80%_20%,rgba(56,189,248,.16),transparent_45%),radial-gradient(at_60%_90%,rgba(236,72,153,.12),transparent 50%),#08080c]" : profileBackground === "minimal" ? "bg-[#09090b]" : "bg-[radial-gradient(ellipse_at_20%_20%,rgba(139,92,246,.32),transparent_45%),radial-gradient(ellipse_at_80%_75%,rgba(34,211,238,.18),transparent 48%),#08080c]"})} />}
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_20%,rgba(10,10,13,0.65)_70%,#050507_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,.5),transparent_65%)]" />
+          {appearance.bannerStyle === "vignette" && <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_90px_25px_rgba(0,0,0,.55)]" />}
           {isOwner && <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-2 bg-gradient-to-t from-black/80 to-transparent p-3">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85"><Camera size={14}/>{profile.cover_url ? "Zmień tło" : "Dodaj zdjęcie w tle"}<input type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && uploadImage(e.target.files[0],"cover")}/></label>
             {profile.cover_url && <button type="button" onClick={async()=>{if(!supabase)return;setSaving(true);const {error}=await supabase.from("profiles").update({cover_url:null,updated_at:new Date().toISOString()}).eq("id",profile.id);setSaving(false);if(error){setMessage(error.message);return;}setProfile(current=>({...current,cover_url:null}));setMessage("Zdjęcie w tle usunięte.");}} className="rounded-lg border border-white/20 bg-black/65 px-3 py-2 text-xs font-semibold text-white hover:bg-black/85">Usuń tło</button>}
@@ -167,7 +190,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
 
           <div className="min-w-0 flex-1 pt-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className="max-w-full truncate text-xl font-normal tracking-tight sm:text-2xl">{profile.username}</h1>
+              <h1 className={"max-w-full truncate text-xl sm:text-2xl " + nameClass + " " + nameFontClass}>{profile.username}</h1>
               {profile.is_private && <span className="text-xs text-zinc-400">Prywatne</span>}
               {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-white/10 text-white hover:bg-white/15" : "bg-[var(--profile-accent)] text-white hover:brightness-110")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
               <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>{!isOwner&&<Link href={"/report?user_id="+profile.id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-[#363636]" title="Zgłoś profil"><Flag size={14}/> Zgłoś</Link>}
@@ -206,6 +229,17 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
       {[["username","Nazwa użytkownika"],["display_name","Nazwa wyświetlana"],["pronouns","Zaimki"],["location","Lokalizacja"],["website","Strona internetowa"]].map(([key,label])=><label key={key} className="block text-sm"><span className="mb-2 block text-zinc-400">{label}</span><input value={String(form[key as keyof typeof form] ?? "")} onChange={(e)=>setForm({...form,[key]:e.target.value})} maxLength={key==="username"?24:200} className="w-full border border-[#363636] bg-black px-4 py-3 text-white outline-none focus:border-zinc-400"/></label>)}
       <label className="block text-sm"><span className="mb-2 block text-zinc-400">Bio (maks. 160 znaków)</span><textarea value={form.bio} onChange={(e)=>setForm({...form,bio:e.target.value})} maxLength={160} rows={4} className="w-full resize-y border border-[#363636] bg-black px-4 py-3 text-white outline-none focus:border-zinc-400"/></label>
       <label className="flex items-center justify-between gap-4 border border-[#363636] bg-black px-4 py-3 text-sm"><span><b className="block">Konto prywatne</b><span className="mt-1 block text-xs text-zinc-500">Tylko obserwujący zobaczą publikacje tego konta.</span></span><input type="checkbox" checked={form.is_private} onChange={(e)=>setForm({...form,is_private:e.target.checked})} className="h-4 w-4 accent-white"/></label>
-    </div><div className="mt-6 flex justify-end gap-2"><button onClick={()=>setEditing(false)} className="border border-[#363636] px-4 py-2.5 text-sm">Anuluj</button><button disabled={saving} onClick={saveProfile} className="bg-white px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-50">{saving?"Zapisywanie...":"Zapisz profil"}</button></div></section></div>}
+    </div>
+      <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+        <div className="mb-4"><h3 className="text-sm font-semibold">Wygląd profilu</h3><p className="mt-1 text-xs text-zinc-500">Dostosuj tło, kadr i sposób wyświetlania nazwy.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm"><span className="mb-2 block text-zinc-400">Pozycja kadru zdjęcia w tle · {bannerPositionY}%</span><input type="range" min="0" max="100" value={bannerPositionY} onChange={e=>setAppearance(current=>({...current,bannerPositionY:Number(e.target.value)}))} className="w-full accent-[var(--profile-accent)]"/></label>
+          <label className="block text-sm"><span className="mb-2 block text-zinc-400">Wykończenie zdjęcia</span><select value={appearance.bannerStyle ?? "natural"} onChange={e=>setAppearance(current=>({...current,bannerStyle:e.target.value as ProfilePreferences["bannerStyle"]}))} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white"><option value="natural">Naturalne</option><option value="dim">Lekkie przyciemnienie</option><option value="blur">Subtelny blur</option><option value="vignette">Winieta</option></select></label>
+          <label className="block text-sm"><span className="mb-2 block text-zinc-400">Tło profilu</span><select value={profileBackground} onChange={e=>setAppearance(current=>({...current,profileBackground:e.target.value as ProfilePreferences["profileBackground"]}))} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white"><option value="aurora">Aurora</option><option value="midnight-grid">Siatka północy</option><option value="obsidian-flow">Obsydianowy przepływ</option><option value="soft-mesh">Miękka siatka</option><option value="minimal">Minimalne</option><option value="photo">Własne zdjęcie</option></select></label>
+          <label className="block text-sm"><span className="mb-2 block text-zinc-400">Styl nazwy użytkownika</span><select value={nameStyle} onChange={e=>setAppearance(current=>({...current,nameStyle:e.target.value as ProfilePreferences["nameStyle"]}))} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white"><option value="clean">Klasyczna biel</option><option value="cloud">Szklana chmurka</option><option value="gradient">Subtelny gradient</option><option value="glow">Delikatna poświata</option><option value="outlined">Chmurka z obwódką</option><option value="retro-tag">Etykieta</option></select></label>
+          <label className="block text-sm sm:col-span-2"><span className="mb-2 block text-zinc-400">Krój nazwy</span><select value={nameFont} onChange={e=>setAppearance(current=>({...current,nameFont:e.target.value as ProfilePreferences["nameFont"]}))} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white sm:max-w-sm"><option value="sans">Nowoczesny (bezszeryfowy)</option><option value="mono">Techniczny (monospace)</option><option value="serif">Redakcyjny (szeryfowy)</option></select></label>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4"><span className="text-xs text-zinc-500">Podgląd zmian jest widoczny od razu.</span><button type="button" onClick={saveAppearance} disabled={saving} className="rounded-xl bg-[var(--profile-accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50">{saving ? "Zapisywanie…" : "Zapisz wygląd"}</button></div>
+      </div><div className="mt-6 flex justify-end gap-2"><button onClick={()=>setEditing(false)} className="border border-[#363636] px-4 py-2.5 text-sm">Anuluj</button><button disabled={saving} onClick={saveProfile} className="bg-white px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-50">{saving?"Zapisywanie...":"Zapisz profil"}</button></div></section></div>}
   </main>;
 }
