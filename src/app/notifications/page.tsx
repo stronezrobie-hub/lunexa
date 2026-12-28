@@ -11,6 +11,7 @@ type NotificationRow = {
   actor_id: string | null;
   kind: string;
   post_id: string | null;
+  related_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor: { username: string; display_name: string | null; avatar_url: string | null } | null;
@@ -23,7 +24,8 @@ const copy: Record<string, { label: string; icon: typeof Heart }> = {
   follow_request: { label: "wysłał(a) Ci prośbę o obserwowanie", icon: UserPlus },
   message: { label: "wysłał(a) Ci wiadomość", icon: Send },
   story_reply: { label: "odpowiedział(a) na Twoją relację", icon: MessageCircle },
-  story_reaction: { label: "zareagował(a) na Twoją relację", icon: Heart },\n  map_meetup: { label: "zaprasza Cię na spotkanie na mapie", icon: CalendarDays },
+  story_reaction: { label: "zareagował(a) na Twoją relację", icon: Heart },
+  map_meetup: { label: "zaprasza Cię na spotkanie na mapie", icon: CalendarDays },
 };
 
 function timeAgo(value: string) {
@@ -94,7 +96,8 @@ export default function NotificationsPage() {
   }
 
   function destination(item: NotificationRow) {
-    if (item.kind === "message") return "/messages";\n    if (item.kind === "map_meetup") return "/map";
+    if (item.kind === "message") return "/messages";
+    if (item.kind === "map_meetup") return "/map";
     if (item.kind === "story_reply") return "/stories/replies";
     if (item.kind === "story_reaction") return "/home";
     if (item.kind === "follow_request") return "/settings/follow-requests";
