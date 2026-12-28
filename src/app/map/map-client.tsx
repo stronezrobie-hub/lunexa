@@ -16,7 +16,7 @@ type Friend = {
 };
 
 type Coordinate = { latitude: number; longitude: number };
-type Tile = { key: string; url: string; left: number; top: number };
+type Tile = { key: string; url: string; fallbackUrl: string; left: number; top: number };
 
 const TILE_SIZE = 256;
 const INITIAL_CENTER = { latitude: 52, longitude: 19 };
@@ -72,6 +72,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [showOnlyOnline, setShowOnlyOnline] = useState(false);
   const [friendQuery, setFriendQuery] = useState("");
   const [mapExpanded, setMapExpanded] = useState(false);
+  const [fallbackTiles, setFallbackTiles] = useState<Set<string>>(() => new Set());
   const watchId = useRef<number | null>(null);
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
   const drag = useRef<{ x: number; y: number; worldX: number; worldY: number } | null>(null);
@@ -269,6 +270,7 @@ export default function MapClient({ userId }: { userId: string }) {
         result.push({
           key: `${zoom}-${wrappedX}-${y}`,
           url: `https://basemaps.cartocdn.com/dark_all/${zoom}/${wrappedX}/${y}.png`,
+          fallbackUrl: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
           left: x * TILE_SIZE - topLeft.x,
           top: y * TILE_SIZE - topLeft.y,
         });
@@ -384,7 +386,7 @@ export default function MapClient({ userId }: { userId: string }) {
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
               <div className="absolute inset-0 overflow-hidden bg-[#10131d]">
-                {tiles.map((tile) => <img key={tile.key} src={tile.url} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
+                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
                   if (!point || point.left < -80 || point.top < -90 || point.left > viewport.width + 80 || point.top > viewport.height + 80) return null;
