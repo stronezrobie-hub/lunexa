@@ -12,7 +12,7 @@ type Place = {
   longitude: number;
 };
 
-export default function PlaceSearch({ onSelect }: { onSelect: (point: { latitude: number; longitude: number }) => void }) {
+export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude: number; longitude: number; name: string; detail: string }) => void }) {
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,7 +79,7 @@ export default function PlaceSearch({ onSelect }: { onSelect: (point: { latitude
       {(places.length > 0 || error) && (
         <div className="mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/[0.97] text-white shadow-[0_20px_55px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
           {places.map((place) => (
-            <button key={place.id} type="button" onClick={() => { onSelect({ latitude: place.latitude, longitude: place.longitude }); setQuery(place.name); setPlaces([]); setError(""); }} className="flex w-full items-start gap-3 border-b border-white/[0.07] px-4 py-3.5 text-left last:border-0 hover:bg-white/[0.06]">
+            <button key={place.id} type="button" onClick={() => { onSelect({ latitude: place.latitude, longitude: place.longitude, name: place.name, detail: place.detail }); setQuery(place.name); setPlaces([]); setError(""); }} className="flex w-full items-start gap-3 border-b border-white/[0.07] px-4 py-3.5 text-left last:border-0 hover:bg-white/[0.06]">
               <MapPin size={15} className="mt-0.5 shrink-0 text-[#aaa2ff]"/>
               <span className="min-w-0"><span className="block truncate text-xs font-semibold">{place.name}</span><span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-[#9299aa]">{place.detail}</span></span>
             </button>
