@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import PlaceSearch from "./place-search";
 
 type Friend = {
   id: string;
@@ -358,6 +359,8 @@ export default function MapClient({ userId }: { userId: string }) {
                 )}
               </div>
             </div>
+
+            <PlaceSearch onSelect={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
             <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/75 bg-white/90 px-4 py-3 text-[#242633] shadow-[0_12px_35px_rgba(24,30,40,0.18)] backdrop-blur-xl">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#eeeaff] to-[#e1ddff] text-[#7167e8] shadow-inner"><Users size={17}/></span>
