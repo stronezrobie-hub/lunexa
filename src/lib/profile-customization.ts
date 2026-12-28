@@ -30,7 +30,7 @@ export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
     saved: true,
     about: true,
     links: true,
-    badges: true,
+    badges: false,
     music: false,
   },
   music: { url: "", title: "", artist: "" },
