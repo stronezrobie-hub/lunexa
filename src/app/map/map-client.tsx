@@ -1,0 +1,399 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+type Friend = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  updated_at: string | null;
+};
+
+type Coordinate = { latitude: number; longitude: number };
+type Tile = { key: string; url: string; left: number; top: number };
+
+const TILE_SIZE = 256;
+const INITIAL_CENTER = { latitude: 52, longitude: 19 };
+
+function project({ latitude, longitude }: Coordinate, zoom: number) {
+  const scale = TILE_SIZE * 2 ** zoom;
+  const lat = Math.max(-85.0511, Math.min(85.0511, latitude));
+  const sin = Math.sin((lat * Math.PI) / 180);
+  return {
+    x: ((longitude + 180) / 360) * scale,
+    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale,
+  };
+}
+
+function unproject(x: number, y: number, zoom: number): Coordinate {
+  const scale = TILE_SIZE * 2 ** zoom;
+  const longitude = (x / scale) * 360 - 180;
+  const n = Math.PI - (2 * Math.PI * y) / scale;
+  const latitude = (180 / Math.PI) * Math.atan(Math.sinh(n));
+  return { latitude, longitude };
+}
+
+function timeAgo(value: string | null) {
+  if (!value) return "Brak aktualnej lokalizacji";
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+  if (minutes < 1) return "Teraz";
+  if (minutes === 1) return "Minutę temu";
+  return `${minutes} min temu`;
+}
+
+function getCurrentPosition(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: true,
+      maximumAge: 15000,
+      timeout: 20000,
+    });
+  });
+}
+
+export default function MapClient({ userId }: { userId: string }) {
+  const supabase = useMemo(() => createClient(), []);
+  const [center, setCenter] = useState<Coordinate>(INITIAL_CENTER);
+  const [zoom, setZoom] = useState(6);
+  const [viewport, setViewport] = useState({ width: 900, height: 620 });
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [loadingFriends, setLoadingFriends] = useState(true);
+  const [showOnlyOnline, setShowOnlyOnline] = useState(false);
+  const watchId = useRef<number | null>(null);
+  const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
+  const drag = useRef<{ x: number; y: number; worldX: number; worldY: number } | null>(null);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const lastSentAt = useRef(0);
+
+  const refreshFriends = useCallback(async () => {
+    if (!supabase) return;
+    const [{ data: following }, { data: followers }] = await Promise.all([
+      supabase.from("follows").select("following_id").eq("follower_id", userId),
+      supabase.from("follows").select("follower_id").eq("following_id", userId),
+    ]);
+    const followerIds = new Set((followers ?? []).map((row: any) => row.follower_id));
+    const mutualIds = [...new Set((following ?? []).map((row: any) => row.following_id))]
+      .filter((id) => followerIds.has(id) && id !== userId);
+
+    if (mutualIds.length === 0) {
+      setFriends([]);
+      setLoadingFriends(false);
+      return;
+    }
+
+    const [{ data: profiles }, { data: locations }] = await Promise.all([
+      supabase.from("profiles").select("id,username,display_name,avatar_url").in("id", mutualIds),
+      supabase.from("friend_locations").select("user_id,latitude,longitude,updated_at").in("user_id", mutualIds),
+    ]);
+    const locationByUser = new Map((locations ?? []).map((location: any) => [location.user_id, location]));
+    const nextFriends = (profiles ?? []).map((profile: any) => {
+      const location = locationByUser.get(profile.id) as any;
+      return {
+        id: profile.id,
+        username: profile.username,
+        display_name: profile.display_name,
+        avatar_url: profile.avatar_url,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
+        updated_at: location?.updated_at ?? null,
+      };
+    });
+    setFriends(nextFriends);
+    setLoadingFriends(false);
+  }, [supabase, userId]);
+
+  useEffect(() => {
+    const node = mapRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setViewport({ width: Math.max(320, rect.width), height: Math.max(420, rect.height) });
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    void refreshFriends();
+    const interval = setInterval(() => void refreshFriends(), 25000);
+    return () => clearInterval(interval);
+  }, [refreshFriends]);
+
+  useEffect(() => () => {
+    if (watchId.current !== null) navigator.geolocation?.clearWatch(watchId.current);
+    if (heartbeatId.current) clearInterval(heartbeatId.current);
+  }, []);
+
+  const sendPosition = useCallback(async (position: GeolocationPosition) => {
+    if (!supabase) return;
+    const now = Date.now();
+    if (now - lastSentAt.current < 12000) return;
+    lastSentAt.current = now;
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+    const { error } = await supabase.from("friend_locations").upsert({
+      user_id: userId,
+      latitude,
+      longitude,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (error) {
+      setNotice("Nie udało się odświeżyć lokalizacji. Sprawdź połączenie.");
+      return;
+    }
+    setCenter({ latitude, longitude });
+    setZoom((value) => Math.max(value, 14));
+    setNotice("");
+    void refreshFriends();
+  }, [supabase, userId, refreshFriends]);
+
+  const startSharing = async () => {
+    if (!supabase || busy) return;
+    if (!("geolocation" in navigator)) {
+      setNotice("Ta przeglądarka nie obsługuje lokalizacji.");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      const position = await getCurrentPosition();
+      lastSentAt.current = 0;
+      await sendPosition(position);
+      watchId.current = navigator.geolocation.watchPosition(
+        (nextPosition) => void sendPosition(nextPosition),
+        () => setNotice("Utracono dostęp do lokalizacji. Sprawdź uprawnienia przeglądarki."),
+        { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 },
+      );
+      heartbeatId.current = setInterval(() => {
+        navigator.geolocation.getCurrentPosition(
+          (nextPosition) => void sendPosition(nextPosition),
+          () => setNotice("Nie udało się odświeżyć lokalizacji."),
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
+        );
+      }, 60000);
+      setSharing(true);
+      setNotice("Lokalizacja jest udostępniana wzajemnym znajomym.");
+    } catch (error) {
+      const geoError = error as GeolocationPositionError;
+      setNotice(geoError.code === 1
+        ? "Nie przyznano dostępu do lokalizacji. Zmień uprawnienia w przeglądarce."
+        : "Nie udało się pobrać lokalizacji. Spróbuj ponownie.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const stopSharing = async () => {
+    if (!supabase || busy) return;
+    setBusy(true);
+    if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+    if (heartbeatId.current) clearInterval(heartbeatId.current);
+    watchId.current = null;
+    heartbeatId.current = null;
+    const { error } = await supabase.from("friend_locations").delete().eq("user_id", userId);
+    setSharing(false);
+    setBusy(false);
+    setNotice(error ? "Udostępnianie zatrzymane w tej karcie, ale nie udało się usunąć ostatniej pozycji." : "Udostępnianie wyłączone. Ostatnia pozycja została usunięta.");
+  };
+
+  const locateMe = async () => {
+    if (!("geolocation" in navigator)) {
+      setNotice("Ta przeglądarka nie obsługuje lokalizacji.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const position = await getCurrentPosition();
+      setCenter({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      setZoom(15);
+      setNotice("Wyśrodkowano mapę na Twojej pozycji. Nie została ona udostępniona.");
+    } catch {
+      setNotice("Nie udało się ustalić Twojej lokalizacji. Sprawdź uprawnienia przeglądarki.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const centerWorld = useMemo(() => project(center, zoom), [center, zoom]);
+  const topLeft = useMemo(() => ({
+    x: centerWorld.x - viewport.width / 2,
+    y: centerWorld.y - viewport.height / 2,
+  }), [centerWorld, viewport]);
+  const tiles = useMemo<Tile[]>(() => {
+    const worldTiles = 2 ** zoom;
+    const firstX = Math.floor(topLeft.x / TILE_SIZE) - 1;
+    const lastX = Math.floor((topLeft.x + viewport.width) / TILE_SIZE) + 1;
+    const firstY = Math.floor(topLeft.y / TILE_SIZE) - 1;
+    const lastY = Math.floor((topLeft.y + viewport.height) / TILE_SIZE) + 1;
+    const result: Tile[] = [];
+    for (let x = firstX; x <= lastX; x++) {
+      for (let y = firstY; y <= lastY; y++) {
+        if (y < 0 || y >= worldTiles) continue;
+        const wrappedX = ((x % worldTiles) + worldTiles) % worldTiles;
+        result.push({
+          key: `${zoom}-${wrappedX}-${y}`,
+          url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          left: x * TILE_SIZE - topLeft.x,
+          top: y * TILE_SIZE - topLeft.y,
+        });
+      }
+    }
+    return result;
+  }, [zoom, topLeft, viewport]);
+
+  const visibleFriends = friends.filter((friend) =>
+    friend.latitude !== null && friend.longitude !== null &&
+    (!showOnlyOnline || (friend.updated_at && Date.now() - new Date(friend.updated_at).getTime() < 90000))
+  );
+  const onlineCount = friends.filter((friend) =>
+    friend.updated_at && Date.now() - new Date(friend.updated_at).getTime() < 90000
+  ).length;
+
+  const friendPosition = (friend: Friend) => {
+    if (friend.latitude === null || friend.longitude === null) return null;
+    const point = project({ latitude: friend.latitude, longitude: friend.longitude }, zoom);
+    return { left: point.x - topLeft.x, top: point.y - topLeft.y };
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    drag.current = { x: event.clientX, y: event.clientY, worldX: centerWorld.x, worldY: centerWorld.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const next = unproject(
+      drag.current.worldX - (event.clientX - drag.current.x),
+      drag.current.worldY - (event.clientY - drag.current.y),
+      zoom,
+    );
+    setCenter(next);
+  };
+
+  const handlePointerUp = () => { drag.current = null; };
+
+  const changeZoom = (delta: number) => setZoom((value) => Math.max(3, Math.min(18, value + delta)));
+
+  return (
+    <main className="min-h-screen bg-[#08090d] px-4 pb-8 pt-7 text-white sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1500px]">
+        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#9299ad]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff]" /> Lunexa Social Map
+            </div>
+            <h1 className="text-3xl font-semibold tracking-[-0.055em] sm:text-[38px]">Mapa znajomych</h1>
+            <p className="mt-1.5 max-w-xl text-sm text-[#8d93a3]">Zobacz, gdzie są Twoi znajomi — tylko wtedy, gdy sami zdecydują się udostępnić lokalizację.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={locateMe} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-xs font-semibold text-[#dfe2ec] transition hover:bg-white/[0.09] disabled:opacity-50">
+              <LocateFixed size={15}/> Moja pozycja
+            </button>
+            {sharing ? (
+              <button type="button" onClick={stopSharing} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/15 disabled:opacity-50">
+                <Radio size={15}/> {busy ? "Zapisywanie..." : "Zatrzymaj udostępnianie"}
+              </button>
+            ) : (
+              <button type="button" onClick={startSharing} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#8b83ff] px-3.5 text-xs font-bold text-[#0b0b13] transition hover:bg-[#a39dff] disabled:opacity-50">
+                <Navigation size={15}/> {busy ? "Pobieranie..." : "Udostępnij lokalizację"}
+              </button>
+            )}
+          </div>
+        </header>
+
+        {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
+          <section className="relative min-h-[560px] overflow-hidden rounded-[26px] border border-white/[0.09] bg-[#dfe4e5] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
+            <div
+              ref={mapRef}
+              className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
+            >
+              <div className="absolute inset-0 overflow-hidden bg-[#e6e9e5]">
+                {tiles.map((tile) => <img key={tile.key} src={tile.url} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
+                {visibleFriends.map((friend) => {
+                  const point = friendPosition(friend);
+                  if (!point || point.left < -80 || point.top < -90 || point.left > viewport.width + 80 || point.top > viewport.height + 80) return null;
+                  const selected = selectedFriend?.id === friend.id;
+                  return (
+                    <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedFriend(friend)} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
+                      <span className={`relative flex h-[50px] w-[50px] items-center justify-center rounded-full border-[3px] bg-[#161820] p-[3px] shadow-[0_5px_18px_rgba(0,0,0,0.28)] ${selected ? "border-[#857cff] ring-4 ring-[#857cff]/25" : "border-white"}`}>
+                        <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
+                        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#5bd69a]"/>
+                      </span>
+                      <span className="max-w-[110px] truncate rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#20232c] shadow-md">{friend.display_name || friend.username}</span>
+                    </button>
+                  );
+                })}
+                {sharing && (
+                  <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: viewport.width / 2, top: viewport.height / 2 }}>
+                    <span className="absolute -inset-4 animate-ping rounded-full bg-[#8178ff]/20"/>
+                    <span className="relative block h-5 w-5 rounded-full border-[4px] border-white bg-[#8178ff] shadow-lg"/>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2 rounded-2xl border border-white/70 bg-white/90 px-3.5 py-2.5 text-[#242633] shadow-lg backdrop-blur-md">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#8178ff]/10 text-[#7167e8]"><Users size={16}/></span>
+              <span><span className="block text-xs font-bold">{friends.length} znajomych</span><span className="mt-0.5 block text-[10px] text-[#777b88]">{onlineCount} udostępnia pozycję</span></span>
+            </div>
+
+            <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-xl border border-white/70 bg-white/95 text-[#272936] shadow-lg">
+              <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Plus size={17}/></button>
+              <span className="mx-2 h-px bg-black/10"/>
+              <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Minus size={17}/></button>
+            </div>
+
+            {selectedFriend && (
+              <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-3.5 text-[#20232c] shadow-xl backdrop-blur-xl">
+                <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full object-cover"/>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedFriend.display_name || selectedFriend.username}</p><p className="mt-0.5 text-[11px] text-[#777b88]">@{selectedFriend.username} · {timeAgo(selectedFriend.updated_at)}</p></div>
+                <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5"><X size={16}/></button>
+              </div>
+            )}
+            <div className="absolute bottom-3 right-3 z-10 rounded-md bg-white/80 px-2 py-1 text-[9px] text-[#555b64] shadow-sm">© OpenStreetMap contributors</div>
+          </section>
+
+          <aside className="flex flex-col gap-4">
+            <section className="rounded-[22px] border border-white/[0.09] bg-[#111218] p-5">
+              <div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-semibold">Twoja prywatność</p><p className="mt-1 text-[11px] text-[#818797]">Ty decydujesz, kto Cię widzi.</p></div><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/10 text-[#aaa4ff]"><ShieldCheck size={18}/></span></div>
+              <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                <LockKeyhole size={15} className="mt-0.5 shrink-0 text-[#aaa4ff]"/>
+                <p className="text-[11px] leading-[1.65] text-[#aeb3c1]">Pozycję zobaczą tylko osoby, które obserwują Ciebie i które Ty obserwujesz. Wyłącz udostępnianie jednym kliknięciem.</p>
+              </div>
+              <div className="mt-4 flex items-center justify-between text-xs"><span className="text-[#8f95a4]">Udostępnianie</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${sharing ? "bg-emerald-400/10 text-emerald-300" : "bg-white/[0.06] text-[#9298a7]"}`}>{sharing ? "WŁĄCZONE" : "WYŁĄCZONE"}</span></div>
+            </section>
+
+            <section className="min-h-[320px] rounded-[22px] border border-white/[0.09] bg-[#111218] p-5">
+              <div className="mb-4 flex items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">Twoi znajomi</h2><p className="mt-1 text-[11px] text-[#818797]">Wzajemne obserwowanie</p></div><button type="button" onClick={() => { setLoadingFriends(true); void refreshFriends(); }} aria-label="Odśwież listę znajomych" className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] text-[#9298a7] transition hover:bg-white/[0.06]"><RefreshCw size={14}/></button></div>
+              <button type="button" onClick={() => setShowOnlyOnline((value) => !value)} className={`mb-3 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[11px] font-semibold transition ${showOnlyOnline ? "border-[#8b83ff]/30 bg-[#8b83ff]/10 text-[#c8c3ff]" : "border-white/[0.07] bg-white/[0.025] text-[#9ba1b0] hover:bg-white/[0.05]"}`}><span>Pokazuj tylko aktywnych</span><span className={`h-4 w-7 rounded-full p-0.5 ${showOnlyOnline ? "bg-[#8b83ff]" : "bg-white/15"}`}><span className={`block h-3 w-3 rounded-full bg-white transition-transform ${showOnlyOnline ? "translate-x-3" : ""}`}/></span></button>
+              <div className="space-y-2">
+                {loadingFriends && <div className="py-8 text-center text-xs text-[#818797]">Ładowanie znajomych...</div>}
+                {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
+                {!loadingFriends && friends.length > 0 && visibleFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">Nikt z Twoich znajomych nie udostępnia teraz lokalizacji.</div>}
+                {visibleFriends.map((friend) => <button key={friend.id} type="button" onClick={() => { setSelectedFriend(friend); if (friend.latitude !== null && friend.longitude !== null) { setCenter({ latitude: friend.latitude, longitude: friend.longitude }); setZoom(15); } }} className="flex w-full items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 text-left transition hover:border-white/[0.12] hover:bg-white/[0.055]"><img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full object-cover"/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-[#e5e7ee]">{friend.display_name || friend.username}</span><span className="mt-1 block truncate text-[10px] text-[#858b9b]">{timeAgo(friend.updated_at)}</span></span><span className="h-2 w-2 rounded-full bg-emerald-400"/></button>)}
+              </div>
+            </section>
+            <p className="px-1 text-[10px] leading-5 text-[#747b8b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
