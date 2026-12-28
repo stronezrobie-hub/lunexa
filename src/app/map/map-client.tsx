@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2 } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
 
@@ -70,6 +70,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [notice, setNotice] = useState("");
   const [loadingFriends, setLoadingFriends] = useState(true);
   const [showOnlyOnline, setShowOnlyOnline] = useState(false);
+  const [friendQuery, setFriendQuery] = useState("");
   const [mapExpanded, setMapExpanded] = useState(false);
   const watchId = useRef<number | null>(null);
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -283,7 +284,12 @@ export default function MapClient({ userId }: { userId: string }) {
     friend.latitude !== null && friend.longitude !== null &&
     (!showOnlyOnline || isLocationFresh(friend))
   );
-  const listedFriends = showOnlyOnline ? friends.filter(isLocationFresh) : friends;
+  const listedFriends = friends.filter((friend) => {
+    const matchesStatus = !showOnlyOnline || isLocationFresh(friend);
+    const query = friendQuery.trim().toLocaleLowerCase("pl-PL");
+    const matchesQuery = !query || `${friend.display_name || ""} ${friend.username}`.toLocaleLowerCase("pl-PL").includes(query);
+    return matchesStatus && matchesQuery;
+  });
   const onlineCount = friends.filter(isLocationFresh).length;
 
   const friendPosition = (friend: Friend) => {
@@ -313,6 +319,29 @@ export default function MapClient({ userId }: { userId: string }) {
   const handlePointerUp = () => { drag.current = null; };
 
   const changeZoom = (delta: number) => setZoom((value) => Math.max(3, Math.min(18, value + delta)));
+
+  const fitFriends = () => {
+    const points = friends
+      .filter((friend) => friend.latitude !== null && friend.longitude !== null && isLocationFresh(friend))
+      .map((friend) => project({ latitude: friend.latitude as number, longitude: friend.longitude as number }, 0));
+    if (points.length === 0) {
+      setNotice("Żaden znajomy nie udostępnia teraz aktualnej lokalizacji.");
+      return;
+    }
+    const minX = Math.min(...points.map((point) => point.x));
+    const maxX = Math.max(...points.map((point) => point.x));
+    const minY = Math.min(...points.map((point) => point.y));
+    const maxY = Math.max(...points.map((point) => point.y));
+    const spanX = Math.max(0.0001, maxX - minX);
+    const spanY = Math.max(0.0001, maxY - minY);
+    const availableWidth = Math.max(240, viewport.width - 180);
+    const availableHeight = Math.max(240, viewport.height - 180);
+    const nextZoom = Math.max(3, Math.min(16, Math.floor(Math.log2(Math.min(availableWidth / (TILE_SIZE * spanX), availableHeight / (TILE_SIZE * spanY))))));
+    setZoom(nextZoom);
+    setCenter(unproject((minX + maxX) / 2 * TILE_SIZE, (minY + maxY) / 2 * TILE_SIZE, 0));
+    setSelectedFriend(null);
+    setNotice(`Pokazuję ${points.length} ${points.length === 1 ? "aktywną lokalizację" : "aktywnych lokalizacji"} znajomych.`);
+  };
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#08090d] px-4 pb-8 pt-7 text-white sm:px-6 lg:px-8 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
@@ -394,6 +423,7 @@ export default function MapClient({ userId }: { userId: string }) {
               <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Minus size={17}/></button>
             </div>
 
+            <button type="button" onClick={fitFriends} className="absolute bottom-14 right-4 z-20 inline-flex h-10 items-center gap-2 rounded-xl border border-white/75 bg-white/95 px-3 text-[10px] font-bold text-[#343644] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl transition hover:bg-[#f4f2ff] hover:text-[#7167e8]"><Focus size={14}/> Pokaż znajomych</button>
             {selectedFriend && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-3.5 text-[#20232c] shadow-xl backdrop-blur-xl">
                 <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full object-cover"/>
@@ -416,12 +446,12 @@ export default function MapClient({ userId }: { userId: string }) {
 
             <section className="min-h-[320px] rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
               <div className="mb-4 flex items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">Twoi znajomi</h2><p className="mt-1 text-[11px] text-[#818797]">Wzajemne obserwowanie</p></div><button type="button" onClick={() => { setLoadingFriends(true); void refreshFriends(); }} aria-label="Odśwież listę znajomych" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.025] text-[#9298a7] transition duration-200 hover:border-[#aaa4ff]/30 hover:bg-[#8b83ff]/10 hover:text-[#c7c2ff]"><RefreshCw size={14}/></button></div>
+              <label className="mb-3 flex h-10 items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 text-[#9298a7] focus-within:border-[#aaa4ff]/30"><Users size={14}/><input value={friendQuery} onChange={(event) => setFriendQuery(event.target.value)} placeholder="Szukaj znajomego..." aria-label="Szukaj znajomego" className="min-w-0 flex-1 bg-transparent text-[11px] text-[#e5e7ee] outline-none placeholder:text-[#777d8e]"/>{friendQuery && <button type="button" onClick={() => setFriendQuery("")} aria-label="Wyczyść wyszukiwanie znajomych" className="text-[#9298a7] hover:text-white"><X size={13}/></button>}</label>
               <button type="button" onClick={() => setShowOnlyOnline((value) => !value)} className={`mb-3 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[11px] font-semibold transition ${showOnlyOnline ? "border-[#8b83ff]/30 bg-[#8b83ff]/10 text-[#c8c3ff]" : "border-white/[0.07] bg-white/[0.025] text-[#9ba1b0] hover:bg-white/[0.05]"}`}><span>Pokazuj tylko aktywnych</span><span className={`h-4 w-7 rounded-full p-0.5 ${showOnlyOnline ? "bg-[#8b83ff]" : "bg-white/15"}`}><span className={`block h-3 w-3 rounded-full bg-white transition-transform ${showOnlyOnline ? "translate-x-3" : ""}`}/></span></button>
               <div className="space-y-2">
                 {loadingFriends && <div className="py-8 text-center text-xs text-[#818797]">Ładowanie znajomych...</div>}
                 {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
-                {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
-                {!loadingFriends && friends.length > 0 && listedFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">Nikt ze znajomych nie udostępnia teraz aktualnej lokalizacji.</div>}
+                {!loadingFriends && friends.length > 0 && listedFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">{friendQuery ? "Nie znaleziono znajomego o takiej nazwie." : showOnlyOnline ? "Nikt ze znajomych nie udostępnia teraz aktualnej lokalizacji." : "Brak znajomych do wyświetlenia."}</div>}
                 {listedFriends.map((friend) => {
                   const hasPosition = friend.latitude !== null && friend.longitude !== null;
                   const fresh = isLocationFresh(friend);
