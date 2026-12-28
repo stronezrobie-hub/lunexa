@@ -336,9 +336,9 @@ export default function MapClient({ userId }: { userId: string }) {
     const spanY = Math.max(0.0001, maxY - minY);
     const availableWidth = Math.max(240, viewport.width - 180);
     const availableHeight = Math.max(240, viewport.height - 180);
-    const nextZoom = Math.max(3, Math.min(16, Math.floor(Math.log2(Math.min(availableWidth / (TILE_SIZE * spanX), availableHeight / (TILE_SIZE * spanY))))));
+    const nextZoom = Math.max(3, Math.min(16, Math.floor(Math.log2(Math.min(availableWidth / spanX, availableHeight / spanY)))));
     setZoom(nextZoom);
-    setCenter(unproject((minX + maxX) / 2 * TILE_SIZE, (minY + maxY) / 2 * TILE_SIZE, 0));
+    setCenter(unproject((minX + maxX) / 2, (minY + maxY) / 2, 0));
     setSelectedFriend(null);
     setNotice(`Pokazuję ${points.length} ${points.length === 1 ? "aktywną lokalizację" : "aktywnych lokalizacji"} znajomych.`);
   };
