@@ -148,7 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
       <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#070709]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
-        {[items[0], items[1], items[2], items[3], items[6], items[5]].map(item => navLink(item, true))}
+        {[items[0], items[1], items[3], items[2], items[6], items[4]].map(item => navLink(item, true))}
       </nav>
     </div>
   );
