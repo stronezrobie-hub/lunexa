@@ -295,26 +295,26 @@ export default function MapClient({ userId }: { userId: string }) {
   const changeZoom = (delta: number) => setZoom((value) => Math.max(3, Math.min(18, value + delta)));
 
   return (
-    <main className="min-h-screen bg-[#08090d] px-4 pb-8 pt-7 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1500px]">
-        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="relative min-h-screen overflow-hidden bg-[#08090d] px-4 pb-8 pt-7 text-white sm:px-6 lg:px-8 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
+      <div className="relative z-[1] mx-auto max-w-[1500px]">
+        <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#9299ad]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff]" /> Lunexa Social Map
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#a49cff]/20 bg-[#8b83ff]/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#c5c0ff] shadow-[0_0_30px_rgba(139,131,255,0.08)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff] shadow-[0_0_10px_#a5a9ff]" /> LUNEXA · SOCIAL MAP
             </div>
-            <h1 className="text-3xl font-semibold tracking-[-0.055em] sm:text-[38px]">Mapa znajomych</h1>
-            <p className="mt-1.5 max-w-xl text-sm text-[#8d93a3]">Zobacz, gdzie są Twoi znajomi — tylko wtedy, gdy sami zdecydują się udostępnić lokalizację.</p>
+            <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-3xl font-semibold tracking-[-0.06em] text-transparent sm:text-[42px]">Mapa znajomych</h1>
+            <p className="mt-2 max-w-xl text-[13px] leading-6 text-[#9298aa]">Zobacz, gdzie są Twoi znajomi — tylko wtedy, gdy sami zdecydują się udostępnić lokalizację.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={locateMe} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-xs font-semibold text-[#dfe2ec] transition hover:bg-white/[0.09] disabled:opacity-50">
+            <button type="button" onClick={locateMe} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/[0.11] bg-white/[0.045] px-4 text-xs font-semibold text-[#e2e3ec] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] disabled:opacity-50">
               <LocateFixed size={15}/> Moja pozycja
             </button>
             {sharing ? (
-              <button type="button" onClick={stopSharing} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/15 disabled:opacity-50">
+              <button type="button" onClick={stopSharing} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 text-xs font-semibold text-rose-200 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:bg-rose-400/15 disabled:opacity-50">
                 <Radio size={15}/> {busy ? "Zapisywanie..." : "Zatrzymaj udostępnianie"}
               </button>
             ) : (
-              <button type="button" onClick={startSharing} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#8b83ff] px-3.5 text-xs font-bold text-[#0b0b13] transition hover:bg-[#a39dff] disabled:opacity-50">
+              <button type="button" onClick={startSharing} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#aaa3ff] to-[#8278ff] px-4 text-xs font-bold text-[#0b0b13] shadow-[0_8px_30px_rgba(139,131,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(139,131,255,0.34)] disabled:opacity-50">
                 <Navigation size={15}/> {busy ? "Pobieranie..." : "Udostępnij lokalizację"}
               </button>
             )}
@@ -323,8 +323,8 @@ export default function MapClient({ userId }: { userId: string }) {
 
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-          <section className="relative min-h-[560px] overflow-hidden rounded-[26px] border border-white/[0.09] bg-[#dfe4e5] shadow-[0_28px_90px_rgba(0,0,0,0.28)]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
+          <section className="group relative min-h-[560px] overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#dfe4e5] shadow-[0_30px_100px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.035] xl:min-h-[690px]">
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -359,13 +359,13 @@ export default function MapClient({ userId }: { userId: string }) {
               </div>
             </div>
 
-            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2 rounded-2xl border border-white/70 bg-white/90 px-3.5 py-2.5 text-[#242633] shadow-lg backdrop-blur-md">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#8178ff]/10 text-[#7167e8]"><Users size={16}/></span>
+            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/75 bg-white/90 px-4 py-3 text-[#242633] shadow-[0_12px_35px_rgba(24,30,40,0.18)] backdrop-blur-xl">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#eeeaff] to-[#e1ddff] text-[#7167e8] shadow-inner"><Users size={17}/></span>
               <span><span className="block text-xs font-bold">{friends.length} znajomych</span><span className="mt-0.5 block text-[10px] text-[#777b88]">{onlineCount} udostępnia pozycję</span></span>
             </div>
 
-            <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-xl border border-white/70 bg-white/95 text-[#272936] shadow-lg">
-              <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Plus size={17}/></button>
+            <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-2xl border border-white/75 bg-white/95 text-[#272936] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl">
+              <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95"><Plus size={17}/></button>
               <span className="mx-2 h-px bg-black/10"/>
               <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Minus size={17}/></button>
             </div>
@@ -377,12 +377,12 @@ export default function MapClient({ userId }: { userId: string }) {
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 rounded-md bg-white/80 px-2 py-1 text-[9px] text-[#555b64] shadow-sm">© OpenStreetMap contributors</div>
+            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/40 bg-white/75 px-2.5 py-1.5 text-[9px] font-medium text-[#555b64] shadow-sm backdrop-blur-md">© OpenStreetMap contributors</div>
           </section>
 
-          <aside className="flex flex-col gap-4">
-            <section className="rounded-[22px] border border-white/[0.09] bg-[#111218] p-5">
-              <div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-semibold">Twoja prywatność</p><p className="mt-1 text-[11px] text-[#818797]">Ty decydujesz, kto Cię widzi.</p></div><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/10 text-[#aaa4ff]"><ShieldCheck size={18}/></span></div>
+          <aside className="flex flex-col gap-5">
+            <section className="rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
+              <div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-semibold">Twoja prywatność</p><p className="mt-1 text-[11px] text-[#818797]">Ty decydujesz, kto Cię widzi.</p></div><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#aaa4ff]/15 bg-gradient-to-br from-[#8b83ff]/20 to-[#8b83ff]/[0.04] text-[#aaa4ff]"><ShieldCheck size={18}/></span></div>
               <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
                 <LockKeyhole size={15} className="mt-0.5 shrink-0 text-[#aaa4ff]"/>
                 <p className="text-[11px] leading-[1.65] text-[#aeb3c1]">Pozycję zobaczą tylko osoby, które obserwują Ciebie i które Ty obserwujesz. Wyłącz udostępnianie jednym kliknięciem.</p>
@@ -390,17 +390,17 @@ export default function MapClient({ userId }: { userId: string }) {
               <div className="mt-4 flex items-center justify-between text-xs"><span className="text-[#8f95a4]">Udostępnianie</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${sharing ? "bg-emerald-400/10 text-emerald-300" : "bg-white/[0.06] text-[#9298a7]"}`}>{sharing ? "WŁĄCZONE" : "WYŁĄCZONE"}</span></div>
             </section>
 
-            <section className="min-h-[320px] rounded-[22px] border border-white/[0.09] bg-[#111218] p-5">
-              <div className="mb-4 flex items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">Twoi znajomi</h2><p className="mt-1 text-[11px] text-[#818797]">Wzajemne obserwowanie</p></div><button type="button" onClick={() => { setLoadingFriends(true); void refreshFriends(); }} aria-label="Odśwież listę znajomych" className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] text-[#9298a7] transition hover:bg-white/[0.06]"><RefreshCw size={14}/></button></div>
+            <section className="min-h-[320px] rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
+              <div className="mb-4 flex items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">Twoi znajomi</h2><p className="mt-1 text-[11px] text-[#818797]">Wzajemne obserwowanie</p></div><button type="button" onClick={() => { setLoadingFriends(true); void refreshFriends(); }} aria-label="Odśwież listę znajomych" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.025] text-[#9298a7] transition duration-200 hover:border-[#aaa4ff]/30 hover:bg-[#8b83ff]/10 hover:text-[#c7c2ff]"><RefreshCw size={14}/></button></div>
               <button type="button" onClick={() => setShowOnlyOnline((value) => !value)} className={`mb-3 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[11px] font-semibold transition ${showOnlyOnline ? "border-[#8b83ff]/30 bg-[#8b83ff]/10 text-[#c8c3ff]" : "border-white/[0.07] bg-white/[0.025] text-[#9ba1b0] hover:bg-white/[0.05]"}`}><span>Pokazuj tylko aktywnych</span><span className={`h-4 w-7 rounded-full p-0.5 ${showOnlyOnline ? "bg-[#8b83ff]" : "bg-white/15"}`}><span className={`block h-3 w-3 rounded-full bg-white transition-transform ${showOnlyOnline ? "translate-x-3" : ""}`}/></span></button>
               <div className="space-y-2">
                 {loadingFriends && <div className="py-8 text-center text-xs text-[#818797]">Ładowanie znajomych...</div>}
                 {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
                 {!loadingFriends && friends.length > 0 && visibleFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">Nikt z Twoich znajomych nie udostępnia teraz lokalizacji.</div>}
-                {visibleFriends.map((friend) => <button key={friend.id} type="button" onClick={() => { setSelectedFriend(friend); if (friend.latitude !== null && friend.longitude !== null) { setCenter({ latitude: friend.latitude, longitude: friend.longitude }); setZoom(15); } }} className="flex w-full items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 text-left transition hover:border-white/[0.12] hover:bg-white/[0.055]"><img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full object-cover"/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-[#e5e7ee]">{friend.display_name || friend.username}</span><span className="mt-1 block truncate text-[10px] text-[#858b9b]">{timeAgo(friend.updated_at)}</span></span><span className="h-2 w-2 rounded-full bg-emerald-400"/></button>)}
+                {visibleFriends.map((friend) => <button key={friend.id} type="button" onClick={() => { setSelectedFriend(friend); if (friend.latitude !== null && friend.longitude !== null) { setCenter({ latitude: friend.latitude, longitude: friend.longitude }); setZoom(15); } }} className="group/friend flex w-full items-center gap-3 rounded-2xl border border-white/[0.055] bg-white/[0.025] p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#aaa4ff]/25 hover:bg-[#8b83ff]/[0.07]"><img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full border border-white/10 object-cover shadow-md transition duration-200 group-hover/friend:scale-105"/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-[#e5e7ee]">{friend.display_name || friend.username}</span><span className="mt-1 block truncate text-[10px] text-[#858b9b]">{timeAgo(friend.updated_at)}</span></span><span className="h-2 w-2 rounded-full bg-emerald-400"/></button>)}
               </div>
             </section>
-            <p className="px-1 text-[10px] leading-5 text-[#747b8b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
+            <p className="px-1 text-[10px] leading-5 text-[#858b9b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
           </aside>
         </div>
       </div>
