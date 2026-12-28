@@ -126,9 +126,25 @@ export default function MapClient({ userId }: { userId: string }) {
 
   useEffect(() => {
     void refreshFriends();
-    const interval = setInterval(() => void refreshFriends(), 25000);
-    return () => clearInterval(interval);
-  }, [refreshFriends]);
+
+    // Realtime keeps the map responsive when a friend starts or stops sharing.
+    // The polling fallback remains in place for projects where Realtime is not enabled.
+    const channel = supabase?.channel("lunexa-map-locations-" + userId)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "friend_locations",
+      }, () => {
+        void refreshFriends();
+      })
+      .subscribe();
+
+    const interval = setInterval(() => void refreshFriends(), 45000);
+    return () => {
+      clearInterval(interval);
+      if (channel) void supabase?.removeChannel(channel);
+    };
+  }, [refreshFriends, supabase, userId]);
 
   useEffect(() => () => {
     if (watchId.current !== null) navigator.geolocation?.clearWatch(watchId.current);
@@ -259,13 +275,15 @@ export default function MapClient({ userId }: { userId: string }) {
     return result;
   }, [zoom, topLeft, viewport]);
 
+  const isLocationFresh = (friend: Friend) =>
+    Boolean(friend.updated_at && Date.now() - new Date(friend.updated_at).getTime() < 3 * 60 * 1000);
+
   const visibleFriends = friends.filter((friend) =>
     friend.latitude !== null && friend.longitude !== null &&
-    (!showOnlyOnline || (friend.updated_at && Date.now() - new Date(friend.updated_at).getTime() < 90000))
+    (!showOnlyOnline || isLocationFresh(friend))
   );
-  const onlineCount = friends.filter((friend) =>
-    friend.updated_at && Date.now() - new Date(friend.updated_at).getTime() < 90000
-  ).length;
+  const listedFriends = showOnlyOnline ? friends.filter(isLocationFresh) : friends;
+  const onlineCount = friends.filter(isLocationFresh).length;
 
   const friendPosition = (friend: Friend) => {
     if (friend.latitude === null || friend.longitude === null) return null;
@@ -345,7 +363,7 @@ export default function MapClient({ userId }: { userId: string }) {
                     <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedFriend(friend)} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
                       <span className={`relative flex h-[50px] w-[50px] items-center justify-center rounded-full border-[3px] bg-[#161820] p-[3px] shadow-[0_5px_18px_rgba(0,0,0,0.28)] ${selected ? "border-[#857cff] ring-4 ring-[#857cff]/25" : "border-white"}`}>
                         <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
-                        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#5bd69a]"/>
+                        <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${isLocationFresh(friend) ? "bg-[#5bd69a]" : "bg-[#a0a4ad]"}`}/>
                       </span>
                       <span className="max-w-[110px] truncate rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#20232c] shadow-md">{friend.display_name || friend.username}</span>
                     </button>
@@ -399,8 +417,13 @@ export default function MapClient({ userId }: { userId: string }) {
               <div className="space-y-2">
                 {loadingFriends && <div className="py-8 text-center text-xs text-[#818797]">Ładowanie znajomych...</div>}
                 {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
-                {!loadingFriends && friends.length > 0 && visibleFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">Nikt z Twoich znajomych nie udostępnia teraz lokalizacji.</div>}
-                {visibleFriends.map((friend) => <button key={friend.id} type="button" onClick={() => { setSelectedFriend(friend); if (friend.latitude !== null && friend.longitude !== null) { setCenter({ latitude: friend.latitude, longitude: friend.longitude }); setZoom(15); } }} className="group/friend flex w-full items-center gap-3 rounded-2xl border border-white/[0.055] bg-white/[0.025] p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#aaa4ff]/25 hover:bg-[#8b83ff]/[0.07]"><img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full border border-white/10 object-cover shadow-md transition duration-200 group-hover/friend:scale-105"/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-[#e5e7ee]">{friend.display_name || friend.username}</span><span className="mt-1 block truncate text-[10px] text-[#858b9b]">{timeAgo(friend.updated_at)}</span></span><span className="h-2 w-2 rounded-full bg-emerald-400"/></button>)}
+                {!loadingFriends && friends.length === 0 && <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center"><Users size={22} className="mx-auto mb-2 text-[#777d8e]"/><p className="text-xs font-semibold text-[#d6d9e3]">Tu pojawią się Twoi znajomi</p><p className="mt-1.5 text-[11px] leading-5 text-[#818797]">Na mapie zobaczysz osoby, które obserwują Ciebie i które Ty obserwujesz.</p></div>}
+                {!loadingFriends && friends.length > 0 && listedFriends.length === 0 && <div className="py-7 text-center text-xs leading-5 text-[#818797]">Nikt ze znajomych nie udostępnia teraz aktualnej lokalizacji.</div>}
+                {listedFriends.map((friend) => {
+                  const hasPosition = friend.latitude !== null && friend.longitude !== null;
+                  const fresh = isLocationFresh(friend);
+                  return <button key={friend.id} type="button" onClick={() => { setSelectedFriend(friend); if (hasPosition) { setCenter({ latitude: friend.latitude as number, longitude: friend.longitude as number }); setZoom(15); } }} className="group/friend flex w-full items-center gap-3 rounded-2xl border border-white/[0.055] bg-white/[0.025] p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#aaa4ff]/25 hover:bg-[#8b83ff]/[0.07]"><img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-10 w-10 rounded-full border border-white/10 object-cover shadow-md transition duration-200 group-hover/friend:scale-105"/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-[#e5e7ee]">{friend.display_name || friend.username}</span><span className="mt-1 block truncate text-[10px] text-[#858b9b]">{hasPosition ? timeAgo(friend.updated_at) : "Nie udostępnia lokalizacji"}</span></span><span className={`h-2 w-2 shrink-0 rounded-full ${fresh ? "bg-emerald-400" : "bg-[#777d8e]"}`}/></button>;
+                })}
               </div>
             </section>
             <p className="px-1 text-[10px] leading-5 text-[#858b9b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
