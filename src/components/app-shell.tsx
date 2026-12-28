@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, MapPin, Megaphone } from "lucide-react";
+import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, Megaphone } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null };
@@ -109,17 +109,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><ShieldCheck size={17}/> Ustawienia i prywatność</Link>
         <Link href="/whats-new" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.07]"><Megaphone size={17}/> Co nowego?{unreadUpdates > 0 && <span className="ml-auto h-2 w-2 rounded-full bg-sky-400"/>}</Link>
       </div>
-      <div className="border-t border-white/[0.08] pt-2">
-        <button type="button" disabled={signingOut} onClick={async () => {
-          if (signingOut || !supabase) return;
-          setSigningOut(true);
-          const { error } = await supabase.auth.signOut();
-          if (error) { setSigningOut(false); return; }
-          setMenuOpen(false);
-          router.replace("/");
-          router.refresh();
-        }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"><LogOut size={17}/>{signingOut ? "Wylogowywanie..." : "Wyloguj się"}</button>
-      </div>
     </div>
   );
 
@@ -140,6 +129,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">@{profile.username}</span><span className="mt-0.5 block text-[10px] text-zinc-500">Twoje konto</span></span>
             <ChevronDown size={16} className={"text-zinc-500 transition " + (menuOpen ? "rotate-180" : "")}/>
           </button>
+          <button type="button" disabled={signingOut} onClick={async () => {
+            if (signingOut || !supabase) return;
+            setSigningOut(true);
+            const { error } = await supabase.auth.signOut();
+            if (error) { setSigningOut(false); return; }
+            router.replace("/");
+            router.refresh();
+          }} className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-red-300 disabled:opacity-50"><LogOut size={15}/>{signingOut ? "Wylogowywanie..." : "Wyloguj się"}</button>
         </div>
       </aside>
       <div className="min-h-screen bg-[#070709] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
