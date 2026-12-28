@@ -141,6 +141,9 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
           {friends.length === 0 && <p className="text-[10px] text-[#858b9b]">Najpierw dodaj wzajemnych znajomych.</p>}
         </div>}
         <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Dostęp jest egzekwowany przez polityki RLS w bazie, nie tylko przez interfejs.</p>
+      </section>
+
+      <section className="rounded-[22px] border border-white/[0.09] bg-gradient-to-br from-[#171722] to-[#0d0e13] p-4">
         <div className="mb-3 flex items-center gap-2"><Bookmark size={15} className="text-[#aaa4ff]"/><h3 className="text-sm font-semibold">Zapisane miejsca</h3></div>
         <input value={savedPlaceName} onChange={(e) => setSavedPlaceName(e.target.value)} placeholder="Nazwa miejsca na środku mapy" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
         <input value={savedPlaceDetail} onChange={(e) => setSavedPlaceDetail(e.target.value)} placeholder="Adres lub krótki opis (opcjonalnie)" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
