@@ -33,8 +33,11 @@ test("registration form links to legal documents", async ({ page }) => {
 test("authenticated user can open feed, map and inbox", async ({ page }) => {
   await signIn(page);
   await expect(page.getByPlaceholder("Co słychać?")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Znajdź" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mapa" })).toBeVisible();
   await page.goto("/map");
   await expect(page.locator("main")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Znajdź miejsce lub adres" })).toBeVisible();
   await page.goto("/messages");
   await expect(page.getByRole("heading", { name: "Wiadomości" })).toBeVisible();
 });
