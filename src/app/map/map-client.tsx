@@ -122,6 +122,19 @@ export default function MapClient({ userId }: { userId: string }) {
   }, [supabase, userId]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const latitude = Number(params.get("lat"));
+    const longitude = Number(params.get("lng"));
+    const name = params.get("place");
+    const detail = params.get("detail") || "";
+    if (Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) {
+      setCenter({ latitude, longitude });
+      setZoom(15);
+      if (name) setSelectedPlace({ latitude, longitude, name, detail });
+    }
+  }, []);
+
+  useEffect(() => {
     const node = mapRef.current;
     if (!node) return;
     const observer = new ResizeObserver((entries) => {
@@ -134,6 +147,8 @@ export default function MapClient({ userId }: { userId: string }) {
 
   useEffect(() => {
     if (!supabase) return;
+    const staleBefore = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    void supabase.from("friend_locations").delete().eq("user_id", userId).lt("updated_at", staleBefore);
     void supabase.from("map_privacy_settings").select("visibility,share_enabled,active_until").eq("user_id", userId).maybeSingle().then(({ data }) => {
       if (data?.visibility === "mutuals" || data?.visibility === "selected" || data?.visibility === "nobody") setMapVisibility(data.visibility);
     });
@@ -470,7 +485,7 @@ export default function MapClient({ userId }: { userId: string }) {
             {selectedPlace && !selectedFriend && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(360px,calc(100%-32px))] items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#aaa4ff]"><MapPin size={18}/></span>
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p><button type="button" onClick={() => { const url = `${window.location.origin}/map?lat=${selectedPlace.latitude}&lng=${selectedPlace.longitude}&place=${encodeURIComponent(selectedPlace.name)}&detail=${encodeURIComponent(selectedPlace.detail)}`; void navigator.clipboard.writeText(url).then(() => setNotice("Link do miejsca skopiowany.")).catch(() => setNotice("Nie udało się skopiować linku.")); }} className="mt-2 text-[10px] font-semibold text-[#aaa4ff] hover:text-white">Kopiuj link do miejsca</button></div>
                 <button type="button" aria-label="Zamknij szczegóły miejsca" onClick={() => setSelectedPlace(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
