@@ -32,7 +32,7 @@ test("registration form links to legal documents", async ({ page }) => {
 
 test("authenticated user can open feed, map and inbox", async ({ page }) => {
   await signIn(page);
-  await expect(page.getByRole("heading", { name: /feed|aktualno/i })).toBeVisible().catch(() => undefined);
+  await expect(page.getByPlaceholder("Co słychać?")).toBeVisible();
   await page.goto("/map");
   await expect(page.locator("main")).toBeVisible();
   await page.goto("/messages");
