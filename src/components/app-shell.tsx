@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 type Profile = { username: string; avatar_url: string | null };
 type Account = { email: string | null; created_at: string | null };
 
+const mobileLabels: Record<string, string> = { "/home": "Start", "/search": "Znajdź", "/explore": "Odkryj", "/map": "Mapa", "/messages": "Czat", "/notifications": "Alerty", "/home#create": "Utwórz" };
+
 const items = [
   { label: "Start", href: "/home", icon: Home },
   { label: "Znajdź", href: "/search", icon: Search },
@@ -92,7 +94,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           ? "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-medium transition duration-200 " + (selected ? "bg-gradient-to-b from-[#8b83ff]/[0.18] to-[#8b83ff]/[0.045] text-[#d7d2ff] shadow-[inset_0_0_0_1px_rgba(170,164,255,0.12)]" : "text-zinc-500 hover:bg-white/[0.035] hover:text-white")
           : "group/nav relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-3 text-[13px] font-medium transition duration-200 " + (selected ? "bg-gradient-to-r from-[#8b83ff]/[0.17] via-[#8b83ff]/[0.07] to-transparent text-white ring-1 ring-[#aaa4ff]/[0.17] shadow-[inset_0_0_24px_rgba(139,131,255,0.035)] before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-[#aaa4ff] before:shadow-[0_0_12px_#aaa4ff]" : "text-zinc-400 hover:bg-white/[0.045] hover:text-white")}>
         <span className="relative"><Icon size={mobile ? 20 : 19} strokeWidth={selected ? 2.2 : 1.8}/>{item.href === "/notifications" && unread > 0 && <span className="absolute -right-2 -top-2 min-w-4 rounded-full bg-violet-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}{item.href === "/messages" && newMessages > 0 && <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-violet-400 ring-2 ring-[#080808]"/>}{item.href === "/whats-new" && unreadUpdates > 0 && <span className="absolute -right-2 -top-2 h-2.5 w-2.5 rounded-full bg-sky-400 ring-2 ring-[#080808]"/>}</span>
-        <span className={mobile ? "max-w-full truncate" : "flex-1"}>{mobile ? ({ "/home": "Start", "/search": "Znajdź", "/explore": "Odkryj", "/map": "Mapa", "/messages": "Czat", "/notifications": "Alerty", "/home#create": "Utwórz" }[item.href] || item.label) : item.label}</span>
+        <span className={mobile ? "max-w-full truncate" : "flex-1"}>{mobile ? (mobileLabels[item.href] || item.label) : item.label}</span>
         {!mobile && item.href === "/notifications" && unread > 0 && <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200">{unread > 99 ? "99+" : unread}</span>}{!mobile && item.href === "/messages" && newMessages > 0 && <span className="h-2 w-2 rounded-full bg-violet-400"/>}{!mobile && item.href === "/whats-new" && unreadUpdates > 0 && <span className="h-2 w-2 rounded-full bg-sky-400"/>}
       </Link>
     );
