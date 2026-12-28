@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
+import MapSocialTools from "./map-social-tools";
 
 type Friend = {
   id: string;
@@ -66,6 +67,8 @@ export default function MapClient({ userId }: { userId: string }) {
   const [friends, setFriends] = useState<Friend[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [mapVisibility, setMapVisibility] = useState<"mutuals" | "selected" | "nobody">("mutuals");
+  const [shareDuration, setShareDuration] = useState("0");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [loadingFriends, setLoadingFriends] = useState(true);
@@ -126,6 +129,21 @@ export default function MapClient({ userId }: { userId: string }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.from("map_privacy_settings").select("visibility,share_enabled,active_until").eq("user_id", userId).maybeSingle().then(({ data }) => {
+      if (data?.visibility === "mutuals" || data?.visibility === "selected" || data?.visibility === "nobody") setMapVisibility(data.visibility);
+    });
+  }, [supabase, userId]);
+
+  const updateMapVisibility = async (value: "mutuals" | "selected" | "nobody") => {
+    setMapVisibility(value);
+    if (!supabase) return;
+    const activeUntil = sharing && shareDuration !== "0" ? new Date(Date.now() + Number(shareDuration) * 60000).toISOString() : null;
+    const { error } = await supabase.from("map_privacy_settings").upsert({ user_id: userId, visibility: value, share_enabled: sharing, active_until: activeUntil, updated_at: new Date().toISOString() });
+    if (error) setNotice("Nie udało się zapisać ustawień prywatności mapy.");
+  };
 
   useEffect(() => {
     void refreshFriends();
@@ -194,6 +212,9 @@ export default function MapClient({ userId }: { userId: string }) {
       lastSentAt.current = 0;
       const saved = await sendPosition(position, true);
       if (!saved) throw new Error("Nie udało się zapisać lokalizacji.");
+      const activeUntil = shareDuration === "0" ? null : new Date(Date.now() + Number(shareDuration) * 60000).toISOString();
+      const { error: privacyError } = await supabase.from("map_privacy_settings").upsert({ user_id: userId, share_enabled: true, visibility: mapVisibility, active_until: activeUntil, updated_at: new Date().toISOString() });
+      if (privacyError) throw new Error("Nie udało się zapisać ustawień udostępniania.");
       watchId.current = navigator.geolocation.watchPosition(
         (nextPosition) => void sendPosition(nextPosition),
         () => setNotice("Utracono dostęp do lokalizacji. Sprawdź uprawnienia przeglądarki."),
@@ -226,6 +247,7 @@ export default function MapClient({ userId }: { userId: string }) {
     watchId.current = null;
     heartbeatId.current = null;
     const { error } = await supabase.from("friend_locations").delete().eq("user_id", userId);
+    await supabase.from("map_privacy_settings").upsert({ user_id: userId, share_enabled: false, visibility: mapVisibility, active_until: null, updated_at: new Date().toISOString() });
     setSharing(false);
     setBusy(false);
     setNotice(error ? "Udostępnianie zatrzymane w tej karcie, ale nie udało się usunąć ostatniej pozycji." : "Udostępnianie wyłączone. Ostatnia pozycja została usunięta.");
@@ -386,14 +408,14 @@ export default function MapClient({ userId }: { userId: string }) {
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
               <div className="absolute inset-0 overflow-hidden bg-[#10131d]">
-                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
+                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none brightness-[0.82] saturate-[0.72] contrast-[1.05]" style={{ left: tile.left, top: tile.top }} />)}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
                   if (!point || point.left < -80 || point.top < -90 || point.left > viewport.width + 80 || point.top > viewport.height + 80) return null;
                   const selected = selectedFriend?.id === friend.id;
                   return (
                     <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedFriend(friend)} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
-                      <span className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] bg-[#11131c] p-[3px] shadow-[0_0_0_5px_rgba(10,12,20,0.45),0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-200 ${selected ? "scale-110 border-[#a69eff] ring-4 ring-[#857cff]/30" : "border-white/90 hover:scale-105"}`}>
+                      <span className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] bg-[#11131c] p-[3px] shadow-[0_0_0_5px_rgba(10,12,20,0.45),0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-200 ${selected ? "scale-110 border-[#a69eff] ring-4 ring-[#857cff]/30" : "border-white/90 hover:scale-105"} ${isLocationFresh(friend) ? "animate-[pulse_2.8s_ease-in-out_infinite]" : ""}`}>
                         <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
                         <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${isLocationFresh(friend) ? "bg-[#5bd69a]" : "bg-[#a0a4ad]"}`}/>
                       </span>
@@ -461,6 +483,14 @@ export default function MapClient({ userId }: { userId: string }) {
                 })}
               </div>
             </section>
+            <section className="rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
+              <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-semibold">Czas udostępniania</p><p className="mt-1 text-[11px] text-[#818797]">Automatyczne wyłączenie lokalizacji</p></div><Clock3 size={17} className="text-[#aaa4ff]"/></div>
+              <select value={shareDuration} onChange={(event) => setShareDuration(event.target.value)} className="h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none">
+                <option value="0">Bez limitu (do ręcznego wyłączenia)</option><option value="60">1 godzina</option><option value="180">3 godziny</option><option value="1440">24 godziny</option>
+              </select>
+              <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Po upływie wybranego czasu baza przestanie udostępniać Twoją lokalizację.</p>
+            </section>
+            <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
             <p className="px-1 text-[10px] leading-5 text-[#858b9b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
           </aside>
         </div>
