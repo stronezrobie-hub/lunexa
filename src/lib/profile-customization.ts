@@ -13,6 +13,7 @@ export type ProfileCustomization = {
   nameFont: ProfileNameFont;
   layout: "grid" | "list";
   visibleSections: Record<ProfileSection, boolean>;
+  music: { url: string; title: string; artist: string };
 };
 
 export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
@@ -32,6 +33,7 @@ export const DEFAULT_PROFILE_CUSTOMIZATION: ProfileCustomization = {
     badges: true,
     music: false,
   },
+  music: { url: "", title: "", artist: "" },
 };
 
 export const PROFILE_BANNER_PRESETS = [
@@ -64,6 +66,7 @@ export function parseProfileCustomization(value: unknown): ProfileCustomization 
   const oldSections = isRecord(source.visibleSections) ? source.visibleSections : {};
   const defaults = DEFAULT_PROFILE_CUSTOMIZATION;
   const rawPosition = Number(source.bannerPositionY);
+  const rawMusic = isRecord(source.music) ? source.music : {};
   return {
     accent: validAccent(source.accent ?? source.profileAccent),
     bannerPositionY: Number.isFinite(rawPosition) ? Math.min(100, Math.max(0, rawPosition)) : defaults.bannerPositionY,
@@ -80,6 +83,11 @@ export function parseProfileCustomization(value: unknown): ProfileCustomization 
       links: typeof oldSections.links === "boolean" ? oldSections.links : defaults.visibleSections.links,
       badges: typeof oldSections.badges === "boolean" ? oldSections.badges : defaults.visibleSections.badges,
       music: typeof oldSections.music === "boolean" ? oldSections.music : defaults.visibleSections.music,
+    },
+    music: {
+      url: typeof rawMusic.url === "string" && /^https:\/\//i.test(rawMusic.url) ? rawMusic.url.slice(0, 2048) : "",
+      title: typeof rawMusic.title === "string" ? rawMusic.title.slice(0, 120) : "",
+      artist: typeof rawMusic.artist === "string" ? rawMusic.artist.slice(0, 120) : "",
     },
   };
 }
