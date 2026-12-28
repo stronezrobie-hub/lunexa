@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
 
@@ -70,6 +70,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [notice, setNotice] = useState("");
   const [loadingFriends, setLoadingFriends] = useState(true);
   const [showOnlyOnline, setShowOnlyOnline] = useState(false);
+  const [mapExpanded, setMapExpanded] = useState(false);
   const watchId = useRef<number | null>(null);
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
   const drag = useRef<{ x: number; y: number; worldX: number; worldY: number } | null>(null);
@@ -343,7 +344,7 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
-          <section className="group relative min-h-[560px] overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#dfe4e5] shadow-[0_30px_100px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.035] xl:min-h-[690px]">
+          <section className={`group relative overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#dfe4e5] shadow-[0_30px_100px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.035] ${mapExpanded ? "fixed inset-3 z-[70] min-h-0" : "min-h-[560px] xl:min-h-[690px]"}`}>
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -386,6 +387,8 @@ export default function MapClient({ userId }: { userId: string }) {
             </div>
 
             <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-2xl border border-white/75 bg-white/95 text-[#272936] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl">
+              <button type="button" aria-label={mapExpanded ? "Zamknij pełny ekran mapy" : "Rozwiń mapę na pełny ekran"} aria-pressed={mapExpanded} onClick={() => setMapExpanded(value => !value)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95">{mapExpanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
+              <span className="mx-2 h-px bg-black/10"/>
               <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95"><Plus size={17}/></button>
               <span className="mx-2 h-px bg-black/10"/>
               <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Minus size={17}/></button>
