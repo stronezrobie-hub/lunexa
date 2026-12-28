@@ -268,7 +268,7 @@ export default function MapClient({ userId }: { userId: string }) {
         const wrappedX = ((x % worldTiles) + worldTiles) % worldTiles;
         result.push({
           key: `${zoom}-${wrappedX}-${y}`,
-          url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          url: `https://basemaps.cartocdn.com/dark_all/${zoom}/${wrappedX}/${y}.png`,
           left: x * TILE_SIZE - topLeft.x,
           top: y * TILE_SIZE - topLeft.y,
         });
@@ -344,14 +344,14 @@ export default function MapClient({ userId }: { userId: string }) {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#08090d] px-4 pb-8 pt-7 text-white sm:px-6 lg:px-8 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
+    <main className="relative min-h-screen overflow-hidden bg-[#070910] px-3 pb-5 pt-5 text-white sm:px-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
       <div className="relative z-[1] mx-auto max-w-[1500px]">
-        <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#a49cff]/20 bg-[#8b83ff]/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#c5c0ff] shadow-[0_0_30px_rgba(139,131,255,0.08)]">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#a49cff]/20 bg-[#8b83ff]/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#c5c0ff] shadow-[0_0_30px_rgba(139,131,255,0.08)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff] shadow-[0_0_10px_#a5a9ff]" /> LUNEXA · SOCIAL MAP
             </div>
-            <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-3xl font-semibold tracking-[-0.06em] text-transparent sm:text-[42px]">Mapa znajomych</h1>
+            <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-2xl font-semibold tracking-[-0.06em] text-transparent sm:text-[34px]">Mapa znajomych</h1>
             <p className="mt-2 max-w-xl text-[13px] leading-6 text-[#9298aa]">Zobacz, gdzie są Twoi znajomi — tylko wtedy, gdy sami zdecydują się udostępnić lokalizację.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -372,8 +372,8 @@ export default function MapClient({ userId }: { userId: string }) {
 
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
-          <section className={`group relative overflow-hidden rounded-[28px] border border-white/[0.13] bg-[#dfe4e5] shadow-[0_30px_100px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.035] ${mapExpanded ? "fixed inset-3 z-[70] min-h-0" : "min-h-[560px] xl:min-h-[690px]"}`}>
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <section className={`group relative overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#10131d] shadow-[0_30px_100px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04] ${mapExpanded ? "fixed inset-3 z-[70] min-h-0" : "min-h-[620px] xl:min-h-[calc(100vh-150px)]"}`}>
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -383,7 +383,7 @@ export default function MapClient({ userId }: { userId: string }) {
               onPointerCancel={handlePointerUp}
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
-              <div className="absolute inset-0 overflow-hidden bg-[#e6e9e5]">
+              <div className="absolute inset-0 overflow-hidden bg-[#10131d]">
                 {tiles.map((tile) => <img key={tile.key} src={tile.url} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
@@ -391,11 +391,11 @@ export default function MapClient({ userId }: { userId: string }) {
                   const selected = selectedFriend?.id === friend.id;
                   return (
                     <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedFriend(friend)} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
-                      <span className={`relative flex h-[50px] w-[50px] items-center justify-center rounded-full border-[3px] bg-[#161820] p-[3px] shadow-[0_5px_18px_rgba(0,0,0,0.28)] ${selected ? "border-[#857cff] ring-4 ring-[#857cff]/25" : "border-white"}`}>
+                      <span className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] bg-[#11131c] p-[3px] shadow-[0_0_0_5px_rgba(10,12,20,0.45),0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-200 ${selected ? "scale-110 border-[#a69eff] ring-4 ring-[#857cff]/30" : "border-white/90 hover:scale-105"}`}>
                         <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
                         <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${isLocationFresh(friend) ? "bg-[#5bd69a]" : "bg-[#a0a4ad]"}`}/>
                       </span>
-                      <span className="max-w-[110px] truncate rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#20232c] shadow-md">{friend.display_name || friend.username}</span>
+                      <span className="max-w-[120px] truncate rounded-full border border-white/15 bg-[#111522]/90 px-3 py-1.5 text-[10px] font-semibold tracking-[0.01em] text-white shadow-[0_5px_18px_rgba(0,0,0,0.4)] backdrop-blur-xl">{friend.display_name || friend.username}</span>
                     </button>
                   );
                 })}
@@ -410,28 +410,28 @@ export default function MapClient({ userId }: { userId: string }) {
 
             <PlaceSearch onSelect={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
-            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/75 bg-white/90 px-4 py-3 text-[#242633] shadow-[0_12px_35px_rgba(24,30,40,0.18)] backdrop-blur-xl">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#eeeaff] to-[#e1ddff] text-[#7167e8] shadow-inner"><Users size={17}/></span>
+            <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#101522]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#b8b1ff] shadow-inner"><Users size={17}/></span>
               <span><span className="block text-xs font-bold">{friends.length} znajomych</span><span className="mt-0.5 block text-[10px] text-[#777b88]">{onlineCount} udostępnia pozycję</span></span>
             </div>
 
-            <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-2xl border border-white/75 bg-white/95 text-[#272936] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl">
-              <button type="button" aria-label={mapExpanded ? "Zamknij pełny ekran mapy" : "Rozwiń mapę na pełny ekran"} aria-pressed={mapExpanded} onClick={() => setMapExpanded(value => !value)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95">{mapExpanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
-              <span className="mx-2 h-px bg-black/10"/>
+            <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/90 text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
+              <button type="button" aria-label={mapExpanded ? "Zamknij pełny ekran mapy" : "Rozwiń mapę na pełny ekran"} aria-pressed={mapExpanded} onClick={() => setMapExpanded(value => !value)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/20 hover:text-[#c7c1ff] active:scale-95">{mapExpanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
+              <span className="mx-2 h-px bg-white/10"/>
               <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95"><Plus size={17}/></button>
               <span className="mx-2 h-px bg-black/10"/>
-              <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-black/5"><Minus size={17}/></button>
+              <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-white/10"><Minus size={17}/></button>
             </div>
 
-            <button type="button" onClick={fitFriends} className="absolute bottom-14 right-4 z-20 inline-flex h-10 items-center gap-2 rounded-xl border border-white/75 bg-white/95 px-3 text-[10px] font-bold text-[#343644] shadow-[0_12px_35px_rgba(24,30,40,0.2)] backdrop-blur-xl transition hover:bg-[#f4f2ff] hover:text-[#7167e8]"><Focus size={14}/> Pokaż znajomych</button>
+            <button type="button" onClick={fitFriends} className="absolute bottom-14 right-4 z-20 inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
             {selectedFriend && (
-              <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/70 bg-white/95 p-3.5 text-[#20232c] shadow-xl backdrop-blur-xl">
-                <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full object-cover"/>
+              <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+                <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full border border-white/15 object-cover"/>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedFriend.display_name || selectedFriend.username}</p><p className="mt-0.5 text-[11px] text-[#777b88]">@{selectedFriend.username} · {timeAgo(selectedFriend.updated_at)}</p></div>
-                <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5"><X size={16}/></button>
+                <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/40 bg-white/75 px-2.5 py-1.5 text-[9px] font-medium text-[#555b64] shadow-sm backdrop-blur-md">© OpenStreetMap contributors</div>
+            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors</div>
           </section>
 
           <aside className="flex flex-col gap-5">
