@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X, Flag } from "lucide-react";
+import { ArrowLeft, Bookmark, Camera, Edit3, Grid3X3, Link2, Settings, Share2, Trash2, UserRound, X, Flag, Play, Pause, Volume2, VolumeX, Pin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import ProfileStories, { type ProfileStoryItem } from "@/components/profile-stories";
 import { parseProfileCustomization } from "@/lib/profile-customization";
 
 type Profile = {
-  id: string; username: string; display_name: string | null; bio: string | null;
+  id: string; username: string; display_name: string | null; bio: string | null; pinned_post_id?: string | null;
   avatar_url: string | null; cover_url: string | null; website: string | null;
   location: string | null; pronouns: string | null; is_private: boolean;
 };
@@ -23,6 +23,12 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const customization = parseProfileCustomization(preferences);
   const profileAccent = customization.accent;
   const [visibleSections, setVisibleSections] = useState(customization.visibleSections);
+  const [music, setMusic] = useState(customization.music);
+  const musicAudioRef = useRef<HTMLAudioElement>(null);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicTime, setMusicTime] = useState(0);
+  const [musicDuration, setMusicDuration] = useState(0);
+  const [musicVolume, setMusicVolume] = useState(0.7);
   const [appearance, setAppearance] = useState<ProfilePreferences>({
     ...(preferences ?? {}),
     profileAccent: customization.accent,
@@ -60,6 +66,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState<"posts" | "saved" | "about">("posts");
+  const pinnedPost = posts.find(post => post.id === profile.pinned_post_id) ?? null;
   const [form, setForm] = useState({
     username: profile.username, display_name: profile.display_name ?? "",
     bio: profile.bio ?? "", website: profile.website ?? "",
@@ -79,12 +86,33 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
       nameFont: appearance.nameFont,
       layout: appearance.profileLayout,
       visibleSections,
+      music,
     });
     const { error } = await supabase.from("profiles").update({ customization: nextCustomization }).eq("id", profile.id);
     setSaving(false);
     if (error) { setMessage("Nie udało się zapisać wyglądu: " + error.message); return; }
     setMessage("Zapisano wygląd profilu.");
     router.refresh();
+  }
+
+  async function toggleProfileMusic() {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      try { await audio.play(); setMusicPlaying(true); }
+      catch { setMessage("Nie udało się odtworzyć utworu. Sprawdź adres pliku."); }
+    } else {
+      audio.pause();
+      setMusicPlaying(false);
+    }
+  }
+
+  async function updatePinnedPost(postId: string) {
+    if (!supabase || !isOwner) return;
+    const { error } = await supabase.from("profiles").update({ pinned_post_id: postId || null }).eq("id", profile.id);
+    if (error) { setMessage("Nie udało się zmienić przypiętej publikacji: " + error.message); return; }
+    setProfile(current => ({ ...current, pinned_post_id: postId || null }));
+    setMessage(postId ? "Publikacja została przypięta." : "Przypięta publikacja została usunięta.");
   }
 
   async function saveProfile() {
@@ -231,6 +259,24 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
           <span><strong className="font-semibold">{followers}</strong> obserwujących</span><span className="text-zinc-600">·</span>
           <span><strong className="font-semibold">{following}</strong> obserwowanych</span>
         </div>
+        {visibleSections.pinned && pinnedPost && <section className="mt-5 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025]">
+          <div className="flex items-center gap-2 px-4 pt-3 text-xs font-semibold text-zinc-400"><Pin size={13}/> Przypięte</div>
+          {pinnedPost.media_url && (pinnedPost.media_type === "video" ? <video src={pinnedPost.media_url} controls className="mt-3 max-h-[360px] w-full bg-black object-cover"/> : <img src={pinnedPost.media_url} alt={pinnedPost.caption || "Przypięta publikacja"} className="mt-3 max-h-[420px] w-full object-cover"/>)}
+          {pinnedPost.caption && <p className="px-4 py-3 text-sm leading-6 text-zinc-300">{pinnedPost.caption}</p>}
+        </section>}
+        {visibleSections.music && music.url.startsWith("https://") && <section className="mt-5 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+          <audio ref={musicAudioRef} src={music.url} preload="metadata" onTimeUpdate={event=>setMusicTime(event.currentTarget.currentTime)} onLoadedMetadata={event=>setMusicDuration(event.currentTarget.duration || 0)} onEnded={()=>setMusicPlaying(false)}/>
+          <button type="button" onClick={()=>void toggleProfileMusic()} aria-label={musicPlaying ? "Wstrzymaj utwór" : "Odtwórz utwór"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--profile-accent)] text-white">{musicPlaying ? <Pause size={17}/> : <Play size={17}/>}</button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-[#F5F5F7]">{music.title || "Utwór profilowy"}</p>
+            <p className="truncate text-[11px] text-[#8E8E98]">{music.artist || "Muzyka profilu"}</p>
+            <input aria-label="Pozycja odtwarzania" type="range" min="0" max={musicDuration || 0} step="0.1" value={Math.min(musicTime,musicDuration || 0)} onChange={event=>{const value=Number(event.target.value);if(musicAudioRef.current)musicAudioRef.current.currentTime=value;setMusicTime(value);}} className="mt-1.5 w-full accent-[var(--profile-accent)]"/>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" aria-label={musicVolume===0 ? "Włącz dźwięk" : "Wycisz"} onClick={()=>{const audio=musicAudioRef.current;if(!audio)return;if(audio.muted){audio.muted=false;setMusicVolume(audio.volume||0.7);}else{audio.muted=true;setMusicVolume(0);}}} className="text-zinc-400 hover:text-white">{musicVolume===0 ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>
+            <input aria-label="Głośność" type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={event=>{const value=Number(event.target.value);setMusicVolume(value);if(musicAudioRef.current){musicAudioRef.current.volume=value;musicAudioRef.current.muted=value===0;}}} className="hidden w-16 accent-[var(--profile-accent)] sm:block"/>
+          </div>
+        </section>}
         <div className="mt-4 max-w-2xl text-sm">
           {profile.display_name && <p className="font-semibold">{profile.display_name}</p>}
           {visibleSections.about && preferences?.profileShowBio !== false && profile.bio && <p className="mt-1 whitespace-pre-wrap leading-5 text-zinc-200">{profile.bio}</p>}
@@ -267,9 +313,21 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
           <label className="block text-sm"><span className="mb-2 block text-zinc-400">Układ publikacji</span><select value={appearance.profileLayout ?? "grid"} onChange={e=>setAppearance(current=>({...current,profileLayout:e.target.value as "grid"|"list"}))} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white"><option value="grid">Siatka — 3 kolumny</option><option value="list">Lista</option></select></label>
           <label className="block text-sm"><span className="mb-2 block text-zinc-400">Kolor akcentu</span><div className="flex items-center gap-3"><input type="color" value={appearance.profileAccent || "#8B83FF"} onChange={e=>setAppearance(current=>({...current,profileAccent:e.target.value}))} className="h-11 w-14 cursor-pointer rounded-lg border border-white/10 bg-transparent p-1"/><span className="font-mono text-xs text-zinc-400">{appearance.profileAccent || "#8B83FF"}</span><button type="button" onClick={()=>setAppearance(current=>({...current,profileAccent:"#8B83FF"}))} className="ml-auto text-xs text-zinc-400 underline">Resetuj</button></div></label>
           <div className="sm:col-span-2">
+            <p className="mb-2 text-sm text-zinc-400">Muzyka profilu</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input value={music.url} onChange={e=>setMusic(current=>({...current,url:e.target.value}))} placeholder="Adres pliku audio HTTPS" className="rounded-lg border border-white/[0.08] bg-black px-3 py-2.5 text-xs text-white outline-none placeholder:text-zinc-600 sm:col-span-2"/>
+              <input value={music.title} onChange={e=>setMusic(current=>({...current,title:e.target.value}))} maxLength={120} placeholder="Tytuł utworu" className="rounded-lg border border-white/[0.08] bg-black px-3 py-2.5 text-xs text-white outline-none placeholder:text-zinc-600"/>
+              <input value={music.artist} onChange={e=>setMusic(current=>({...current,artist:e.target.value}))} maxLength={120} placeholder="Wykonawca" className="rounded-lg border border-white/[0.08] bg-black px-3 py-2.5 text-xs text-white outline-none placeholder:text-zinc-600"/>
+            </div>
+            <p className="mt-1 text-[11px] text-zinc-500">Odtwarzanie rozpoczyna się wyłącznie po kliknięciu użytkownika.</p>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-sm"><span className="mb-2 block text-zinc-400">Przypięta publikacja</span><select value={profile.pinned_post_id ?? ""} onChange={e=>void updatePinnedPost(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2.5 text-white"><option value="">Brak przypiętej publikacji</option>{posts.map(post=><option key={post.id} value={post.id}>{(post.caption || "Publikacja bez opisu").slice(0,80)}</option>)}</select></label>
+          </div>
+          <div className="sm:col-span-2">
             <p className="mb-2 text-sm text-zinc-400">Widoczność sekcji profilu</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {([{id:"posts",label:"Posty"},{id:"saved",label:"Zapisane"},{id:"about",label:"O mnie"},{id:"links",label:"Linki"}] as const).map(item=><label key={item.id} className="flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2.5 text-xs text-zinc-300"><input type="checkbox" checked={visibleSections[item.id]} onChange={e=>setVisibleSections(current=>({...current,[item.id]:e.target.checked}))} className="accent-[var(--profile-accent)]"/>{item.label}</label>)}
+              {([{id:"pinned",label:"Przypięte"},{id:"posts",label:"Posty"},{id:"saved",label:"Zapisane"},{id:"about",label:"O mnie"},{id:"links",label:"Linki"},{id:"music",label:"Muzyka"}] as const).map(item=><label key={item.id} className="flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2.5 text-xs text-zinc-300"><input type="checkbox" checked={visibleSections[item.id]} onChange={e=>setVisibleSections(current=>({...current,[item.id]:e.target.checked}))} className="accent-[var(--profile-accent)]"/>{item.label}</label>)}
             </div>
           </div>
         </div>
