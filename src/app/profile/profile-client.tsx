@@ -244,7 +244,7 @@ export default function ProfileClient({ profile: initialProfile, posts: initialP
 
           <div className="min-w-0 flex-1 pt-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className={"max-w-full truncate text-xl sm:text-2xl " + nameClass + " " + nameFontClass}>{profile.username}</h1>
+              <h1 className={"max-w-full truncate text-xl sm:text-2xl " + nameClass + " " + nameFontClass}>{nameStyle === "retro-tag" && <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--profile-accent)] align-middle"/>}{profile.username}</h1>
               {profile.is_private && <span className="text-xs text-zinc-400">Prywatne</span>}
               {isOwner ? <button onClick={()=>setEditing(true)} className="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm">Edytuj profil</button> : <button onClick={toggleFollow} className={"rounded-lg px-4 py-1.5 text-xs font-semibold sm:text-sm " + (followed || followRequestPending ? "bg-white/10 text-white hover:bg-white/15" : "bg-[var(--profile-accent)] text-white hover:brightness-110")}>{followed ? "Obserwujesz" : followRequestPending ? "Anuluj prośbę" : "Obserwuj"}</button>}
               <button onClick={shareProfile} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold hover:bg-[#363636] sm:text-sm"><Share2 size={14}/> Udostępnij</button>{!isOwner&&<Link href={"/report?user_id="+profile.id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-[#363636]" title="Zgłoś profil"><Flag size={14}/> Zgłoś</Link>}
