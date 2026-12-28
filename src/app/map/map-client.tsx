@@ -431,7 +431,7 @@ export default function MapClient({ userId }: { userId: string }) {
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors</div>
+            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors · © CARTO</div>
           </section>
 
           <aside className="flex flex-col gap-5">
