@@ -66,6 +66,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [viewport, setViewport] = useState({ width: 900, height: 620 });
   const [friends, setFriends] = useState<Friend[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<{ latitude: number; longitude: number; name: string; detail: string } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [mapVisibility, setMapVisibility] = useState<"mutuals" | "selected" | "nobody">("mutuals");
   const [shareDuration, setShareDuration] = useState("0");
@@ -432,7 +433,7 @@ export default function MapClient({ userId }: { userId: string }) {
                   if (!point || point.left < -80 || point.top < -90 || point.left > viewport.width + 80 || point.top > viewport.height + 80) return null;
                   const selected = selectedFriend?.id === friend.id;
                   return (
-                    <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedFriend(friend)} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
+                    <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => { setSelectedFriend(friend); setSelectedPlace(null); }} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
                       <span className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] bg-[#11131c] p-[3px] shadow-[0_0_0_5px_rgba(10,12,20,0.45),0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-200 ${selected ? "scale-110 border-[#a69eff] ring-4 ring-[#857cff]/30" : "border-white/90 hover:scale-105"} ${isLocationFresh(friend) ? "animate-[pulse_2.8s_ease-in-out_infinite]" : ""}`}>
                         <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
                         <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${isLocationFresh(friend) ? "bg-[#5bd69a]" : "bg-[#a0a4ad]"}`}/>
@@ -450,7 +451,7 @@ export default function MapClient({ userId }: { userId: string }) {
               </div>
             </div>
 
-            <PlaceSearch onSelect={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
+            <PlaceSearch onSelect={(place) => { setCenter({ latitude: place.latitude, longitude: place.longitude }); setZoom(15); setSelectedFriend(null); setSelectedPlace(place); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
             <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#101522]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#b8b1ff] shadow-inner"><Users size={17}/></span>
@@ -466,6 +467,13 @@ export default function MapClient({ userId }: { userId: string }) {
             </div>
 
             <button type="button" onClick={fitFriends} className="absolute bottom-14 right-4 z-20 inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
+            {selectedPlace && !selectedFriend && (
+              <div className="absolute bottom-4 left-4 z-20 flex w-[min(360px,calc(100%-32px))] items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#aaa4ff]"><MapPin size={18}/></span>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p></div>
+                <button type="button" aria-label="Zamknij szczegóły miejsca" onClick={() => setSelectedPlace(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
+              </div>
+            )}
             {selectedFriend && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full border border-white/15 object-cover"/>
@@ -508,7 +516,7 @@ export default function MapClient({ userId }: { userId: string }) {
               </select>
               <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Po upływie wybranego czasu baza przestanie udostępniać Twoją lokalizację.</p>
             </section>
-            <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
+            <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setSelectedPlace(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
             <p className="px-1 text-[10px] leading-5 text-[#858b9b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
           </aside>
         </div>
