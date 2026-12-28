@@ -16,17 +16,20 @@ function distanceKm(a: Point, b: Point) {
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
-export default function MapSocialTools({ userId, point, myPosition, friends, onSelectPoint }: {
+export default function MapSocialTools({ userId, point, myPosition, friends, onSelectPoint, visibility, onVisibilityChange }: {
   userId: string; point: Point; myPosition: Point | null; friends: Friend[];
-  onSelectPoint: (point: Point) => void;
+  onSelectPoint: (point: Point) => void; visibility: "mutuals" | "selected" | "nobody"; onVisibilityChange: (value: "mutuals" | "selected" | "nobody") => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [meetups, setMeetups] = useState<Meetup[]>([]);
   const [incoming, setIncoming] = useState<Array<{ id: string; meetup_id: string; status: string; meetup?: Meetup }>>([]);
   const [title, setTitle] = useState("");
-  const [placeName, setPlaceName] = useState("");
-  const [placeDetail, setPlaceDetail] = useState("");
+  const [savedPlaceName, setSavedPlaceName] = useState("");
+  const [savedPlaceDetail, setSavedPlaceDetail] = useState("");
+  const [meetupPlaceName, setMeetupPlaceName] = useState("");
+  const [meetupPlaceDetail, setMeetupPlaceDetail] = useState("");
+  const [allowedIds, setAllowedIds] = useState<string[]>([]);
   const [startsAt, setStartsAt] = useState("");
   const [selectedInvitees, setSelectedInvitees] = useState<string[]>([]);
   const [placeCategory, setPlaceCategory] = useState("other");
@@ -52,6 +55,15 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
   }, [supabase, userId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { if (!supabase) return; void supabase.from("map_location_permissions").select("viewer_id").eq("owner_id", userId).then(({ data }) => setAllowedIds((data ?? []).map((row: any) => row.viewer_id))); }, [supabase, userId]);
+  async function toggleAllowed(id: string, checked: boolean) {
+    if (!supabase) return;
+    const previous = allowedIds;
+    const next = checked ? [...previous, id] : previous.filter((value) => value !== id);
+    setAllowedIds(next);
+    const result = checked ? await supabase.from("map_location_permissions").upsert({ owner_id: userId, viewer_id: id }) : await supabase.from("map_location_permissions").delete().eq("owner_id", userId).eq("viewer_id", id);
+    if (result.error) { setAllowedIds(previous); setNotice("Nie udało się zmienić listy osób z dostępem."); }
+  }
 
   const nearby = useMemo(() => {
     if (!myPosition) return [];
@@ -63,12 +75,12 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
 
   async function saveCurrentPlace() {
     if (!supabase || busy) return;
-    const name = placeName.trim();
+    const name = savedPlaceName.trim();
     if (!name) { setNotice("Wpisz nazwę miejsca przed zapisaniem."); return; }
     setBusy(true); setNotice("");
-    const { error } = await supabase.from("map_saved_places").insert({ user_id: userId, name, detail: placeDetail.trim(), category: placeCategory, latitude: point.latitude, longitude: point.longitude });
+    const { error } = await supabase.from("map_saved_places").insert({ user_id: userId, name, detail: savedPlaceDetail.trim(), category: placeCategory, latitude: point.latitude, longitude: point.longitude });
     if (error) setNotice("Nie udało się zapisać miejsca. Spróbuj ponownie.");
-    else { setPlaceName(""); setPlaceDetail(""); setNotice("Miejsce zapisane."); await refresh(); }
+    else { setSavedPlaceName(""); setSavedPlaceDetail(""); setNotice("Miejsce zapisane."); await refresh(); }
     setBusy(false);
   }
 
@@ -81,12 +93,12 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
 
   async function createMeetup() {
     if (!supabase || busy) return;
-    if (!title.trim() || !placeName.trim() || !startsAt) { setNotice("Uzupełnij nazwę spotkania, miejsce i termin."); return; }
+    if (!title.trim() || !meetupPlaceName.trim() || !startsAt) { setNotice("Uzupełnij nazwę spotkania, miejsce i termin."); return; }
     const start = new Date(startsAt);
     if (Number.isNaN(start.getTime()) || start.getTime() <= Date.now()) { setNotice("Wybierz termin w przyszłości."); return; }
     setBusy(true); setNotice("");
     const { data, error } = await supabase.from("map_meetups").insert({
-      organizer_id: userId, title: title.trim(), place_name: placeName.trim(), place_detail: placeDetail.trim(),
+      organizer_id: userId, title: title.trim(), place_name: meetupPlaceName.trim(), place_detail: meetupPlaceDetail.trim(),
       latitude: point.latitude, longitude: point.longitude, starts_at: start.toISOString(),
     }).select("id").single();
     if (error || !data) { setNotice("Nie udało się utworzyć spotkania."); setBusy(false); return; }
@@ -95,7 +107,7 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
       if (inviteError) setNotice("Spotkanie utworzone, ale nie udało się wysłać wszystkich zaproszeń.");
       else setNotice("Spotkanie utworzone, a zaproszenia wysłane.");
     } else setNotice("Spotkanie utworzone.");
-    setTitle(""); setPlaceName(""); setPlaceDetail(""); setStartsAt(""); setSelectedInvitees([]);
+    setTitle(""); setMeetupPlaceName(""); setMeetupPlaceDetail(""); setStartsAt(""); setSelectedInvitees([]);
     await refresh(); setBusy(false);
   }
 
@@ -120,9 +132,18 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
       </section>
 
       <section className="rounded-[22px] border border-white/[0.09] bg-gradient-to-br from-[#171722] to-[#0d0e13] p-4">
+        <div className="mb-3 flex items-center gap-2"><Users size={15} className="text-[#aaa4ff]"/><h3 className="text-sm font-semibold">Kto widzi Twoją lokalizację</h3></div>
+        <select value={visibility} onChange={(e) => onVisibilityChange(e.target.value as "mutuals" | "selected" | "nobody")} className="h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none">
+          <option value="mutuals">Wzajemni znajomi</option><option value="selected">Tylko wybrane osoby</option><option value="nobody">Nikt (ukryta lokalizacja)</option>
+        </select>
+        {visibility === "selected" && <div className="mt-3 max-h-36 space-y-1 overflow-y-auto">
+          {friends.map((friend) => <label key={friend.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-white/[0.04]"><input type="checkbox" checked={allowedIds.includes(friend.id)} onChange={(e) => void toggleAllowed(friend.id, e.target.checked)} className="accent-[#9188ff]"/><span>{friend.display_name || friend.username}</span></label>)}
+          {friends.length === 0 && <p className="text-[10px] text-[#858b9b]">Najpierw dodaj wzajemnych znajomych.</p>}
+        </div>}
+        <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Dostęp jest egzekwowany przez polityki RLS w bazie, nie tylko przez interfejs.</p>
         <div className="mb-3 flex items-center gap-2"><Bookmark size={15} className="text-[#aaa4ff]"/><h3 className="text-sm font-semibold">Zapisane miejsca</h3></div>
-        <input value={placeName} onChange={(e) => setPlaceName(e.target.value)} placeholder="Nazwa miejsca na środku mapy" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
-        <input value={placeDetail} onChange={(e) => setPlaceDetail(e.target.value)} placeholder="Adres lub krótki opis (opcjonalnie)" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
+        <input value={savedPlaceName} onChange={(e) => setSavedPlaceName(e.target.value)} placeholder="Nazwa miejsca na środku mapy" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
+        <input value={savedPlaceDetail} onChange={(e) => setSavedPlaceDetail(e.target.value)} placeholder="Adres lub krótki opis (opcjonalnie)" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
         <select value={placeCategory} onChange={(e) => setPlaceCategory(e.target.value)} className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none"><option value="other">Inne</option><option value="food">Restauracja</option><option value="coffee">Kawiarnia</option><option value="shopping">Zakupy</option><option value="sightseeing">Atrakcja</option></select>
         <button disabled={busy} onClick={saveCurrentPlace} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#9188ff] text-xs font-bold text-[#10101a] disabled:opacity-50"><Bookmark size={14}/> Zapisz środek mapy</button>
         <div className="mt-3 space-y-2">
@@ -137,8 +158,8 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
       <section className="rounded-[22px] border border-white/[0.09] bg-gradient-to-br from-[#171722] to-[#0d0e13] p-4">
         <div className="mb-3 flex items-center gap-2"><CalendarDays size={15} className="text-[#aaa4ff]"/><h3 className="text-sm font-semibold">Zaplanuj spotkanie</h3></div>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nazwa spotkania" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
-        <input value={placeName} onChange={(e) => setPlaceName(e.target.value)} placeholder="Miejsce spotkania" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
-        <input value={placeDetail} onChange={(e) => setPlaceDetail(e.target.value)} placeholder="Adres / szczegóły" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
+        <input value={meetupPlaceName} onChange={(e) => setMeetupPlaceName(e.target.value)} placeholder="Miejsce spotkania" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
+        <input value={meetupPlaceDetail} onChange={(e) => setMeetupPlaceDetail(e.target.value)} placeholder="Adres / szczegóły" className="mb-2 h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs outline-none focus:border-[#aaa4ff]/40"/>
         <label className="mb-1 block text-[10px] text-[#858b9b]">Data i godzina</label>
         <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="mb-3 h-10 w-full rounded-xl border border-white/[0.08] bg-[#171722] px-3 text-xs outline-none"/>
         <p className="mb-2 flex items-center gap-2 text-[10px] font-semibold text-[#aeb3c1]"><Users size={13}/> Zaproś wzajemnych znajomych</p>
