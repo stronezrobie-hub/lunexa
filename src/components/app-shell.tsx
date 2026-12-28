@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X } from "lucide-react";
+import { Bell, ChevronDown, Compass, Home, LogOut, MessageCircle, PlusSquare, Search, Settings, ShieldCheck, UserRound, X, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { username: string; avatar_url: string | null };
@@ -11,6 +11,7 @@ type Account = { email: string | null; created_at: string | null };
 
 const items = [
   { label: "Start", href: "/home", icon: Home },
+  { label: "Mapa", href: "/map", icon: MapPin },
   { label: "Odkrywaj", href: "/explore", icon: Compass },
   { label: "Szukaj", href: "/search", icon: Search },
   { label: "Wiadomości", href: "/messages", icon: MessageCircle },
@@ -143,7 +144,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
       <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.09] bg-[#080808]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
-        {[items[0], items[1], { label: "Utwórz", href: "/home#create", icon: PlusSquare }, items[3], items[4], items[6]].map(item => navLink(item, true))}
+        {[items[0], items[1], items[2], { label: "Utwórz", href: "/home#create", icon: PlusSquare }, items[4], items[5], items[7]].map(item => navLink(item, true))}
       </nav>
     </div>
   );
