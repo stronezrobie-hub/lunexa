@@ -11,14 +11,13 @@ type Account = { email: string | null; created_at: string | null };
 
 const items = [
   { label: "Start", href: "/home", icon: Home },
-  { label: "Mapa", href: "/map", icon: MapPin },
-  { label: "Odkrywaj", href: "/explore", icon: Compass },
   { label: "Szukaj", href: "/search", icon: Search },
+  { label: "Odkrywaj", href: "/explore", icon: Compass },
   { label: "Wiadomości", href: "/messages", icon: MessageCircle },
   { label: "Powiadomienia", href: "/notifications", icon: Bell },
-  { label: "Co nowego?", href: "/whats-new", icon: Megaphone },
-  { label: "Ustawienia", href: "/settings", icon: Settings },
+  { label: "Utwórz", href: "/home#create", icon: PlusSquare },
   { label: "Profil", href: "/profile", icon: UserRound },
+  { label: "Ustawienia", href: "/settings", icon: Settings },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -127,8 +126,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!profile) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.07] bg-[#09090f]/95 px-5 py-7 shadow-[18px_0_60px_rgba(0,0,0,0.16)] backdrop-blur-2xl md:flex">
+    <div className="min-h-screen bg-[#070709] text-[#F5F5F7]">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/[0.08] bg-[#070709] px-5 py-7 md:flex">
         <Link href="/home" className="group mb-10 flex items-center gap-3 px-2" aria-label="Lunexa — strona główna">
           <img src="/lunexa-mark.svg" alt="" className="h-10 w-10 drop-shadow-[0_0_18px_rgba(151,139,255,0.35)] transition duration-300 group-hover:scale-105"/>
           <span className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#aaa1ff] bg-clip-text text-[27px] font-black tracking-[-0.09em] text-transparent">lunexa.</span>
@@ -143,15 +142,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_55%_-20%,rgba(113,99,220,0.09),transparent_52%)] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
+      <div className="min-h-screen bg-[#070709] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
       <div className="fixed right-4 top-4 z-[60] md:hidden">
         {menuOpen && <><button aria-label="Zamknij menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[-1] bg-black/50"/><div className="absolute right-0 top-14">{accountMenu}</div></>}
         <button type="button" onClick={() => setMenuOpen(v => !v)} aria-label="Otwórz menu konta" aria-expanded={menuOpen} className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-[#151515] shadow-lg">
           {menuOpen ? <X size={18}/> : <img src={profile.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full object-cover"/>}
         </button>
       </div>
-      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#09090f]/90 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:hidden">
-        {[items[0], items[1], items[2], { label: "Utwórz", href: "/home#create", icon: PlusSquare }, items[4], items[5], items[7]].map(item => navLink(item, true))}
+      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#070709]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+        {[items[0], items[1], items[2], items[5], items[3], items[4]].map(item => navLink(item, true))}
       </nav>
     </div>
   );
