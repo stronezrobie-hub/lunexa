@@ -134,7 +134,7 @@ export default function MapClient({ userId }: { userId: string }) {
     if (heartbeatId.current) clearInterval(heartbeatId.current);
   }, []);
 
-  const sendPosition = useCallback(async (position: GeolocationPosition) => {
+  const sendPosition = useCallback(async (position: GeolocationPosition, recenter = false) => {
     if (!supabase) return false;
     const now = Date.now();
     if (now - lastSentAt.current < 12000) return true;
@@ -152,8 +152,10 @@ export default function MapClient({ userId }: { userId: string }) {
       return false;
     }
     setMyPosition({ latitude, longitude });
-    setCenter({ latitude, longitude });
-    setZoom((value) => Math.max(value, 14));
+    if (recenter) {
+      setCenter({ latitude, longitude });
+      setZoom((value) => Math.max(value, 14));
+    }
     setNotice("");
     void refreshFriends();
     return true;
@@ -170,7 +172,7 @@ export default function MapClient({ userId }: { userId: string }) {
     try {
       const position = await getCurrentPosition();
       lastSentAt.current = 0;
-      const saved = await sendPosition(position);
+      const saved = await sendPosition(position, true);
       if (!saved) throw new Error("Nie udało się zapisać lokalizacji.");
       watchId.current = navigator.geolocation.watchPosition(
         (nextPosition) => void sendPosition(nextPosition),
