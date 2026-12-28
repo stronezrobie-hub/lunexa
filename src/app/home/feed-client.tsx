@@ -56,10 +56,10 @@ function relativeTime(value: string) {
 export default function HomeFeed({ username, currentUserId, profile, theme, initialPosts, initialStories }: { username: string; currentUserId: string; profile: { display_name: string | null; avatar_url: string | null; is_private: boolean }; theme: ThemeData | null; initialPosts: Post[]; initialStories: StoryItem[] }) {
   const preferences = theme?.preferences ?? {};
   const rootStyle = {
-    "--lx-bg": "#070709",
+    "--lx-bg": theme?.background_color ?? "#070709",
     "--profile-accent": theme?.accent_color ?? "#8B83FF",
-    "--lx-surface": "#111115",
-    "--lx-text": "#F5F5F7",
+    "--lx-surface": theme?.surface_color ?? "#111115",
+    "--lx-text": theme?.text_color ?? "#F5F5F7",
     "--lx-accent": theme?.accent_color ?? "var(--profile-accent)",
     "--lx-secondary": theme?.secondary_color ?? "#8B83FF",
     "--lx-post-radius": preferences.cornerRadius === "small" ? "8px" : preferences.cornerRadius === "large" ? "22px" : "14px",
