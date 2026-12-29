@@ -67,26 +67,26 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
 
   return (
     <div className="absolute left-3 right-16 top-3 z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(440px,calc(100%-180px))] sm:-translate-x-1/2">
-      <div className="rounded-2xl border border-white/15 bg-[#101522]/90 p-2 text-white shadow-[0_14px_40px_rgba(0,0,0,0.42)] backdrop-blur-2xl transition focus-within:border-[#a69eff]/50 focus-within:shadow-[0_0_0_3px_rgba(139,131,255,0.12)]">
-      <form onSubmit={search} className="flex h-9 items-center gap-2.5 px-2">
-        <MapPin size={16} className="shrink-0 text-[#aaa2ff]" />
-        <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Znajdź miejsce lub adres" placeholder="Znajdź miejsce lub adres..." className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-[#82899b]" />
-        {query && <button type="button" onClick={() => { setQuery(""); setPlaces([]); setError(""); }} aria-label="Wyczyść wyszukiwanie" className="rounded-md p-1 text-white/55 hover:bg-white/10 hover:text-white"><X size={14}/></button>}
-        <button type="submit" disabled={loading || query.trim().length < 2} aria-label="Szukaj miejsca" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#aaa3ff] to-[#8278ff] text-[#11121b] transition hover:brightness-110 disabled:opacity-40">{loading ? <LoaderCircle size={15} className="animate-spin"/> : <Search size={15}/>}</button>
+      <div className="rounded-full border border-white/90 bg-white/95 p-1.5 text-[#222832] shadow-[0_4px_22px_rgba(0,0,0,0.16)] backdrop-blur-2xl transition focus-within:border-[#3478f6]/50 focus-within:shadow-[0_0_0_3px_rgba(52,120,246,0.12)]">
+      <form onSubmit={search} className="flex h-11 items-center gap-2.5 px-2.5">
+        <Search size={17} className="shrink-0 text-[#737b88]" />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Znajdź miejsce lub adres" placeholder="Znajdź miejsce lub adres..." className="min-w-0 flex-1 bg-transparent text-[14px] text-[#202630] outline-none placeholder:text-[#7c8490]" />
+        {query && <button type="button" onClick={() => { setQuery(""); setPlaces([]); setError(""); }} aria-label="Wyczyść wyszukiwanie" className="rounded-full p-1 text-[#7c8490] hover:bg-black/5 hover:text-[#202630]"><X size={14}/></button>}
+        <button type="submit" disabled={loading || query.trim().length < 2} aria-label="Szukaj miejsca" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3478f6] text-white transition hover:brightness-110 disabled:opacity-40">{loading ? <LoaderCircle size={15} className="animate-spin"/> : <Search size={15}/>}</button>
       </form>
-      <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-2"><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Kategoria miejsca" className="max-w-[150px] rounded-lg border border-white/[0.08] bg-[#171722] px-2 py-1.5 text-[10px] text-[#c8c9d4] outline-none"><option value="all">Wszystkie miejsca</option><option value="food">Restauracje</option><option value="coffee">Kawiarnie</option><option value="shopping">Sklepy</option><option value="sightseeing">Atrakcje</option></select><span className="text-[9px] text-[#747d91]">Photon · OpenStreetMap</span></div>
+      <div className="hidden items-center justify-between gap-2 px-2 pb-1 pt-2 sm:flex"><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Kategoria miejsca" className="max-w-[150px] rounded-lg border border-black/[0.08] bg-white px-2 py-1.5 text-[10px] text-[#444b55] outline-none"><option value="all">Wszystkie miejsca</option><option value="food">Restauracje</option><option value="coffee">Kawiarnie</option><option value="shopping">Sklepy</option><option value="sightseeing">Atrakcje</option></select><span className="text-[9px] text-[#7b8490]">Photon · OpenStreetMap</span></div>
       </div>
-      {query.trim().length === 0 && recentSearches.length > 0 && <div className="mt-2 rounded-xl border border-white/10 bg-[#101522]/95 p-3 text-white shadow-xl backdrop-blur-xl"><p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-[#858b9b]">Ostatnie wyszukiwania</p><div className="flex flex-wrap gap-1.5">{recentSearches.map((item) => <button key={item} type="button" onClick={() => setQuery(item)} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[10px] text-[#c8c9d4] hover:bg-white/[0.08]">{item}</button>)}</div></div>}
+      {query.trim().length === 0 && recentSearches.length > 0 && <div className="mt-2 rounded-2xl border border-white bg-white/95 p-3 text-[#242a33] shadow-xl backdrop-blur-xl"><p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-[#7d8590]">Ostatnie wyszukiwania</p><div className="flex flex-wrap gap-1.5">{recentSearches.map((item) => <button key={item} type="button" onClick={() => setQuery(item)} className="rounded-full border border-black/10 bg-black/[0.035] px-2.5 py-1.5 text-[10px] text-[#444b55] hover:bg-black/[0.08]">{item}</button>)}</div></div>}
       {(places.length > 0 || error) && (
-        <div className="mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/[0.97] text-white shadow-[0_20px_55px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+        <div className="mt-2 overflow-hidden rounded-2xl border border-white bg-white/[0.98] text-[#202630] shadow-[0_12px_36px_rgba(0,0,0,0.18)] backdrop-blur-2xl">
           {places.map((place) => (
-            <button key={place.id} type="button" onClick={() => { onSelect({ latitude: place.latitude, longitude: place.longitude, name: place.name, detail: place.detail }); setQuery(place.name); setPlaces([]); setError(""); }} className="flex w-full items-start gap-3 border-b border-white/[0.07] px-4 py-3.5 text-left last:border-0 hover:bg-white/[0.06]">
-              <MapPin size={15} className="mt-0.5 shrink-0 text-[#aaa2ff]"/>
-              <span className="min-w-0"><span className="block truncate text-xs font-semibold">{place.name}</span><span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-[#9299aa]">{place.detail}</span></span>
+            <button key={place.id} type="button" onClick={() => { onSelect({ latitude: place.latitude, longitude: place.longitude, name: place.name, detail: place.detail }); setQuery(place.name); setPlaces([]); setError(""); }} className="flex w-full items-start gap-3 border-b border-black/[0.07] px-4 py-3.5 text-left last:border-0 hover:bg-black/[0.035]">
+              <MapPin size={15} className="mt-0.5 shrink-0 text-[#3478f6]"/>
+              <span className="min-w-0"><span className="block truncate text-xs font-semibold">{place.name}</span><span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-[#747d89]">{place.detail}</span></span>
             </button>
           ))}
-          {error && <p role="status" className="px-3 py-3 text-xs text-[#777b88]">{error}</p>}
-          <p className="border-t border-white/[0.07] px-4 py-2.5 text-[9px] text-[#747d91]">Wyniki wyszukiwania: OpenStreetMap · Photon</p>
+          {error && <p role="status" className="px-3 py-3 text-xs text-[#747d89]">{error}</p>}
+          <p className="border-t border-black/[0.07] px-4 py-2.5 text-[9px] text-[#7b8490]">Wyniki wyszukiwania: OpenStreetMap · Photon</p>
         </div>
       )}
     </div>
