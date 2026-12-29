@@ -18,7 +18,7 @@ function distanceKm(a: Point, b: Point) {
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
-export default function MapSocialTools({ userId, point, myPosition, friends, onSelectPoint, visibility, onVisibilityChange }: {
+export default function MapSocialTools({ userId, point, myPosition, friends, onSelectPoint, onMapDataChange, visibility, onVisibilityChange }: {
   userId: string; point: Point; myPosition: Point | null; friends: Friend[];
   onSelectPoint: (point: Point) => void; onMapDataChange: (items: MapMapItem[]) => void; visibility: "mutuals" | "selected" | "nobody"; onVisibilityChange: (value: "mutuals" | "selected" | "nobody") => void;
 }) {
