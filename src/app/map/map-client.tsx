@@ -453,7 +453,7 @@ export default function MapClient({ userId }: { userId: string }) {
         result.push({
           key: `${zoom}-${wrappedX}-${y}`,
           url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
-          fallbackUrl: `https://a.tile.openstreetmap.fr/hot/${zoom}/${wrappedX}/${y}.png`,
+          fallbackUrl: `https://a.tile.openstreetmap.fr/osmfr/${zoom}/${wrappedX}/${y}.png`,
           left: x * TILE_SIZE - topLeft.x,
           top: y * TILE_SIZE - topLeft.y,
         });
@@ -554,12 +554,12 @@ export default function MapClient({ userId }: { userId: string }) {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#070910] px-0 pb-0 pt-0 text-white sm:px-5 sm:pb-5 sm:pt-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
+    <main className="lunexa-map-page relative min-h-screen overflow-hidden bg-[#070910] px-0 pb-0 pt-0 text-white sm:px-5 sm:pb-5 sm:pt-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
       <div className="relative z-[1] mx-auto max-w-[1500px]">
         <header className="mb-3 hidden flex-col gap-3 sm:mb-4 sm:flex sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#a49cff]/20 bg-[#8b83ff]/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#c5c0ff] shadow-[0_0_30px_rgba(139,131,255,0.08)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff] shadow-[0_0_10px_#a5a9ff]" /> LUNEXA · SOCIAL MAP
+              <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff] shadow-[0_0_10px_#a5a9ff]" /> LUNEXA / MAPA
             </div>
             <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-[26px] font-semibold tracking-[-0.06em] text-transparent sm:text-[34px]">Mapa znajomych</h1>
             <p className="mt-1 max-w-xl text-xs leading-5 text-[#9298aa] sm:mt-2 sm:text-[13px] sm:leading-6">Znajomi, miejsca i trasy samochodowe — z kontrolą prywatności.</p>
@@ -583,18 +583,18 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" aria-live="polite" className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+68px)] z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/95 px-4 py-2.5 text-xs font-medium leading-5 text-[#28313d] shadow-[0_8px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl"><span className="min-w-0">{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#596273] hover:bg-black/5"><X size={15}/></button></div>}
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#e8e6e1] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
+          <section className={`lunexa-map-frame group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#e8e6e1] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
             <div
               ref={mapRef}
-              className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
+              className="lunexa-map-viewport absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
-              <div className="absolute inset-0 overflow-hidden bg-[#e8edf2]">
-                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
+              <div className="lunexa-map-tiles absolute inset-0 overflow-hidden bg-[#e8edf2]">
+                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="lunexa-map-tile pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
                 {drivingRoute && routeLine && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] h-full w-full overflow-visible"><polyline points={routeLine} fill="none" stroke="#111827" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/><polyline points={routeLine} fill="none" stroke="#9188ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
@@ -634,28 +634,28 @@ export default function MapClient({ userId }: { userId: string }) {
               <Link href="/profile" aria-label="Twój profil" className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><UserRound size={23}/></Link>
               <Link href="/notifications" aria-label="Powiadomienia" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><Bell size={23}/></Link>
             </div>
-            <div className="absolute bottom-[calc(174px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#343a43] shadow-[0_3px_14px_rgba(25,35,50,0.18)] sm:hidden">
+            <div className="lunexa-map-controls-mobile absolute bottom-[calc(174px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#343a43] shadow-[0_3px_14px_rgba(25,35,50,0.18)] sm:hidden">
               <button type="button" onClick={() => changeZoom(1)} aria-label="Przybliż mapę" disabled={zoom >= 18} className="flex h-11 w-11 items-center justify-center disabled:opacity-35"><Plus size={19}/></button>
               <span className="mx-2 h-px bg-black/10"/>
               <button type="button" onClick={() => changeZoom(-1)} aria-label="Oddal mapę" disabled={zoom <= 3} className="flex h-11 w-11 items-center justify-center disabled:opacity-35"><Minus size={19}/></button>
             </div>
-            <div className="absolute bottom-[calc(118px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:hidden">
+            <div className="lunexa-map-locate-mobile absolute bottom-[calc(118px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:hidden">
               <button type="button" onClick={() => void locateMe()} aria-label="Pokaż moją lokalizację" className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-white/95 text-[#343a43] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><LocateFixed size={24}/></button>
             </div>
-            <button type="button" onClick={() => { setShowMobilePanel((value) => !value); setFriendQuery(""); }} aria-expanded={showMobilePanel} aria-controls="map-tools" className="absolute bottom-[calc(88px+env(safe-area-inset-bottom))] left-3 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-3.5 text-[11px] font-semibold text-[#28313d] shadow-[0_3px_14px_rgba(25,35,50,0.17)] sm:hidden"><Users size={16} className="text-[#3478f6]"/><span>Znajomi i opcje</span><span className="rounded-full bg-[#3478f6]/10 px-2 py-0.5 text-[10px] tabular-nums text-[#245fca]">{onlineCount}</span></button>
-            <nav aria-label="Skróty mapy" className="absolute bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/90 bg-white/95 p-1.5 shadow-[0_4px_22px_rgba(25,35,50,0.18)] backdrop-blur-2xl sm:hidden">
+            <button type="button" onClick={() => { setShowMobilePanel((value) => !value); setFriendQuery(""); }} aria-expanded={showMobilePanel} aria-controls="map-tools" className="lunexa-map-tools-toggle absolute bottom-[calc(88px+env(safe-area-inset-bottom))] left-3 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-3.5 text-[11px] font-semibold text-[#28313d] shadow-[0_3px_14px_rgba(25,35,50,0.17)] sm:hidden"><Users size={16} className="text-[#3478f6]"/><span>Znajomi i opcje</span><span className="rounded-full bg-[#3478f6]/10 px-2 py-0.5 text-[10px] tabular-nums text-[#245fca]">{onlineCount}</span></button>
+            <nav aria-label="Skróty mapy" className="lunexa-map-shortcuts absolute bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/90 bg-white/95 p-1.5 shadow-[0_4px_22px_rgba(25,35,50,0.18)] backdrop-blur-2xl sm:hidden">
               <Link href="/home" aria-label="Strona główna" className="flex h-12 w-14 items-center justify-center rounded-full text-[#333943] transition active:bg-black/5"><Home size={30} /></Link>
               <Link href="/messages" aria-label="Wiadomości" className="flex h-12 w-14 items-center justify-center rounded-full text-[#333943] transition active:bg-black/5"><MessageCircle size={24} /></Link>
               <Link href="/home#create" aria-label="Utwórz post" className="flex h-12 w-14 items-center justify-center rounded-full bg-[#3478f6] text-white shadow-[0_2px_8px_rgba(52,120,246,0.35)] transition active:scale-95"><Plus size={34} strokeWidth={3}/></Link>
             </nav>
             <PlaceSearch onSelect={(place) => { setCenter({ latitude: place.latitude, longitude: place.longitude }); setZoom(15); setSelectedFriend(null); setSelectedPlace(place); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
-            <div className="pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-2.5 rounded-2xl sm:flex border border-white/15 bg-[#101522]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#b8b1ff] shadow-inner"><Users size={17}/></span>
-              <span><span className="block text-xs font-bold">{friends.length} znajomych</span><span className="mt-0.5 block text-[10px] text-[#777b88]">{onlineCount} udostępnia pozycję</span></span>
+            <div className="lunexa-map-brand pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-3 rounded-2xl border px-3.5 py-3 text-white backdrop-blur-2xl sm:flex">
+              <span className="lunexa-map-brand-mark flex h-10 w-10 items-center justify-center rounded-[14px] text-lg font-black">L</span>
+              <span><span className="block text-[10px] font-black uppercase tracking-[0.2em] text-white">Lunexa <span className="text-[#aaa4ff]">Atlas</span></span><span className="mt-1 block text-[10px] text-white/65">{friends.length} znajomych <span className="mx-1 text-white/25">·</span> {onlineCount} aktywnych</span></span>
             </div>
 
-            <div className="absolute right-4 top-4 z-20 hidden flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/90 text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:flex">
+            <div className="lunexa-map-controls-desktop absolute right-4 top-4 z-20 hidden flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/90 text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:flex">
               <button type="button" aria-label={mapExpanded ? "Zamknij pełny ekran mapy" : "Rozwiń mapę na pełny ekran"} aria-pressed={mapExpanded} onClick={() => setMapExpanded(value => !value)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/20 hover:text-[#c7c1ff] active:scale-95">{mapExpanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
               <span className="mx-2 h-px bg-white/10"/>
               <button type="button" aria-label="Przybliż mapę" onClick={() => changeZoom(1)} className="flex h-11 w-11 items-center justify-center transition duration-150 hover:bg-[#8178ff]/10 hover:text-[#7167e8] active:scale-95"><Plus size={17}/></button>
@@ -693,10 +693,10 @@ export default function MapClient({ userId }: { userId: string }) {
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] right-3 z-10 rounded-full border border-white/85 bg-white/90 px-2.5 py-1.5 text-[10px] font-medium text-[#4c5664] shadow-[0_2px_10px_rgba(25,35,50,0.12)] sm:bottom-3">© OpenStreetMap · OSRM</div>
+            <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] right-3 z-10 rounded-full border border-white/85 bg-white/90 px-2.5 py-1.5 text-[10px] font-medium text-[#4c5664] shadow-[0_2px_10px_rgba(25,35,50,0.12)] sm:bottom-3">© OpenStreetMap · CARTO · OSRM</div>
           </section>
 
-          <aside className={`fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
+          <aside className={`lunexa-map-sidebar fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
             <div className="flex items-center justify-between px-1 pb-1 sm:hidden"><span className="text-sm font-bold text-white">Panel mapy</span><button type="button" onClick={() => setShowMobilePanel(false)} aria-label="Zamknij panel mapy" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-white/75"><X size={16}/></button></div>
             <section id="map-tools" className="rounded-[24px] border border-[#aaa4ff]/20 bg-gradient-to-br from-[#211f36] via-[#151522] to-[#0d0e13] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
               <div className="mb-3 flex items-center gap-2"><MapPin size={16} className="text-[#aaa4ff]"/><h2 className="text-sm font-semibold">Narzędzia mapy</h2></div>

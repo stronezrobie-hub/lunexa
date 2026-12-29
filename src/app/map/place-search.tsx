@@ -66,8 +66,8 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
   }
 
   return (
-    <div className="absolute left-3 right-[108px] top-[calc(env(safe-area-inset-top)+10px)] z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(440px,calc(100%-180px))] sm:-translate-x-1/2">
-      <div className="rounded-full border border-white/90 bg-white/95 p-1.5 text-[#222832] shadow-[0_4px_22px_rgba(0,0,0,0.16)] backdrop-blur-2xl transition focus-within:border-[#3478f6]/50 focus-within:shadow-[0_0_0_3px_rgba(52,120,246,0.12)]">
+    <div className="lunexa-map-search absolute left-3 right-[108px] top-[calc(env(safe-area-inset-top)+10px)] z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(440px,calc(100%-180px))] sm:-translate-x-1/2">
+      <div className="lunexa-map-search-surface rounded-full border border-white/90 bg-white/95 p-1.5 text-[#222832] shadow-[0_4px_22px_rgba(0,0,0,0.16)] backdrop-blur-2xl transition focus-within:border-[#3478f6]/50 focus-within:shadow-[0_0_0_3px_rgba(52,120,246,0.12)]">
       <form onSubmit={search} className="flex min-h-11 items-center gap-2.5 px-2.5">
         <Search size={17} className="shrink-0 text-[#737b88]" />
         <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Znajdź miejsce lub adres" placeholder="Znajdź miejsce lub adres..." className="min-w-0 flex-1 bg-transparent text-[14px] text-[#202630] outline-none placeholder:text-[#7c8490]" />
