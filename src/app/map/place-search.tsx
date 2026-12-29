@@ -32,15 +32,13 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
     setError("");
     setPlaces([]);
     try {
-      const categoryTags: Record<string, string> = { food: "amenity:restaurant", coffee: "amenity:cafe", shopping: "shop", sightseeing: "tourism:attraction" };
-      const tag = categoryTags[category];
-      const params = new URLSearchParams({ q: value, limit: "12", lang: "pl" });
-      if (tag) params.set("osm_tag", tag);
-      const response = await fetch("https://photon.komoot.io/api/?" + params.toString(), {
+      const params = new URLSearchParams({ q: value, category });
+      const response = await fetch("/api/map/search?" + params.toString(), {
         headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(16000),
       });
-      if (!response.ok) throw new Error("Nie udało się wyszukać miejsca.");
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "search_unavailable");
       const results: Place[] = (data.features ?? []).map((feature: any, index: number) => {
         const properties = feature.properties ?? {};
         const parts = [properties.street, properties.housenumber, properties.postcode, properties.city || properties.town || properties.village, properties.state, properties.country].filter(Boolean);
@@ -57,8 +55,11 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
       setRecentSearches(nextRecent);
       try { window.localStorage.setItem("lunexa-map-searches", JSON.stringify(nextRecent)); } catch { /* local history is optional */ }
       if (results.length === 0) setError("Nie znaleziono miejsca. Spróbuj wpisać dokładniejszą nazwę lub adres.");
-    } catch {
-      setError("Wyszukiwanie jest chwilowo niedostępne. Spróbuj ponownie.");
+    } catch (cause) {
+      const reason = cause instanceof Error ? cause.message : "";
+      setError(reason === "search_unavailable" || reason === "TimeoutError"
+        ? "Wyszukiwanie jest chwilowo niedostępne. Spróbuj ponownie."
+        : "Nie udało się pobrać wyników. Sprawdź połączenie i spróbuj ponownie.");
     } finally {
       setLoading(false);
     }
