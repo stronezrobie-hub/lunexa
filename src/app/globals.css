@@ -71,3 +71,19 @@ button { cursor: pointer; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Lunexa mobile experience: safe areas, touch targets and stable viewport sizing. */
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+@media (max-width: 767px) {
+  body { min-width: 320px; }
+  .lunexa-theme { min-height: 100svh; }
+  .lunexa-theme main { padding-top: max(14px, env(safe-area-inset-top)); }
+  .lunexa-theme button, .lunexa-theme a, .lunexa-theme select { -webkit-tap-highlight-color: transparent; }
+  .lunexa-theme input, .lunexa-theme textarea, .lunexa-theme select { font-size: 16px; }
+  .lunexa-theme [data-mobile-scroll] { overscroll-behavior: contain; }
+}
+@supports (height: 100dvh) {
+  .lunexa-theme { min-height: 100dvh; }
+}
