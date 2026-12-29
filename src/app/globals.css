@@ -233,3 +233,105 @@ body { overscroll-behavior-y: none; }
 .lunexa-map-page [class~="text-[#3478f6]"] { color: #9187ff !important; }
 .lunexa-map-page [class~="border-[#3478f6]"] { border-color: #9287ff !important; }
 .lunexa-map-page [class~="ring-[#3478f6]/20"] { --tw-ring-color: rgba(146,135,255,.22) !important; }
+
+
+/* Map refinement: restrained product UI and a legible, unfiltered basemap. */
+.lunexa-map-page {
+  background: #0c0d12 !important;
+}
+.lunexa-map-page::before,
+.lunexa-map-page::after { display: none !important; }
+.lunexa-map-page header h1 {
+  background: none !important;
+  color: #f4f4f5 !important;
+  -webkit-text-fill-color: currentColor !important;
+  letter-spacing: -0.045em !important;
+}
+.lunexa-map-page header > div:first-child > div:first-child {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #aaa4ff !important;
+  letter-spacing: .16em !important;
+}
+.lunexa-map-page .lunexa-map-frame {
+  background: #e8edf0 !important;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  box-shadow: 0 18px 54px rgba(0,0,0,.24) !important;
+}
+.lunexa-map-page .lunexa-map-viewport,
+.lunexa-map-page .lunexa-map-tiles { background: #e8edf0 !important; }
+.lunexa-map-page .lunexa-map-tile {
+  filter: none !important;
+  transition: none !important;
+}
+.lunexa-map-page .lunexa-map-viewport::after {
+  display: none !important;
+}
+.lunexa-map-page .lunexa-map-brand {
+  background: rgba(18,20,28,.94) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.lunexa-map-page .lunexa-map-brand-mark {
+  background: #a69cff !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.lunexa-map-page .lunexa-map-search > div:first-child {
+  background: rgba(250,250,249,.97) !important;
+  border: 1px solid rgba(22,28,36,.12) !important;
+  color: #202630 !important;
+  box-shadow: 0 8px 24px rgba(24,34,48,.16) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.lunexa-map-page .lunexa-map-search input { color: #202630 !important; }
+.lunexa-map-page .lunexa-map-search input::placeholder { color: #78818d !important; }
+.lunexa-map-page .lunexa-map-search button[type="submit"] {
+  color: #fff !important;
+  background: #6f65d9 !important;
+  box-shadow: none !important;
+}
+.lunexa-map-page .lunexa-map-search select {
+  color: #46505c !important;
+  background: #f2f3f4 !important;
+  border-color: rgba(22,28,36,.10) !important;
+}
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden {
+  color: #202630 !important;
+  background: rgba(250,250,249,.98) !important;
+  border-color: rgba(22,28,36,.12) !important;
+  box-shadow: 0 12px 30px rgba(24,34,48,.18) !important;
+}
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl button,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden button { color: #303946 !important; }
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl button:hover,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden button:hover { background: rgba(111,101,217,.08) !important; }
+.lunexa-map-page .lunexa-map-sidebar > section,
+.lunexa-map-page .lunexa-map-sidebar > section:first-of-type {
+  background: #14151b !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+.lunexa-map-page .lunexa-map-controls-mobile,
+.lunexa-map-page .lunexa-map-locate-mobile,
+.lunexa-map-page .lunexa-map-shortcuts,
+.lunexa-map-page .lunexa-map-controls-desktop,
+.lunexa-map-page .lunexa-map-tools-toggle {
+  background: rgba(22,24,31,.96) !important;
+  border-color: rgba(255,255,255,.14) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.20) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.lunexa-map-page .lunexa-map-shortcuts a[class~="bg-[#3478f6]"] {
+  background: #756bdc !important;
+  box-shadow: none !important;
+}
+.lunexa-map-page [class~="bg-[#3478f6]"] { background: #756bdc !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .lunexa-map-page .lunexa-map-brand-mark { animation: none !important; }
+}
