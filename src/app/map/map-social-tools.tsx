@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bookmark, CalendarDays, MapPin, Users, Navigation, Check, X, Clock3, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+export type MapMapItem = { id: string; kind: "saved" | "meetup"; name: string; detail: string; latitude: number; longitude: number; startsAt?: string };
+
 type Point = { latitude: number; longitude: number };
 type Friend = { id: string; username: string; display_name: string | null; avatar_url: string | null; latitude: number | null; longitude: number | null; updated_at: string | null };
 type SavedPlace = { id: string; name: string; detail: string; category: string; latitude: number; longitude: number };
@@ -18,7 +20,7 @@ function distanceKm(a: Point, b: Point) {
 
 export default function MapSocialTools({ userId, point, myPosition, friends, onSelectPoint, visibility, onVisibilityChange }: {
   userId: string; point: Point; myPosition: Point | null; friends: Friend[];
-  onSelectPoint: (point: Point) => void; visibility: "mutuals" | "selected" | "nobody"; onVisibilityChange: (value: "mutuals" | "selected" | "nobody") => void;
+  onSelectPoint: (point: Point) => void; onMapDataChange: (items: MapMapItem[]) => void; visibility: "mutuals" | "selected" | "nobody"; onVisibilityChange: (value: "mutuals" | "selected" | "nobody") => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
@@ -43,16 +45,25 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
       supabase.from("map_meetups").select("id,title,place_name,place_detail,latitude,longitude,starts_at,organizer_id").eq("organizer_id", userId).gte("starts_at", new Date().toISOString()).order("starts_at").limit(20),
       supabase.from("map_meetup_invites").select("id,meetup_id,status").eq("invitee_id", userId).eq("status", "pending").limit(20),
     ]);
-    setSaved((savedResult.data ?? []) as SavedPlace[]);
-    setMeetups((hostedResult.data ?? []) as Meetup[]);
+    const savedRows = (savedResult.data ?? []) as SavedPlace[];
+    const hostedRows = (hostedResult.data ?? []) as Meetup[];
+    setSaved(savedRows);
+    setMeetups(hostedRows);
     const invites = invitesResult.data ?? [];
+    let invitedMeetups: Meetup[] = [];
     if (invites.length) {
       const ids = invites.map((item: any) => item.meetup_id);
       const { data: meetupRows } = await supabase.from("map_meetups").select("id,title,place_name,place_detail,latitude,longitude,starts_at,organizer_id").in("id", ids);
-      const byId = new Map((meetupRows ?? []).map((item: any) => [item.id, item]));
+      invitedMeetups = (meetupRows ?? []) as Meetup[];
+      const byId = new Map(invitedMeetups.map((item) => [item.id, item]));
       setIncoming(invites.map((item: any) => ({ ...item, meetup: byId.get(item.meetup_id) as Meetup | undefined })));
     } else setIncoming([]);
-  }, [supabase, userId]);
+    const allMeetups = [...hostedRows, ...invitedMeetups].filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
+    onMapDataChange([
+      ...savedRows.map((item) => ({ id: item.id, kind: "saved" as const, name: item.name, detail: item.detail || item.category, latitude: item.latitude, longitude: item.longitude })),
+      ...allMeetups.map((item) => ({ id: item.id, kind: "meetup" as const, name: item.title, detail: item.place_name + " · " + new Date(item.starts_at).toLocaleString("pl-PL"), latitude: item.latitude, longitude: item.longitude, startsAt: item.starts_at })),
+    ]);
+  }, [supabase, userId, onMapDataChange]);
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => { if (!supabase) return; void supabase.from("map_location_permissions").select("viewer_id").eq("owner_id", userId).then(({ data }) => setAllowedIds((data ?? []).map((row: any) => row.viewer_id))); }, [supabase, userId]);
