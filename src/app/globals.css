@@ -190,3 +190,46 @@ body { overscroll-behavior-y: none; }
   0%, 100% { box-shadow: 0 5px 18px rgba(142,132,255,.28), inset 0 1px rgba(255,255,255,.65); }
   50% { box-shadow: 0 5px 24px rgba(142,132,255,.46), 0 0 0 5px rgba(166,156,255,.055), inset 0 1px rgba(255,255,255,.65); }
 }
+
+
+/* Atlas controls: one visual language across touch and desktop layouts. */
+.lunexa-map-page .lunexa-map-controls-mobile,
+.lunexa-map-page .lunexa-map-locate-mobile,
+.lunexa-map-page .lunexa-map-shortcuts,
+.lunexa-map-page .lunexa-map-controls-desktop {
+  color: #eeedff;
+  border-color: rgba(196,190,255,.22);
+  background: rgba(13,17,29,.91);
+  box-shadow: 0 16px 42px rgba(7,10,20,.30), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(22px);
+}
+.lunexa-map-page .lunexa-map-controls-mobile > span { background: rgba(255,255,255,.10); }
+.lunexa-map-page .lunexa-map-controls-mobile button:hover,
+.lunexa-map-page .lunexa-map-controls-desktop button:hover,
+.lunexa-map-page .lunexa-map-shortcuts a:not([class~="bg-[#3478f6]"]):hover {
+  color: #c9c3ff;
+  background: rgba(166,156,255,.12);
+}
+.lunexa-map-page .lunexa-map-shortcuts a { color: #d7d4ee; }
+.lunexa-map-page .lunexa-map-shortcuts a[class~="bg-[#3478f6]"] {
+  color: #111323;
+  background: linear-gradient(145deg, #d0caff, #9287ff);
+  box-shadow: 0 5px 20px rgba(146,135,255,.28);
+}
+.lunexa-map-page .lunexa-map-tools-toggle {
+  color: #f2f0ff;
+  border-color: rgba(196,190,255,.22);
+  background: rgba(13,17,29,.93);
+  box-shadow: 0 12px 32px rgba(7,10,20,.28), inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: blur(22px);
+}
+.lunexa-map-page .lunexa-map-tools-toggle > span:last-child {
+  color: #d8d2ff;
+  background: rgba(166,156,255,.17);
+}
+.lunexa-map-page [class~="bg-[#3478f6]"] {
+  background: linear-gradient(145deg, #d0caff, #9287ff) !important;
+}
+.lunexa-map-page [class~="text-[#3478f6]"] { color: #9187ff !important; }
+.lunexa-map-page [class~="border-[#3478f6]"] { border-color: #9287ff !important; }
+.lunexa-map-page [class~="ring-[#3478f6]/20"] { --tw-ring-color: rgba(146,135,255,.22) !important; }
