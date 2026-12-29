@@ -81,7 +81,7 @@ body { overscroll-behavior-y: none; }
   .lunexa-theme { min-height: 100svh; }
   .lunexa-theme main { padding-top: max(14px, env(safe-area-inset-top)); }
   .lunexa-theme button, .lunexa-theme a, .lunexa-theme select { -webkit-tap-highlight-color: transparent; }
-  .lunexa-theme input, .lunexa-theme textarea, .lunexa-theme select { font-size: 16px; }
+  input, textarea, select { font-size: 16px; }
   .lunexa-theme [data-mobile-scroll] { overscroll-behavior: contain; }
 }
 @supports (height: 100dvh) {
