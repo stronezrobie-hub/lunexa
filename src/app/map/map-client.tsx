@@ -549,7 +549,7 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`group relative h-[calc(100dvh-76px)] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#10131d] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
+          <section className={`group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#10131d] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -585,7 +585,7 @@ export default function MapClient({ userId }: { userId: string }) {
               </div>
             </div>
 
-            <div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2 sm:hidden"><div className="rounded-full border border-white/35 bg-black/25 px-5 py-3 text-sm font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl">{onlineCount} {onlineCount === 1 ? "znajomy" : "znajomych"} na mapie</div></div>
+            <div className="pointer-events-none absolute left-1/2 top-[76px] z-20 -translate-x-1/2 sm:hidden"><div className="rounded-full border border-white/35 bg-black/25 px-5 py-3 text-sm font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl">{onlineCount} {onlineCount === 1 ? "znajomy" : "znajomych"} na mapie</div></div>
             <div className="absolute right-4 top-4 z-30 flex flex-col items-center gap-3 sm:hidden">
               <Link href="/profile" aria-label="Twój profil" className="flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-full border-2 border-white/75 bg-black/30 shadow-[0_5px_22px_rgba(0,0,0,0.35)] backdrop-blur-xl"><UserRound size={23}/></Link>
               <Link href="/notifications" aria-label="Powiadomienia" className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/60 bg-white/20 text-white shadow-[0_5px_22px_rgba(0,0,0,0.3)] backdrop-blur-xl"><Bell size={23}/></Link>
@@ -621,7 +621,7 @@ export default function MapClient({ userId }: { userId: string }) {
               <button type="button" onClick={fitFriends} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
             </div>
             {!drivingRoute && !selectedPlace && !selectedFriend && <button type="button" aria-expanded={showMobilePanel} onClick={() => setShowMobilePanel((value) => !value)} className="absolute bottom-4 left-4 z-30 inline-flex min-h-12 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#101522]/95 px-4 text-xs font-bold text-white shadow-[0_14px_38px_rgba(0,0,0,0.5)] backdrop-blur-2xl sm:hidden"><Users size={16} className="text-[#aaa4ff]"/>{showMobilePanel ? "Zamknij panel" : "Znajomi i opcje"}<span className="rounded-full bg-[#8b83ff]/20 px-2 py-0.5 text-[10px] text-[#c8c3ff]">{onlineCount}</span></button>}
-            {drivingRoute && <div className="absolute bottom-4 left-4 z-20 w-[min(390px,calc(100%-32px))] rounded-2xl border border-[#aaa4ff]/25 bg-[#0e1220]/[0.96] p-3.5 text-white shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+            {drivingRoute && <div className="absolute bottom-[108px] left-4 z-20 w-[min(390px,calc(100%-32px))] sm:bottom-4 rounded-2xl border border-[#aaa4ff]/25 bg-[#0e1220]/[0.96] p-3.5 text-white shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#aaa4ff]"><CarFront size={14}/> Trasa samochodowa {navigationActive ? "· GPS aktywny" : ""}</div><p className="mt-1 text-lg font-bold">{formatDuration(drivingRoute.duration)} <span className="text-sm font-medium text-[#aeb3c1]">· {formatDistance(drivingRoute.distance)}</span></p></div>
                 <button type="button" onClick={() => { stopNavigation(); setDrivingRoute(null); }} aria-label="Zamknij trasę" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/65 hover:bg-white/10"><X size={15}/></button>
@@ -630,7 +630,7 @@ export default function MapClient({ userId }: { userId: string }) {
               <div className="mt-2 flex items-center justify-between text-[9px] text-[#858b9b]"><span>Krok {Math.min(activeStep + 1, drivingRoute.steps.length)} z {drivingRoute.steps.length}</span><span>Nawigacja działa przy otwartej stronie i aktywnym GPS.</span></div>
             </div>}
             {selectedPlace && !selectedFriend && !drivingRoute && (
-              <div className="absolute bottom-4 left-4 z-20 flex w-[min(360px,calc(100%-32px))] items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+              <div className="absolute bottom-[108px] left-4 z-20 flex w-[min(360px,calc(100%-32px))] sm:bottom-4 items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#aaa4ff]"><MapPin size={18}/></span>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p><div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => void startDrivingRoute()} disabled={routeLoading} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#9188ff] px-3 py-2 text-[11px] font-bold text-[#10101a] disabled:opacity-50"><CarFront size={15}/>{routeLoading ? "Wyznaczam trasę..." : "Jedź tutaj"}</button>
@@ -640,13 +640,13 @@ export default function MapClient({ userId }: { userId: string }) {
               </div>
             )}
             {selectedFriend && (
-              <div className="absolute bottom-4 left-4 z-20 flex w-[min(330px,calc(100%-32px))] items-center gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+              <div className="absolute bottom-[108px] left-4 z-20 flex w-[min(330px,calc(100%-32px))] sm:bottom-4 items-center gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <img src={selectedFriend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-11 w-11 rounded-full border border-white/15 object-cover"/>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedFriend.display_name || selectedFriend.username}</p><p className="mt-0.5 text-[11px] text-[#777b88]">@{selectedFriend.username} · {timeAgo(selectedFriend.updated_at)}</p><a href={`/u/${selectedFriend.username}`} className="mt-1 inline-flex text-[10px] font-semibold text-[#aaa4ff] hover:text-white">Otwórz profil</a></div>
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">Imagery © Esri · trasy OSRM</div>
+            <div className="absolute bottom-3 right-3 z-10 hidden rounded-lg sm:block border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">Imagery © Esri · trasy OSRM</div>
           </section>
 
           <aside className={`fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
