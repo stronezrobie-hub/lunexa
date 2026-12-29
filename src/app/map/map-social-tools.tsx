@@ -43,7 +43,7 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
     const [savedResult, hostedResult, invitesResult] = await Promise.all([
       supabase.from("map_saved_places").select("id,name,detail,category,latitude,longitude").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
       supabase.from("map_meetups").select("id,title,place_name,place_detail,latitude,longitude,starts_at,organizer_id").eq("organizer_id", userId).gte("starts_at", new Date().toISOString()).order("starts_at").limit(20),
-      supabase.from("map_meetup_invites").select("id,meetup_id,status").eq("invitee_id", userId).eq("status", "pending").limit(20),
+      supabase.from("map_meetup_invites").select("id,meetup_id,status").eq("invitee_id", userId).in("status", ["pending", "accepted"]).limit(30),
     ]);
     const savedRows = (savedResult.data ?? []) as SavedPlace[];
     const hostedRows = (hostedResult.data ?? []) as Meetup[];
@@ -56,7 +56,7 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
       const { data: meetupRows } = await supabase.from("map_meetups").select("id,title,place_name,place_detail,latitude,longitude,starts_at,organizer_id").in("id", ids);
       invitedMeetups = (meetupRows ?? []) as Meetup[];
       const byId = new Map(invitedMeetups.map((item) => [item.id, item]));
-      setIncoming(invites.map((item: any) => ({ ...item, meetup: byId.get(item.meetup_id) as Meetup | undefined })));
+      setIncoming(invites.filter((item: any) => item.status === "pending").map((item: any) => ({ ...item, meetup: byId.get(item.meetup_id) as Meetup | undefined })));
     } else setIncoming([]);
     const allMeetups = [...hostedRows, ...invitedMeetups].filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index);
     onMapDataChange([
@@ -99,7 +99,7 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
     if (!supabase) return;
     const { error } = await supabase.from("map_saved_places").delete().eq("id", id).eq("user_id", userId);
     if (error) setNotice("Nie udało się usunąć zapisanego miejsca.");
-    else setSaved((items) => items.filter((item) => item.id !== id));
+    else await refresh();
   }
 
   async function createMeetup() {
@@ -129,7 +129,7 @@ export default function MapSocialTools({ userId, point, myPosition, friends, onS
     if (!supabase) return;
     const { error } = await supabase.from("map_meetup_invites").update({ status }).eq("id", inviteId).eq("invitee_id", userId);
     if (error) setNotice("Nie udało się zapisać odpowiedzi.");
-    else { setIncoming((items) => items.filter((item) => item.id !== inviteId)); setNotice(status === "accepted" ? "Potwierdzono udział." : "Odrzucono zaproszenie."); }
+    else { setIncoming((items) => items.filter((item) => item.id !== inviteId)); setNotice(status === "accepted" ? "Potwierdzono udział." : "Odrzucono zaproszenie."); await refresh(); }
   }
 
   return (
