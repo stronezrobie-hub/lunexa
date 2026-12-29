@@ -36,11 +36,11 @@ begin
            from pg_policies where schemaname = 'public'
   loop
     q := p.qual; w := p.with_check;
-    if q is not null and q ~* 'auth\\.uid\\(\\)' and q !~* 'select[[:space:]]+auth\\.uid\\(\\)' then
-      q := regexp_replace(q, 'auth\\.uid\\(\\)', '(select auth.uid())', 'gi');
+    if q is not null and q ~* 'auth\.uid\(\)' and q !~* 'select[[:space:]]+auth\.uid\(\)' then
+      q := regexp_replace(q, 'auth\.uid\(\)', '(select auth.uid())', 'gi');
     end if;
-    if w is not null and w ~* 'auth\\.uid\\(\\)' and w !~* 'select[[:space:]]+auth\\.uid\\(\\)' then
-      w := regexp_replace(w, 'auth\\.uid\\(\\)', '(select auth.uid())', 'gi');
+    if w is not null and w ~* 'auth\.uid\(\)' and w !~* 'select[[:space:]]+auth\.uid\(\)' then
+      w := regexp_replace(w, 'auth\.uid\(\)', '(select auth.uid())', 'gi');
     end if;
     if q is not distinct from p.qual and w is not distinct from p.with_check then continue; end if;
     select string_agg(quote_ident(r), ', ') into roles_sql from unnest(p.roles) r;
