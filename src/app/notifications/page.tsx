@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, Heart, MessageCircle, UserPlus, Send, Sparkles, CalendarDays } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type NotificationRow = {
@@ -11,6 +11,7 @@ type NotificationRow = {
   actor_id: string | null;
   kind: string;
   post_id: string | null;
+  related_id?: string | null;
   read_at: string | null;
   created_at: string;
   actor: { username: string; display_name: string | null; avatar_url: string | null } | null;
@@ -24,6 +25,7 @@ const copy: Record<string, { label: string; icon: typeof Heart }> = {
   message: { label: "wysłał(a) Ci wiadomość", icon: Send },
   story_reply: { label: "odpowiedział(a) na Twoją relację", icon: MessageCircle },
   story_reaction: { label: "zareagował(a) na Twoją relację", icon: Heart },
+  map_meetup: { label: "zaprasza Cię na spotkanie na mapie", icon: CalendarDays },
 };
 
 function timeAgo(value: string) {
@@ -48,7 +50,7 @@ export default function NotificationsPage() {
     if (!supabase) { setLoading(false); setNotice("Nie można połączyć się z usługą powiadomień."); return; }
     const { data, error } = await supabase
       .from("notifications")
-      .select("id,recipient_id,actor_id,kind,post_id,read_at,created_at,actor:profiles!notifications_actor_id_fkey(username,display_name,avatar_url)")
+      .select("id,recipient_id,actor_id,kind,post_id,related_id,read_at,created_at,actor:profiles!notifications_actor_id_fkey(username,display_name,avatar_url)")
       .eq("recipient_id", uid)
       .order("created_at", { ascending: false })
       .limit(100);
@@ -95,6 +97,7 @@ export default function NotificationsPage() {
 
   function destination(item: NotificationRow) {
     if (item.kind === "message") return "/messages";
+    if (item.kind === "map_meetup") return "/map";
     if (item.kind === "story_reply") return "/stories/replies";
     if (item.kind === "story_reaction") return "/home";
     if (item.kind === "follow_request") return "/settings/follow-requests";
