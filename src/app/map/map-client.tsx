@@ -443,8 +443,8 @@ export default function MapClient({ userId }: { userId: string }) {
         const wrappedX = ((x % worldTiles) + worldTiles) % worldTiles;
         result.push({
           key: `${zoom}-${wrappedX}-${y}`,
-          url: `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${y}/${wrappedX}`,
-          fallbackUrl: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          fallbackUrl: `https://a.tile.openstreetmap.fr/hot/${zoom}/${wrappedX}/${y}.png`,
           left: x * TILE_SIZE - topLeft.x,
           top: y * TILE_SIZE - topLeft.y,
         });
@@ -549,7 +549,7 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#10131d] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
+          <section className={`group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#e8e6e1] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -560,7 +560,7 @@ export default function MapClient({ userId }: { userId: string }) {
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
               <div className="absolute inset-0 overflow-hidden bg-[#10131d]">
-                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none brightness-[0.88] saturate-[0.88] contrast-[1.08]" style={{ left: tile.left, top: tile.top }} />)}
+                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
                 {drivingRoute && routeLine && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] h-full w-full overflow-visible"><polyline points={routeLine} fill="none" stroke="#111827" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/><polyline points={routeLine} fill="none" stroke="#9188ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
@@ -568,38 +568,38 @@ export default function MapClient({ userId }: { userId: string }) {
                   const selected = selectedFriend?.id === friend.id;
                   return (
                     <button key={friend.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => { setSelectedFriend(friend); setSelectedPlace(null); }} aria-label={`Pokaż ${friend.display_name || friend.username}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: point.left, top: point.top }}>
-                      <span className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] bg-[#11131c] p-[3px] shadow-[0_0_0_5px_rgba(10,12,20,0.45),0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-200 ${selected ? "scale-110 border-[#a69eff] ring-4 ring-[#857cff]/30" : "border-white/90 hover:scale-105"} ${isLocationFresh(friend) ? "animate-[pulse_2.8s_ease-in-out_infinite]" : ""}`}>
+                      <span className={`relative flex h-[48px] w-[48px] items-center justify-center rounded-full border-[3px] bg-white p-[2px] shadow-[0_2px_12px_rgba(0,0,0,0.28)] transition-transform duration-200 ${selected ? "scale-110 border-[#3478f6] ring-4 ring-[#3478f6]/20" : "border-white hover:scale-105"} ${isLocationFresh(friend) ? "" : "opacity-75"}`}>
                         <img src={friend.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full rounded-full object-cover"/>
                         <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white ${isLocationFresh(friend) ? "bg-[#5bd69a]" : "bg-[#a0a4ad]"}`}/>
                       </span>
-                      <span className="max-w-[120px] truncate rounded-full border border-white/15 bg-[#111522]/90 px-3 py-1.5 text-[10px] font-semibold tracking-[0.01em] text-white shadow-[0_5px_18px_rgba(0,0,0,0.4)] backdrop-blur-xl">{friend.display_name || friend.username}</span>
+                      <span className="max-w-[120px] truncate rounded-full border border-white/80 bg-white/95 px-2.5 py-1 text-[10px] font-semibold tracking-[0.01em] text-[#20242b] shadow-[0_2px_8px_rgba(0,0,0,0.18)]">{friend.display_name || friend.username}</span>
                     </button>
                   );
                 })}
                 {myMarkerPosition && myMarkerPosition.left > -30 && myMarkerPosition.top > -30 && myMarkerPosition.left < viewport.width + 30 && myMarkerPosition.top < viewport.height + 30 && (
                   <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: myMarkerPosition.left, top: myMarkerPosition.top }}>
                     {sharing && <span className="absolute -inset-4 animate-ping rounded-full bg-[#8178ff]/20"/>}
-                    <span className="relative block h-5 w-5 rounded-full border-[4px] border-white bg-[#8178ff] shadow-lg"/>
+                    <span className="relative block h-5 w-5 rounded-full border-[4px] border-white bg-[#3478f6] shadow-[0_2px_10px_rgba(0,0,0,0.35)]"/>
                   </div>
                 )}
               </div>
             </div>
 
             <div className="pointer-events-none absolute left-1/2 top-[76px] z-20 -translate-x-1/2 sm:hidden"><div className="rounded-full border border-white/35 bg-black/25 px-5 py-3 text-sm font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl">{onlineCount} {onlineCount === 1 ? "znajomy" : "znajomych"} na mapie</div></div>
-            <div className="absolute right-4 top-4 z-30 flex flex-col items-center gap-3 sm:hidden">
-              <Link href="/profile" aria-label="Twój profil" className="flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-full border-2 border-white/75 bg-black/30 shadow-[0_5px_22px_rgba(0,0,0,0.35)] backdrop-blur-xl"><UserRound size={23}/></Link>
-              <Link href="/notifications" aria-label="Powiadomienia" className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/60 bg-white/20 text-white shadow-[0_5px_22px_rgba(0,0,0,0.3)] backdrop-blur-xl"><Bell size={23}/></Link>
+            <div className="absolute right-3 top-[76px] z-30 flex flex-col items-center gap-2 sm:hidden">
+              <Link href="/profile" aria-label="Twój profil" className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white bg-white/95 text-[#333943] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><UserRound size={23}/></Link>
+              <Link href="/notifications" aria-label="Powiadomienia" className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-white/95 text-[#333943] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><Bell size={23}/></Link>
             </div>
-            <div className="absolute bottom-[calc(100px+env(safe-area-inset-bottom))] left-4 z-30 flex flex-col gap-3 sm:hidden">
-              <button type="button" onClick={() => { setShowMobilePanel(true); setFriendQuery(""); }} aria-label="Znajdź znajomych" className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/65 bg-white/20 text-white shadow-[0_5px_22px_rgba(0,0,0,0.3)] backdrop-blur-xl"><Search size={24}/></button>
+            <div className="absolute bottom-[calc(94px+env(safe-area-inset-bottom))] left-3 z-30 flex flex-col gap-2 sm:hidden">
+              <button type="button" onClick={() => { setShowMobilePanel(true); setFriendQuery(""); }} aria-label="Znajdź znajomych" className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-white/95 text-[#343a43] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><Search size={24}/></button>
             </div>
-            <div className="absolute bottom-[calc(100px+env(safe-area-inset-bottom))] right-4 z-30 flex flex-col gap-3 sm:hidden">
+            <div className="absolute bottom-[calc(94px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:hidden">
               <button type="button" onClick={() => void locateMe()} aria-label="Pokaż moją lokalizację" className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/65 bg-white/20 text-white shadow-[0_5px_22px_rgba(0,0,0,0.3)] backdrop-blur-xl"><LocateFixed size={24}/></button>
             </div>
-            <nav aria-label="Skróty mapy" className="absolute bottom-[calc(14px+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-6 sm:hidden">
-              <Link href="/home" aria-label="Strona główna" className="flex h-[82px] w-[82px] items-center justify-center rounded-full border border-white/45 bg-white/20 text-white shadow-[0_8px_30px_rgba(0,0,0,0.32)] backdrop-blur-xl"><Home size={30} fill="currentColor" fillOpacity={0.85}/></Link>
-              <Link href="/messages" aria-label="Wiadomości" className="flex h-[82px] w-[82px] items-center justify-center rounded-full border border-white/45 bg-white/20 text-white shadow-[0_8px_30px_rgba(0,0,0,0.32)] backdrop-blur-xl"><MessageCircle size={31} fill="currentColor" fillOpacity={0.8}/></Link>
-              <Link href="/home#create" aria-label="Utwórz post" className="flex h-[82px] w-[82px] items-center justify-center rounded-full border border-white/45 bg-gradient-to-br from-sky-400/80 via-blue-500/80 to-fuchsia-500/80 text-white shadow-[0_8px_30px_rgba(0,0,0,0.38)] backdrop-blur-xl"><Plus size={34} strokeWidth={3}/></Link>
+            <nav aria-label="Skróty mapy" className="absolute bottom-[calc(14px+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/90 bg-white/90 p-1.5 shadow-[0_4px_22px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:hidden">
+              <Link href="/home" aria-label="Strona główna" className="flex h-12 w-14 items-center justify-center rounded-full text-[#333943] transition active:bg-black/5"><Home size={30} /></Link>
+              <Link href="/messages" aria-label="Wiadomości" className="flex h-[82px] w-[82px] items-center justify-center rounded-full border border-white/45 bg-white/20 text-white shadow-[0_8px_30px_rgba(0,0,0,0.32)] backdrop-blur-xl"><MessageCircle size={31} /></Link>
+              <Link href="/home#create" aria-label="Utwórz post" className="flex h-12 w-14 items-center justify-center rounded-full bg-[#3478f6] text-white shadow-[0_2px_8px_rgba(52,120,246,0.35)] transition active:scale-95"><Plus size={34} strokeWidth={3}/></Link>
             </nav>
             <PlaceSearch onSelect={(place) => { setCenter({ latitude: place.latitude, longitude: place.longitude }); setZoom(15); setSelectedFriend(null); setSelectedPlace(place); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
@@ -646,7 +646,7 @@ export default function MapClient({ userId }: { userId: string }) {
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 hidden rounded-lg sm:block border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">Imagery © Esri · trasy OSRM</div>
+            <div className="absolute bottom-3 right-3 z-10 hidden rounded-lg sm:block border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors · trasy OSRM</div>
           </section>
 
           <aside className={`fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
