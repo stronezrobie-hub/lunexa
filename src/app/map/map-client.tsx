@@ -500,6 +500,11 @@ export default function MapClient({ userId }: { userId: string }) {
           </section>
 
           <aside className="flex flex-col gap-5">
+            <section id="map-tools" className="rounded-[24px] border border-[#aaa4ff]/20 bg-gradient-to-br from-[#211f36] via-[#151522] to-[#0d0e13] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+              <div className="mb-3 flex items-center gap-2"><MapPin size={16} className="text-[#aaa4ff]"/><h2 className="text-sm font-semibold">Narzędzia mapy</h2></div>
+              <p className="mb-3 text-[11px] leading-5 text-[#aeb3c1]">Tutaj znajdziesz zapisane miejsca, ustawienia widoczności lokalizacji i planowanie spotkań.</p>
+                          <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setSelectedPlace(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
+            </section>
             <section className="rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
               <div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-semibold">Twoja prywatność</p><p className="mt-1 text-[11px] text-[#818797]">Ty decydujesz, kto Cię widzi.</p></div><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#aaa4ff]/15 bg-gradient-to-br from-[#8b83ff]/20 to-[#8b83ff]/[0.04] text-[#aaa4ff]"><ShieldCheck size={18}/></span></div>
               <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
@@ -531,7 +536,7 @@ export default function MapClient({ userId }: { userId: string }) {
               </select>
               <p className="mt-2 text-[10px] leading-4 text-[#858b9b]">Po upływie wybranego czasu baza przestanie udostępniać Twoją lokalizację.</p>
             </section>
-            <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setSelectedPlace(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
+
             <p className="px-1 text-[10px] leading-5 text-[#858b9b]"><Clock3 size={11} className="mr-1 inline"/> Pozycje znajomych są widoczne tylko przez 3 minuty od ostatniego odświeżenia. Udostępnianie działa, gdy ta karta jest otwarta.</p>
           </aside>
         </div>
