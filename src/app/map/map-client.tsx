@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Bell, Home, MessageCircle, UserRound } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Bell, Home, MessageCircle, UserRound, Bookmark, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
-import MapSocialTools from "./map-social-tools";
+import MapSocialTools, { type MapMapItem } from "./map-social-tools";
 
 type Friend = {
   id: string;
@@ -102,6 +102,7 @@ export default function MapClient({ userId }: { userId: string }) {
   const [zoom, setZoom] = useState(14);
   const [viewport, setViewport] = useState({ width: 900, height: 620 });
   const [friends, setFriends] = useState<Friend[]>([]);
+  const [mapItems, setMapItems] = useState<MapMapItem[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<{ latitude: number; longitude: number; name: string; detail: string } | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -124,6 +125,8 @@ export default function MapClient({ userId }: { userId: string }) {
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
   const expiryId = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drag = useRef<{ x: number; y: number; worldX: number; worldY: number } | null>(null);
+  const activePointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinchStart = useRef<{ distance: number; zoom: number } | null>(null);
   const mapRef = useRef<HTMLDivElement | null>(null);
   const lastSentAt = useRef(0);
 
@@ -474,6 +477,8 @@ export default function MapClient({ userId }: { userId: string }) {
   });
   const onlineCount = friends.filter(isLocationFresh).length;
 
+  const handleMapDataChange = useCallback((items: MapMapItem[]) => setMapItems(items), []);
+
   const friendPosition = (friend: Friend) => {
     if (friend.latitude === null || friend.longitude === null) return null;
     const point = project({ latitude: friend.latitude, longitude: friend.longitude }, zoom);
@@ -484,11 +489,26 @@ export default function MapClient({ userId }: { userId: string }) {
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button")) return;
-    drag.current = { x: event.clientX, y: event.clientY, worldX: centerWorld.x, worldY: centerWorld.y };
+    activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (activePointers.current.size === 2) {
+      const [a, b] = [...activePointers.current.values()];
+      pinchStart.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom };
+      drag.current = null;
+      return;
+    }
+    drag.current = { x: event.clientX, y: event.clientY, worldX: centerWorld.x, worldY: centerWorld.y };
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointers.current.has(event.pointerId)) activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (activePointers.current.size >= 2 && pinchStart.current) {
+      const [a, b] = [...activePointers.current.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const scale = distance / Math.max(1, pinchStart.current.distance);
+      setZoom(Math.max(3, Math.min(18, Math.round(pinchStart.current.zoom + Math.log2(scale)))));
+      return;
+    }
     if (!drag.current) return;
     const next = unproject(
       drag.current.worldX - (event.clientX - drag.current.x),
@@ -498,7 +518,15 @@ export default function MapClient({ userId }: { userId: string }) {
     setCenter(next);
   };
 
-  const handlePointerUp = () => { drag.current = null; };
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    activePointers.current.delete(event.pointerId);
+    if (activePointers.current.size < 2) pinchStart.current = null;
+    drag.current = null;
+    if (activePointers.current.size === 1) {
+      const [remaining] = [...activePointers.current.values()];
+      drag.current = { x: remaining.x, y: remaining.y, worldX: centerWorld.x, worldY: centerWorld.y };
+    }
+  };
 
   const changeZoom = (delta: number) => setZoom((value) => Math.max(3, Math.min(18, value + delta)));
 
@@ -582,6 +610,16 @@ export default function MapClient({ userId }: { userId: string }) {
                     </button>
                   );
                 })}
+                {mapItems.map((item) => {
+                  const point = project({ latitude: item.latitude, longitude: item.longitude }, zoom);
+                  const left = point.x - topLeft.x, top = point.y - topLeft.y;
+                  if (left < -36 || top < -36 || left > viewport.width + 36 || top > viewport.height + 36) return null;
+                  const isMeetup = item.kind === "meetup";
+                  return <button key={item.kind + "-" + item.id} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => { setCenter({ latitude: item.latitude, longitude: item.longitude }); setSelectedFriend(null); setSelectedPlace({ latitude: item.latitude, longitude: item.longitude, name: item.name, detail: item.detail }); }} aria-label={(isMeetup ? "Spotkanie: " : "Zapisane miejsce: ") + item.name} className="absolute z-[9] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left, top }}>
+                    <span className={"flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-white shadow-[0_3px_12px_rgba(0,0,0,0.28)] " + (isMeetup ? "bg-[#e56b47]" : "bg-[#3478f6]")}>{isMeetup ? <CalendarDays size={16}/> : <Bookmark size={16}/>}</span>
+                    <span className="max-w-[116px] truncate rounded-full border border-white/90 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#202630] shadow-[0_2px_8px_rgba(0,0,0,0.16)]">{item.name}</span>
+                  </button>;
+                })}
                 {myMarkerPosition && myMarkerPosition.left > -30 && myMarkerPosition.top > -30 && myMarkerPosition.left < viewport.width + 30 && myMarkerPosition.top < viewport.height + 30 && (
                   <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: myMarkerPosition.left, top: myMarkerPosition.top }}>
                     {sharing && <span className="absolute -inset-4 animate-ping rounded-full bg-[#8178ff]/20"/>}
@@ -595,6 +633,11 @@ export default function MapClient({ userId }: { userId: string }) {
             <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+10px)] z-30 flex flex-row items-center gap-2 sm:hidden">
               <Link href="/profile" aria-label="Twój profil" className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><UserRound size={23}/></Link>
               <Link href="/notifications" aria-label="Powiadomienia" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><Bell size={23}/></Link>
+            </div>
+            <div className="absolute bottom-[calc(174px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#343a43] shadow-[0_3px_14px_rgba(25,35,50,0.18)] sm:hidden">
+              <button type="button" onClick={() => changeZoom(1)} aria-label="Przybliż mapę" disabled={zoom >= 18} className="flex h-11 w-11 items-center justify-center disabled:opacity-35"><Plus size={19}/></button>
+              <span className="mx-2 h-px bg-black/10"/>
+              <button type="button" onClick={() => changeZoom(-1)} aria-label="Oddal mapę" disabled={zoom <= 3} className="flex h-11 w-11 items-center justify-center disabled:opacity-35"><Minus size={19}/></button>
             </div>
             <div className="absolute bottom-[calc(118px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:hidden">
               <button type="button" onClick={() => void locateMe()} aria-label="Pokaż moją lokalizację" className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-white/95 text-[#343a43] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><LocateFixed size={24}/></button>
@@ -624,7 +667,7 @@ export default function MapClient({ userId }: { userId: string }) {
               {navigationActive && <button type="button" onClick={stopNavigation} className="inline-flex h-10 items-center gap-2 rounded-xl border border-rose-300/20 bg-[#24151d]/95 px-3 text-[10px] font-bold text-rose-200 shadow-xl backdrop-blur-xl"><XCircle size={14}/> Zakończ trasę</button>}
               <button type="button" onClick={fitFriends} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
             </div>
-            {!drivingRoute && !selectedPlace && !selectedFriend && <button type="button" aria-expanded={showMobilePanel} onClick={() => setShowMobilePanel((value) => !value)} className="absolute bottom-[calc(78px+env(safe-area-inset-bottom))] left-3 z-30 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-3.5 text-[11px] font-semibold text-[#343a43] shadow-[0_3px_14px_rgba(0,0,0,0.16)] sm:hidden"><Users size={16} className="text-[#aaa4ff]"/>{showMobilePanel ? "Zamknij panel" : "Znajomi i opcje"}<span className="rounded-full bg-[#8b83ff]/20 px-2 py-0.5 text-[10px] text-[#c8c3ff]">{onlineCount}</span></button>}
+
             {drivingRoute && <div className="absolute bottom-[108px] left-4 z-20 w-[min(390px,calc(100%-32px))] sm:bottom-4 rounded-2xl border border-[#aaa4ff]/25 bg-[#0e1220]/[0.96] p-3.5 text-white shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#aaa4ff]"><CarFront size={14}/> Trasa samochodowa {navigationActive ? "· GPS aktywny" : ""}</div><p className="mt-1 text-lg font-bold">{formatDuration(drivingRoute.duration)} <span className="text-sm font-medium text-[#aeb3c1]">· {formatDistance(drivingRoute.distance)}</span></p></div>
@@ -658,7 +701,7 @@ export default function MapClient({ userId }: { userId: string }) {
             <section id="map-tools" className="rounded-[24px] border border-[#aaa4ff]/20 bg-gradient-to-br from-[#211f36] via-[#151522] to-[#0d0e13] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
               <div className="mb-3 flex items-center gap-2"><MapPin size={16} className="text-[#aaa4ff]"/><h2 className="text-sm font-semibold">Narzędzia mapy</h2></div>
               <p className="mb-3 text-[11px] leading-5 text-[#aeb3c1]">Tutaj znajdziesz zapisane miejsca, ustawienia widoczności lokalizacji i planowanie spotkań.</p>
-                          <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setSelectedPlace(null); }} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
+                          <MapSocialTools userId={userId} point={center} myPosition={myPosition} friends={friends} onSelectPoint={(point) => { setCenter(point); setZoom(15); setSelectedFriend(null); setSelectedPlace(null); }} onMapDataChange={handleMapDataChange} visibility={mapVisibility} onVisibilityChange={updateMapVisibility}/>
             </section>
             <section className="rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171722] via-[#111218] to-[#0d0e13] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)]">
               <div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-semibold">Twoja prywatność</p><p className="mt-1 text-[11px] text-[#818797]">Ty decydujesz, kto Cię widzi.</p></div><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#aaa4ff]/15 bg-gradient-to-br from-[#8b83ff]/20 to-[#8b83ff]/[0.04] text-[#aaa4ff]"><ShieldCheck size={18}/></span></div>
