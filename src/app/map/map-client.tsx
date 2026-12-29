@@ -596,9 +596,6 @@ export default function MapClient({ userId }: { userId: string }) {
               <Link href="/profile" aria-label="Twój profil" className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><UserRound size={23}/></Link>
               <Link href="/notifications" aria-label="Powiadomienia" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/90 bg-white/95 text-[#333943] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><Bell size={23}/></Link>
             </div>
-            <div className="absolute bottom-[calc(88px+env(safe-area-inset-bottom))] left-3 z-30 flex flex-col gap-2 sm:hidden">
-              <button type="button" onClick={() => { setShowMobilePanel(true); setFriendQuery(""); }} aria-label="Znajdź znajomych" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/90 bg-white/95 text-[#343a43] shadow-[0_3px_12px_rgba(25,35,50,0.16)]"><Search size={22}/></button>
-            </div>
             <div className="absolute bottom-[calc(118px+env(safe-area-inset-bottom))] right-3 z-30 flex flex-col gap-2 sm:hidden">
               <button type="button" onClick={() => void locateMe()} aria-label="Pokaż moją lokalizację" className="flex h-11 w-11 items-center justify-center rounded-full border border-white bg-white/95 text-[#343a43] shadow-[0_2px_12px_rgba(0,0,0,0.2)]"><LocateFixed size={24}/></button>
             </div>
