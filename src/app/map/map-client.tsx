@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Bell, Home, MessageCircle, UserRound, Search } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Bell, Home, MessageCircle, UserRound } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
