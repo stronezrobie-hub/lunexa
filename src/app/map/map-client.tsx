@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Volume2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
 import MapSocialTools from "./map-social-tools";
@@ -18,6 +18,8 @@ type Friend = {
 
 type Coordinate = { latitude: number; longitude: number };
 type Tile = { key: string; url: string; fallbackUrl: string; left: number; top: number };
+type DrivingStep = { instruction: string; distance: number; duration: number; location: Coordinate };
+type DrivingRoute = { coordinates: Coordinate[]; distance: number; duration: number; steps: DrivingStep[] };
 
 const TILE_SIZE = 256;
 const INITIAL_CENTER = { latitude: 52, longitude: 19 };
@@ -38,6 +40,40 @@ function unproject(x: number, y: number, zoom: number): Coordinate {
   const n = Math.PI - (2 * Math.PI * y) / scale;
   const latitude = (180 / Math.PI) * Math.atan(Math.sinh(n));
   return { latitude, longitude };
+}
+
+function formatDistance(meters: number) {
+  return meters >= 1000 ? `${(meters / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(meters)} m`;
+}
+function formatDuration(seconds: number) {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} godz. ${rest} min` : `${hours} godz.`;
+}
+function distanceBetween(a: Coordinate, b: Coordinate) {
+  const rad = (value: number) => value * Math.PI / 180;
+  const dLat = rad(b.latitude - a.latitude), dLon = rad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+function maneuverText(type: string, modifier?: string, road?: string) {
+  const directions: Record<string, string> = {
+    depart: "Ruszaj", turn: "Skręć", "new name": "Kontynuuj", continue: "Jedź dalej",
+    merge: "Włącz się", "on ramp": "Wjedź na łącznicę", "off ramp": "Zjedź z łącznicy",
+    fork: "Na rozwidleniu", "end of road": "Na końcu drogi", "use lane": "Zajmij pas",
+    roundabout: "Na rondzie", rotary: "Na rondzie", arrive: "Dotrzesz do celu",
+    "exit roundabout": "Zjedź z ronda", notification: "Kontynuuj",
+  };
+  const modifiers: Record<string, string> = {
+    left: "w lewo", right: "w prawo", straight: "prosto", slight_left: "lekko w lewo",
+    slight_right: "lekko w prawo", sharp_left: "ostro w lewo", sharp_right: "ostro w prawo",
+    uturn: "zawróć",
+  };
+  const base = directions[type] || "Kontynuuj";
+  const direction = modifier ? modifiers[modifier] : "";
+  return [base, direction, road ? `w ${road}` : ""].filter(Boolean).join(" ");
 }
 
 function timeAgo(value: string | null) {
@@ -77,6 +113,11 @@ export default function MapClient({ userId }: { userId: string }) {
   const [friendQuery, setFriendQuery] = useState("");
   const [mapExpanded, setMapExpanded] = useState(false);
   const [fallbackTiles, setFallbackTiles] = useState<Set<string>>(() => new Set());
+  const [drivingRoute, setDrivingRoute] = useState<DrivingRoute | null>(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [navigationActive, setNavigationActive] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const navWatchId = useRef<number | null>(null);
   const watchId = useRef<number | null>(null);
   const heartbeatId = useRef<ReturnType<typeof setInterval> | null>(null);
   const expiryId = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -307,6 +348,82 @@ export default function MapClient({ userId }: { userId: string }) {
     }
   };
 
+  const stopNavigation = useCallback(() => {
+    if (navWatchId.current !== null) navigator.geolocation.clearWatch(navWatchId.current);
+    navWatchId.current = null;
+    setNavigationActive(false);
+    setNotice("Nawigacja została zakończona.");
+  }, []);
+
+  const startDrivingRoute = async () => {
+    if (!selectedPlace || routeLoading) return;
+    if (!("geolocation" in navigator)) {
+      setNotice("Ta przeglądarka nie obsługuje lokalizacji GPS.");
+      return;
+    }
+    setRouteLoading(true);
+    setNotice("");
+    try {
+      let origin = myPosition;
+      if (!origin) {
+        const position = await getCurrentPosition();
+        origin = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        setMyPosition(origin);
+      }
+      const destination = { latitude: selectedPlace.latitude, longitude: selectedPlace.longitude };
+      const url = `https://router.project-osrm.org/route/v1/driving/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true&alternatives=false`;
+      const response = await fetch(url, { signal: AbortSignal.timeout(18000), headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("routing");
+      const data = await response.json();
+      const rawRoute = data.routes?.[0];
+      if (!rawRoute || !Array.isArray(rawRoute.geometry?.coordinates)) throw new Error("no-route");
+      const legs = rawRoute.legs ?? [];
+      const steps: DrivingStep[] = (legs.flatMap((leg: any) => leg.steps ?? [])).map((step: any) => ({
+        instruction: maneuverText(step.maneuver?.type || "continue", step.maneuver?.modifier, step.name),
+        distance: Number(step.distance) || 0,
+        duration: Number(step.duration) || 0,
+        location: { longitude: Number(step.maneuver?.location?.[0]), latitude: Number(step.maneuver?.location?.[1]) },
+      })).filter((step: DrivingStep) => Number.isFinite(step.location.latitude) && Number.isFinite(step.location.longitude));
+      const nextRoute: DrivingRoute = {
+        coordinates: rawRoute.geometry.coordinates.map((point: number[]) => ({ longitude: point[0], latitude: point[1] })),
+        distance: Number(rawRoute.distance) || 0,
+        duration: Number(rawRoute.duration) || 0,
+        steps,
+      };
+      setDrivingRoute(nextRoute);
+      setActiveStep(0);
+      setNavigationActive(true);
+      setCenter(origin);
+      setZoom(16);
+      if (navWatchId.current !== null) navigator.geolocation.clearWatch(navWatchId.current);
+      navWatchId.current = navigator.geolocation.watchPosition((position) => {
+        const current = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        setMyPosition(current);
+        setCenter(current);
+        setZoom((value) => Math.max(value, 16));
+        setActiveStep((currentStep) => {
+          const next = nextRoute.steps[currentStep];
+          if (next && distanceBetween(current, next.location) < 45) return Math.min(currentStep + 1, nextRoute.steps.length - 1);
+          return currentStep;
+        });
+      }, () => setNotice("Utracono sygnał GPS. Sprawdź uprawnienia lokalizacji."), {
+        enableHighAccuracy: true, maximumAge: 3000, timeout: 15000,
+      });
+      setNotice("Trasa samochodowa gotowa. Jedź zgodnie ze wskazówkami i obserwuj drogę.");
+    } catch (error) {
+      setNotice(error instanceof Error && error.message === "no-route"
+        ? "Nie znaleziono trasy samochodowej do tego miejsca."
+        : "Nie udało się wyznaczyć trasy. Sprawdź GPS i spróbuj ponownie.");
+    } finally {
+      setRouteLoading(false);
+    }
+  };
+
+  const routeLine = useMemo(() => drivingRoute?.coordinates.map((point) => {
+    const world = project(point, zoom);
+    return `${world.x - topLeft.x},${world.y - topLeft.y}`;
+  }).join(" ") ?? "", [drivingRoute, zoom, topLeft]);
+
   const centerWorld = useMemo(() => project(center, zoom), [center, zoom]);
   const topLeft = useMemo(() => ({
     x: centerWorld.x - viewport.width / 2,
@@ -404,15 +521,15 @@ export default function MapClient({ userId }: { userId: string }) {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#070910] px-3 pb-5 pt-5 text-white sm:px-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
       <div className="relative z-[1] mx-auto max-w-[1500px]">
-        <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#a49cff]/20 bg-[#8b83ff]/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[#c5c0ff] shadow-[0_0_30px_rgba(139,131,255,0.08)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#a5a9ff] shadow-[0_0_10px_#a5a9ff]" /> LUNEXA · SOCIAL MAP
             </div>
-            <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-2xl font-semibold tracking-[-0.06em] text-transparent sm:text-[34px]">Mapa znajomych</h1>
-            <p className="mt-2 max-w-xl text-[13px] leading-6 text-[#9298aa]">Zobacz, gdzie są Twoi znajomi — tylko wtedy, gdy sami zdecydują się udostępnić lokalizację.</p>
+            <h1 className="bg-gradient-to-r from-white via-[#e5e2ff] to-[#a9a2ff] bg-clip-text text-[26px] font-semibold tracking-[-0.06em] text-transparent sm:text-[34px]">Mapa znajomych</h1>
+            <p className="mt-1 max-w-xl text-xs leading-5 text-[#9298aa] sm:mt-2 sm:text-[13px] sm:leading-6">Znajomi, miejsca i trasy samochodowe — z kontrolą prywatności.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:pr-12">
             <button type="button" onClick={locateMe} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/[0.11] bg-white/[0.045] px-4 text-xs font-semibold text-[#e2e3ec] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] disabled:opacity-50">
               <LocateFixed size={15}/> Moja pozycja
             </button>
@@ -431,7 +548,7 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-[#8b83ff]/20 bg-[#8b83ff]/[0.08] px-4 py-3 text-xs leading-5 text-[#d9d6ff]"><span>{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")}><X size={15}/></button></div>}
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`group relative overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#10131d] shadow-[0_30px_100px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04] ${mapExpanded ? "fixed inset-3 z-[70] min-h-0" : "min-h-[620px] xl:min-h-[calc(100vh-150px)]"}`}>
+          <section className={`group relative h-[min(70svh,760px)] min-h-[520px] overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#10131d] shadow-[0_30px_100px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04] sm:h-[min(72vh,850px)] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0" : ""}`}>
             <div
               ref={mapRef}
               className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -443,6 +560,7 @@ export default function MapClient({ userId }: { userId: string }) {
             >
               <div className="absolute inset-0 overflow-hidden bg-[#10131d]">
                 {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none brightness-[0.82] saturate-[0.72] contrast-[1.05]" style={{ left: tile.left, top: tile.top }} />)}
+                {drivingRoute && routeLine && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] h-full w-full overflow-visible"><polyline points={routeLine} fill="none" stroke="#111827" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/><polyline points={routeLine} fill="none" stroke="#9188ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
                   if (!point || point.left < -80 || point.top < -90 || point.left > viewport.width + 80 || point.top > viewport.height + 80) return null;
@@ -481,11 +599,25 @@ export default function MapClient({ userId }: { userId: string }) {
               <button type="button" aria-label="Oddal mapę" onClick={() => changeZoom(-1)} className="flex h-10 w-10 items-center justify-center transition hover:bg-white/10"><Minus size={17}/></button>
             </div>
 
-            <button type="button" onClick={fitFriends} className="absolute bottom-14 right-4 z-20 inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
+            <div className="absolute bottom-14 right-4 z-20 flex flex-col gap-2">
+              {navigationActive && <button type="button" onClick={stopNavigation} className="inline-flex h-10 items-center gap-2 rounded-xl border border-rose-300/20 bg-[#24151d]/95 px-3 text-[10px] font-bold text-rose-200 shadow-xl backdrop-blur-xl"><XCircle size={14}/> Zakończ trasę</button>}
+              <button type="button" onClick={fitFriends} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#101522]/90 px-3 text-[10px] font-bold text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition hover:border-[#a69eff]/40 hover:bg-[#27243f]"><Focus size={14}/> Pokaż znajomych</button>
+            </div>
+            {drivingRoute && <div className="absolute bottom-4 left-4 z-20 w-[min(390px,calc(100%-32px))] rounded-2xl border border-[#aaa4ff]/25 bg-[#0e1220]/[0.96] p-3.5 text-white shadow-[0_18px_55px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#aaa4ff]"><CarFront size={14}/> Trasa samochodowa {navigationActive ? "· GPS aktywny" : ""}</div><p className="mt-1 text-lg font-bold">{formatDuration(drivingRoute.duration)} <span className="text-sm font-medium text-[#aeb3c1]">· {formatDistance(drivingRoute.distance)}</span></p></div>
+                <button type="button" onClick={() => { stopNavigation(); setDrivingRoute(null); }} aria-label="Zamknij trasę" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/65 hover:bg-white/10"><X size={15}/></button>
+              </div>
+              {drivingRoute.steps[activeStep] && <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/[0.06] p-3"><RouteIcon size={20} className="shrink-0 text-[#b8b1ff]"/><div className="min-w-0"><p className="text-xs font-semibold">{drivingRoute.steps[activeStep].instruction}</p><p className="mt-1 text-[10px] text-[#9298aa]">Za {formatDistance(drivingRoute.steps[activeStep].distance)}</p></div></div>}
+              <div className="mt-2 flex items-center justify-between text-[9px] text-[#858b9b]"><span>Krok {Math.min(activeStep + 1, drivingRoute.steps.length)} z {drivingRoute.steps.length}</span><span>Nawigacja działa przy otwartej stronie i aktywnym GPS.</span></div>
+            </div>}
             {selectedPlace && !selectedFriend && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(360px,calc(100%-32px))] items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#aaa4ff]"><MapPin size={18}/></span>
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p><button type="button" onClick={() => { const url = `${window.location.origin}/map?lat=${selectedPlace.latitude}&lng=${selectedPlace.longitude}&place=${encodeURIComponent(selectedPlace.name)}&detail=${encodeURIComponent(selectedPlace.detail)}`; if (!navigator.clipboard?.writeText) { setNotice("Ta przeglądarka nie pozwala skopiować linku."); return; } void navigator.clipboard.writeText(url).then(() => setNotice("Link do miejsca skopiowany.")).catch(() => setNotice("Nie udało się skopiować linku.")); }} className="mt-2 text-[10px] font-semibold text-[#aaa4ff] hover:text-white">Kopiuj link do miejsca</button></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p><div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => void startDrivingRoute()} disabled={routeLoading} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#9188ff] px-3 py-2 text-[11px] font-bold text-[#10101a] disabled:opacity-50"><CarFront size={15}/>{routeLoading ? "Wyznaczam trasę..." : "Jedź tutaj"}</button>
+                  <button type="button" onClick={() => { const url = `${window.location.origin}/map?lat=${selectedPlace.latitude}&lng=${selectedPlace.longitude}&place=${encodeURIComponent(selectedPlace.name)}&detail=${encodeURIComponent(selectedPlace.detail)}`; if (!navigator.clipboard?.writeText) { setNotice("Ta przeglądarka nie pozwala skopiować linku."); return; } void navigator.clipboard.writeText(url).then(() => setNotice("Link do miejsca skopiowany.")).catch(() => setNotice("Nie udało się skopiować linku.")); }} className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 py-2 text-[10px] font-semibold text-[#c8c4ff]">Kopiuj link</button>
+                </div></div>
                 <button type="button" aria-label="Zamknij szczegóły miejsca" onClick={() => setSelectedPlace(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
@@ -496,7 +628,7 @@ export default function MapClient({ userId }: { userId: string }) {
                 <button type="button" aria-label="Zamknij szczegóły" onClick={() => setSelectedFriend(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><X size={16}/></button>
               </div>
             )}
-            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors</div>
+            <div className="absolute bottom-3 right-3 z-10 rounded-lg border border-white/10 bg-[#101522]/75 px-2.5 py-1.5 text-[9px] font-medium text-white/65 shadow-sm backdrop-blur-md">© OpenStreetMap contributors · trasy OSRM</div>
           </section>
 
           <aside className="flex flex-col gap-5">
