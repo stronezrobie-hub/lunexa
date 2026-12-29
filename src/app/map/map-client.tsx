@@ -452,8 +452,8 @@ export default function MapClient({ userId }: { userId: string }) {
         const wrappedX = ((x % worldTiles) + worldTiles) % worldTiles;
         result.push({
           key: `${zoom}-${wrappedX}-${y}`,
-          url: `https://basemaps.cartocdn.com/rastertiles/voyager/${zoom}/${wrappedX}/${y}.png`,
-          fallbackUrl: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`,
+          fallbackUrl: `https://a.tile.openstreetmap.fr/osmfr/${zoom}/${wrappedX}/${y}.png`,
           left: x * TILE_SIZE - topLeft.x,
           top: y * TILE_SIZE - topLeft.y,
         });
