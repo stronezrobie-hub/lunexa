@@ -66,7 +66,7 @@ export default function PlaceSearch({ onSelect }: { onSelect: (place: { latitude
   }
 
   return (
-    <div className="absolute left-4 right-16 top-[72px] z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(440px,calc(100%-180px))] sm:-translate-x-1/2">
+    <div className="absolute left-3 right-16 top-3 z-30 w-auto sm:left-1/2 sm:right-auto sm:top-4 sm:w-[min(440px,calc(100%-180px))] sm:-translate-x-1/2">
       <div className="rounded-2xl border border-white/15 bg-[#101522]/90 p-2 text-white shadow-[0_14px_40px_rgba(0,0,0,0.42)] backdrop-blur-2xl transition focus-within:border-[#a69eff]/50 focus-within:shadow-[0_0_0_3px_rgba(139,131,255,0.12)]">
       <form onSubmit={search} className="flex h-9 items-center gap-2.5 px-2">
         <MapPin size={16} className="shrink-0 text-[#aaa2ff]" />
