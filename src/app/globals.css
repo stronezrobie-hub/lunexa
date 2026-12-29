@@ -87,3 +87,106 @@ body { overscroll-behavior-y: none; }
 @supports (height: 100dvh) {
   .lunexa-theme { min-height: 100dvh; }
 }
+
+
+/* Lunexa Atlas — a distinctive map skin and floating glass interface. */
+.lunexa-map-page {
+  --atlas-ink: #10131d;
+  --atlas-panel: rgba(15, 19, 31, .88);
+  --atlas-line: rgba(255,255,255,.11);
+  --atlas-violet: #a69cff;
+  --atlas-cyan: #7ddde2;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(116, 100, 255, .17), transparent 34rem),
+    radial-gradient(ellipse at 94% 82%, rgba(72, 196, 205, .09), transparent 32rem),
+    #080a11 !important;
+}
+.lunexa-map-page .lunexa-map-frame {
+  isolation: isolate;
+  border-color: rgba(190, 184, 255, .22);
+  background: #dce4e8;
+  box-shadow: 0 34px 100px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.035), 0 0 70px rgba(135,124,255,.08);
+}
+.lunexa-map-page .lunexa-map-viewport,
+.lunexa-map-page .lunexa-map-tiles { background: #dce4e8; }
+.lunexa-map-page .lunexa-map-tile {
+  filter: saturate(.72) contrast(1.055) brightness(.985) hue-rotate(7deg);
+  transition: filter .35s ease;
+}
+.lunexa-map-page .lunexa-map-viewport::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(14,20,34,.10), transparent 19%, transparent 76%, rgba(14,20,34,.10)),
+    radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(21,31,49,.12) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.lunexa-map-page .lunexa-map-brand {
+  background: linear-gradient(135deg, rgba(13,17,29,.94), rgba(25,27,48,.84));
+  border-color: rgba(196,190,255,.23);
+  box-shadow: 0 16px 42px rgba(9,12,24,.24), inset 0 1px rgba(255,255,255,.09);
+}
+.lunexa-map-page .lunexa-map-brand-mark {
+  color: #111323;
+  background: linear-gradient(145deg, #d7d1ff, #8e84ff 72%);
+  box-shadow: 0 5px 18px rgba(142,132,255,.32), inset 0 1px rgba(255,255,255,.65);
+}
+.lunexa-map-page .lunexa-map-search > div:first-child {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(13,17,29,.91);
+  color: #f7f6ff;
+  box-shadow: 0 18px 48px rgba(8,12,24,.26), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(24px);
+}
+.lunexa-map-page .lunexa-map-search input { color: #f7f6ff; }
+.lunexa-map-page .lunexa-map-search input::placeholder { color: #9da2b5; }
+.lunexa-map-page .lunexa-map-search button[type="submit"] {
+  color: #111323;
+  background: linear-gradient(145deg, #d0caff, #9287ff);
+  box-shadow: 0 5px 16px rgba(146,135,255,.28);
+}
+.lunexa-map-page .lunexa-map-search select {
+  color: #d8d8e8;
+  background: rgba(255,255,255,.07);
+  border-color: rgba(255,255,255,.10);
+}
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden {
+  color: #f1f0fb;
+  background: rgba(15,19,31,.97);
+  border-color: rgba(255,255,255,.13);
+  box-shadow: 0 22px 60px rgba(4,7,17,.42);
+}
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl button,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden button { color: #ecebfa; }
+.lunexa-map-page .lunexa-map-search .mt-2.rounded-2xl button:hover,
+.lunexa-map-page .lunexa-map-search .mt-2.overflow-hidden button:hover { background: rgba(166,156,255,.10); }
+.lunexa-map-page .lunexa-map-sidebar > section {
+  border-color: rgba(180,174,255,.14);
+  box-shadow: 0 18px 50px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.025);
+}
+.lunexa-map-page .lunexa-map-sidebar > section:first-of-type {
+  background: linear-gradient(145deg, rgba(37,34,65,.96), rgba(17,19,32,.98) 62%, rgba(12,16,25,.98));
+}
+.lunexa-map-page .lunexa-map-sidebar button:focus-visible,
+.lunexa-map-page .lunexa-map-sidebar input:focus-visible,
+.lunexa-map-page .lunexa-map-sidebar select:focus-visible {
+  outline: 2px solid rgba(166,156,255,.85);
+  outline-offset: 2px;
+}
+.lunexa-map-page .lunexa-map-sidebar input,
+.lunexa-map-page .lunexa-map-sidebar select { accent-color: #a69cff; }
+@media (max-width: 639px) {
+  .lunexa-map-page .lunexa-map-frame { border: 0; box-shadow: none; }
+  .lunexa-map-page .lunexa-map-tile { filter: saturate(.78) contrast(1.035) brightness(.99) hue-rotate(7deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lunexa-map-page .lunexa-map-brand-mark { animation: atlas-mark-breathe 5s ease-in-out infinite; }
+}
+@keyframes atlas-mark-breathe {
+  0%, 100% { box-shadow: 0 5px 18px rgba(142,132,255,.28), inset 0 1px rgba(255,255,255,.65); }
+  50% { box-shadow: 0 5px 24px rgba(142,132,255,.46), 0 0 0 5px rgba(166,156,255,.055), inset 0 1px rgba(255,255,255,.65); }
+}
