@@ -142,8 +142,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           }} className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-zinc-500 transition hover:bg-white/[0.04] hover:text-red-300 disabled:opacity-50"><LogOut size={15}/>{signingOut ? "Wylogowywanie..." : "Wyloguj się"}</button>
         </div>
       </aside>
-      <div className="min-h-screen bg-[#070709] pb-[76px] md:pb-0 md:pl-[248px]">{children}</div>
-      <div className="fixed right-3 top-3 z-[60] flex items-center gap-2 md:hidden">
+      <div className={"min-h-screen bg-[#070709] md:pb-0 md:pl-[248px] " + (pathname === "/map" ? "pb-0" : "pb-[76px]")}>{children}</div>
+      <div className={"fixed right-3 top-3 z-[60] flex items-center gap-2 md:hidden " + (pathname === "/map" ? "hidden" : "")}>
         {pathname !== "/messages" && <Link href="/messages" aria-label="Wiadomości" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#151515]/95 text-zinc-300 shadow-lg"><MessageCircle size={17}/>{newMessages > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-violet-400 ring-2 ring-[#080808]"/>}</Link>}
         {pathname !== "/notifications" && <Link href="/notifications" aria-label="Powiadomienia" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#151515]/95 text-zinc-300 shadow-lg"><Bell size={17}/>{unread > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-violet-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}</Link>}
         {menuOpen && <><button aria-label="Zamknij menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[-1] bg-black/50"/><div className="absolute right-0 top-14">{accountMenu}</div></>}
@@ -151,9 +151,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {menuOpen ? <X size={18}/> : <img src={profile.avatar_url || "/lunexa-mark.svg"} alt="" className="h-full w-full object-cover"/>}
         </button>
       </div>
-      <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#070709]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
+      {pathname !== "/map" && <nav aria-label="Nawigacja mobilna" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/[0.08] bg-[#070709]/95 px-1 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden">
         {[items[0], items[1], items[2], items[6], items[3], items[7]].map(item => navLink(item, true))}
-      </nav>
+      </nav>}
     </div>
   );
 }
