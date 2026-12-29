@@ -554,7 +554,7 @@ export default function MapClient({ userId }: { userId: string }) {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#070910] px-0 pb-0 pt-0 text-white sm:px-5 sm:pb-5 sm:pt-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
+    <main className="lunexa-map-page relative min-h-screen overflow-hidden bg-[#070910] px-0 pb-0 pt-0 text-white sm:px-5 sm:pb-5 sm:pt-5 lg:px-7 before:pointer-events-none before:absolute before:left-[-12rem] before:top-[-14rem] before:h-[34rem] before:w-[34rem] before:rounded-full before:bg-[#766bff]/[0.10] before:blur-[110px] after:pointer-events-none after:absolute after:bottom-[-18rem] after:right-[-12rem] after:h-[34rem] after:w-[34rem] after:rounded-full after:bg-[#3f91c9]/[0.07] after:blur-[120px]">
       <div className="relative z-[1] mx-auto max-w-[1500px]">
         <header className="mb-3 hidden flex-col gap-3 sm:mb-4 sm:flex sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -583,18 +583,18 @@ export default function MapClient({ userId }: { userId: string }) {
         {notice && <div role="status" aria-live="polite" className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+68px)] z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/95 px-4 py-2.5 text-xs font-medium leading-5 text-[#28313d] shadow-[0_8px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl"><span className="min-w-0">{notice}</span><button type="button" aria-label="Zamknij komunikat" onClick={() => setNotice("")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#596273] hover:bg-black/5"><X size={15}/></button></div>}
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section className={`group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#e8e6e1] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
+          <section className={`lunexa-map-frame group relative h-[100dvh] min-h-[480px] overflow-hidden rounded-none border-0 bg-[#e8e6e1] shadow-none ring-0 sm:h-[min(72vh,850px)] sm:min-h-[520px] sm:rounded-[26px] sm:border sm:border-white/[0.12] sm:shadow-[0_30px_100px_rgba(0,0,0,0.48)] sm:ring-1 sm:ring-white/[0.04] xl:h-[calc(100vh-150px)] ${mapExpanded ? "fixed inset-2 z-[70] !h-auto !min-h-0 !rounded-2xl" : ""}`}>
             <div
               ref={mapRef}
-              className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
+              className="lunexa-map-viewport absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               onWheel={(event) => { event.preventDefault(); changeZoom(event.deltaY < 0 ? 1 : -1); }}
             >
-              <div className="absolute inset-0 overflow-hidden bg-[#e8edf2]">
-                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
+              <div className="lunexa-map-tiles absolute inset-0 overflow-hidden bg-[#e8edf2]">
+                {tiles.map((tile) => <img key={tile.key} src={fallbackTiles.has(tile.key) ? tile.fallbackUrl : tile.url} onError={() => { if (!fallbackTiles.has(tile.key)) setFallbackTiles((current) => new Set(current).add(tile.key)); }} alt="" draggable={false} className="lunexa-map-tile pointer-events-none absolute h-64 w-64 max-w-none select-none" style={{ left: tile.left, top: tile.top }} />)}
                 {drivingRoute && routeLine && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] h-full w-full overflow-visible"><polyline points={routeLine} fill="none" stroke="#111827" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/><polyline points={routeLine} fill="none" stroke="#9188ff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                 {visibleFriends.map((friend) => {
                   const point = friendPosition(friend);
@@ -650,9 +650,9 @@ export default function MapClient({ userId }: { userId: string }) {
             </nav>
             <PlaceSearch onSelect={(place) => { setCenter({ latitude: place.latitude, longitude: place.longitude }); setZoom(15); setSelectedFriend(null); setSelectedPlace(place); setNotice("Mapa wyśrodkowana na wybranym miejscu."); }} />
 
-            <div className="pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-2.5 rounded-2xl sm:flex border border-white/15 bg-[#101522]/85 px-4 py-3 text-white shadow-[0_12px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#b8b1ff] shadow-inner"><Users size={17}/></span>
-              <span><span className="block text-xs font-bold">{friends.length} znajomych</span><span className="mt-0.5 block text-[10px] text-[#777b88]">{onlineCount} udostępnia pozycję</span></span>
+            <div className="lunexa-map-brand pointer-events-none absolute left-4 top-4 z-20 hidden items-center gap-3 rounded-2xl border px-3.5 py-3 text-white backdrop-blur-2xl sm:flex">
+              <span className="lunexa-map-brand-mark flex h-10 w-10 items-center justify-center rounded-[14px] text-lg font-black">L</span>
+              <span><span className="block text-[10px] font-black uppercase tracking-[0.2em] text-white">Lunexa <span className="text-[#aaa4ff]">Atlas</span></span><span className="mt-1 block text-[10px] text-white/65">{friends.length} znajomych <span className="mx-1 text-white/25">·</span> {onlineCount} aktywnych</span></span>
             </div>
 
             <div className="absolute right-4 top-4 z-20 hidden flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#101522]/90 text-white shadow-[0_12px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:flex">
@@ -696,7 +696,7 @@ export default function MapClient({ userId }: { userId: string }) {
             <div className="absolute bottom-[calc(72px+env(safe-area-inset-bottom))] right-3 z-10 rounded-full border border-white/85 bg-white/90 px-2.5 py-1.5 text-[10px] font-medium text-[#4c5664] shadow-[0_2px_10px_rgba(25,35,50,0.12)] sm:bottom-3">© OpenStreetMap · OSRM</div>
           </section>
 
-          <aside className={`fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
+          <aside className={`lunexa-map-sidebar fixed inset-x-2 bottom-[72px] z-[60] flex max-h-[58dvh] flex-col gap-4 overflow-y-auto rounded-[26px] border border-white/10 bg-[#0d101a]/[0.98] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl transition-transform duration-300 sm:static sm:max-h-none sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:transition-none ${showMobilePanel ? "translate-y-0" : "translate-y-[calc(100%+100px)] sm:translate-y-0"}`}>
             <div className="flex items-center justify-between px-1 pb-1 sm:hidden"><span className="text-sm font-bold text-white">Panel mapy</span><button type="button" onClick={() => setShowMobilePanel(false)} aria-label="Zamknij panel mapy" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-white/75"><X size={16}/></button></div>
             <section id="map-tools" className="rounded-[24px] border border-[#aaa4ff]/20 bg-gradient-to-br from-[#211f36] via-[#151522] to-[#0d0e13] p-4 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
               <div className="mb-3 flex items-center gap-2"><MapPin size={16} className="text-[#aaa4ff]"/><h2 className="text-sm font-semibold">Narzędzia mapy</h2></div>
