@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle, Volume2 } from "lucide-react";
+import { MapPin, LocateFixed, Navigation, ShieldCheck, Users, Clock3, X, Plus, Minus, RefreshCw, Radio, LockKeyhole, Maximize2, Minimize2, Focus, CarFront, Route as RouteIcon, XCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import PlaceSearch from "./place-search";
 import MapSocialTools from "./map-social-tools";
@@ -419,16 +419,15 @@ export default function MapClient({ userId }: { userId: string }) {
     }
   };
 
-  const routeLine = useMemo(() => drivingRoute?.coordinates.map((point) => {
-    const world = project(point, zoom);
-    return `${world.x - topLeft.x},${world.y - topLeft.y}`;
-  }).join(" ") ?? "", [drivingRoute, zoom, topLeft]);
-
   const centerWorld = useMemo(() => project(center, zoom), [center, zoom]);
   const topLeft = useMemo(() => ({
     x: centerWorld.x - viewport.width / 2,
     y: centerWorld.y - viewport.height / 2,
   }), [centerWorld, viewport]);
+  const routeLine = useMemo(() => drivingRoute?.coordinates.map((point) => {
+    const world = project(point, zoom);
+    return `${world.x - topLeft.x},${world.y - topLeft.y}`;
+  }).join(" ") ?? "", [drivingRoute, zoom, topLeft]);
   const tiles = useMemo<Tile[]>(() => {
     const worldTiles = 2 ** zoom;
     const firstX = Math.floor(topLeft.x / TILE_SIZE) - 1;
@@ -611,7 +610,7 @@ export default function MapClient({ userId }: { userId: string }) {
               {drivingRoute.steps[activeStep] && <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/[0.06] p-3"><RouteIcon size={20} className="shrink-0 text-[#b8b1ff]"/><div className="min-w-0"><p className="text-xs font-semibold">{drivingRoute.steps[activeStep].instruction}</p><p className="mt-1 text-[10px] text-[#9298aa]">Za {formatDistance(drivingRoute.steps[activeStep].distance)}</p></div></div>}
               <div className="mt-2 flex items-center justify-between text-[9px] text-[#858b9b]"><span>Krok {Math.min(activeStep + 1, drivingRoute.steps.length)} z {drivingRoute.steps.length}</span><span>Nawigacja działa przy otwartej stronie i aktywnym GPS.</span></div>
             </div>}
-            {selectedPlace && !selectedFriend && (
+            {selectedPlace && !selectedFriend && !drivingRoute && (
               <div className="absolute bottom-4 left-4 z-20 flex w-[min(360px,calc(100%-32px))] items-start gap-3 rounded-2xl border border-white/15 bg-[#101522]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8b83ff]/15 text-[#aaa4ff]"><MapPin size={18}/></span>
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{selectedPlace.name}</p><p className="mt-1 text-[11px] leading-5 text-[#9298aa]">{selectedPlace.detail}</p><div className="mt-3 flex flex-wrap gap-2">
